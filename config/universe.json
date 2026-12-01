@@ -1,13 +1,45 @@
 {
-  "description": "Markets of the proof of concept, agreed on 2026-12-01 by criteria fixed in advance (see docs/backlog.md). Kraken EEA perpetual futures with their first trading day.",
+  "description": "Markets of the proof of concept, agreed on 2026-12-01 by criteria fixed in advance (see docs/backlog.md). Kraken EEA perpetual futures with their first trading day. history_symbol is the same market in Binance's public data archive, used only to extend price and funding history.",
   "markets": [
-    { "symbol": "PF_XBTUSD", "first_trading": "2022-03-22" },
-    { "symbol": "PF_SOLUSD", "first_trading": "2022-03-22" },
-    { "symbol": "PF_LINKUSD", "first_trading": "2022-03-22" },
-    { "symbol": "PF_NEARUSD", "first_trading": "2022-06-13" },
-    { "symbol": "PF_XRPUSD", "first_trading": "2022-03-22" },
-    { "symbol": "PF_XLMUSD", "first_trading": "2022-07-06" },
-    { "symbol": "PF_AAVEUSD", "first_trading": "2022-06-27" },
-    { "symbol": "PF_PAXGUSD", "first_trading": "2023-08-16" }
+    {
+      "symbol": "PF_XBTUSD",
+      "first_trading": "2022-03-22",
+      "history_symbol": "BTCUSDT"
+    },
+    {
+      "symbol": "PF_SOLUSD",
+      "first_trading": "2022-03-22",
+      "history_symbol": "SOLUSDT"
+    },
+    {
+      "symbol": "PF_LINKUSD",
+      "first_trading": "2022-03-22",
+      "history_symbol": "LINKUSDT"
+    },
+    {
+      "symbol": "PF_NEARUSD",
+      "first_trading": "2022-06-13",
+      "history_symbol": "NEARUSDT"
+    },
+    {
+      "symbol": "PF_XRPUSD",
+      "first_trading": "2022-03-22",
+      "history_symbol": "XRPUSDT"
+    },
+    {
+      "symbol": "PF_XLMUSD",
+      "first_trading": "2022-07-06",
+      "history_symbol": "XLMUSDT"
+    },
+    {
+      "symbol": "PF_AAVEUSD",
+      "first_trading": "2022-06-27",
+      "history_symbol": "AAVEUSDT"
+    },
+    {
+      "symbol": "PF_PAXGUSD",
+      "first_trading": "2023-08-16",
+      "history_symbol": "PAXGUSDT"
+    }
   ]
 }

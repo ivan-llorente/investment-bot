@@ -27,6 +27,8 @@ class FakeKraken:
         if "/api/charts/v1/trade/" in url:
             page = self.candle_pages.pop(0)
             return {"candles": page, "more_candles": bool(self.candle_pages)}
+        if "/api/charts/v1/mark/" in url or "/api/charts/v1/spot/" in url:
+            return {"candles": [candle(19073)], "more_candles": False}
         if url.endswith("/historical-funding-rates"):
             return {"rates": self.funding_rates, "result": "success"}
         raise AssertionError(f"unexpected url {url}")
@@ -79,7 +81,7 @@ def test_the_second_page_starts_after_the_last_candle_received(tmp_path):
         now_ms=19076 * DAY_MS,
     )
 
-    candle_requests = [params for url, params in kraken.requests if "/charts/" in url]
+    candle_requests = [params for url, params in kraken.requests if "/charts/v1/trade/" in url]
     assert candle_requests[0]["from"] == 1647907200  # 2022-03-22, the market's first trading day
     assert candle_requests[1]["from"] == 19074 * 86_400 + 86_400
 
@@ -117,3 +119,18 @@ def test_the_agreed_universe_is_read_from_its_configuration_file():
         "PF_AAVEUSD",
         "PF_PAXGUSD",
     ]
+
+
+def test_writes_mark_and_spot_candles_to_reconstruct_funding(tmp_path):
+    kraken = FakeKraken(candle_pages=[[candle(19073)]], funding_rates=[])
+
+    download_history(
+        [Market(symbol="PF_XRPUSD", first_trading="2022-03-22")],
+        out_dir=tmp_path,
+        get_json=kraken.get_json,
+        now_ms=19074 * DAY_MS,
+    )
+
+    assert read_csv(tmp_path / "PF_XRPUSD_mark_1d.csv")[0]["time_utc"] == "2022-03-22T00:00:00Z"
+    assert read_csv(tmp_path / "PF_XRPUSD_spot_1d.csv")[0]["close"] == "105.5"
+    assert "PF_XRPUSD_mark_1d.csv" in json.loads((tmp_path / "manifest.json").read_text())["files"]
