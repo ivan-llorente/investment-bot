@@ -10,10 +10,69 @@
     "guardrails": "Proof of concept with EUR 100. Losing 10% (EUR 10) is not a disaster, but it signals that something must be adjusted before continuing.",
     "why_now": "Ivan believes the bear market is ending and wants to be ready to take advantage of the bull market."
   },
-  "actors": [],
+  "actors": [
+    {
+      "name": "Ivan",
+      "goal": "Make money trading with the market's direction, following a validated strategy and without emotional decisions.",
+      "spine": true
+    },
+    {
+      "name": "The AI",
+      "goal": "Help Ivan design strategies: propose them, validate them with data, trade within the limits he sets and propose adjustments when something does not work."
+    },
+    {
+      "name": "The exchange",
+      "goal": "Execute orders; it charges fees, imposes limits and is sometimes unavailable."
+    },
+    {
+      "name": "Tax authority (Hacienda)",
+      "goal": "Receive a correct declaration of the gains and losses from every trade; never touches the bot."
+    }
+  ],
   "slices": [],
-  "backbone": [],
-  "glossary": [],
+  "backbone": [
+    {
+      "activity": "Ask the AI for a strategy",
+      "tasks": []
+    },
+    {
+      "activity": "Review the proposed strategy",
+      "tasks": []
+    },
+    {
+      "activity": "Validate the strategy with historical data",
+      "tasks": []
+    },
+    {
+      "activity": "Test the strategy in simulation",
+      "tasks": []
+    },
+    {
+      "activity": "Put the strategy live with real money",
+      "tasks": []
+    },
+    {
+      "activity": "Follow how the strategy performs",
+      "tasks": []
+    },
+    {
+      "activity": "Review results and decide whether to adjust",
+      "tasks": []
+    },
+    {
+      "activity": "Declare the gains and losses",
+      "tasks": []
+    }
+  ],
+  "glossary": [
+    {
+      "term": "The AI",
+      "definition": "The agents that design, validate and propose strategies and adjustments. The AI proposes; Ivan decides.",
+      "aliases": [
+        "la IA"
+      ]
+    }
+  ],
   "decisions": [
     {
       "title": "Delivery process",
@@ -80,6 +139,15 @@
         "Start with the full intended capital"
       ],
       "status": "agreed"
+    },
+    {
+      "title": "The AI designs strategies; Ivan decides",
+      "decision": "Ivan does not design strategies himself: he asks the AI to design them and decides which ones are tested and which go live.",
+      "why": "Matches the system design, where the AI proposes and the person decides.",
+      "alternatives": [
+        "Ivan designs strategies and the AI only executes them"
+      ],
+      "status": "agreed"
     }
   ],
   "assumptions": [
@@ -100,5 +168,7 @@
       "owner": "Ivan"
     }
   ],
-  "parking_lot": []
+  "parking_lot": [
+    "Intervening when something goes wrong (pause or stop) is triggered, not sequential: map it as branches in exploration rather than as a backbone column."
+  ]
 }

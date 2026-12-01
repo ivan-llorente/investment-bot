@@ -4,9 +4,9 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 ## Estado actual
 
-- **Fase:** 1 de 8 (encuadre), en curso.
+- **Fase:** 3 de 8 (columna vertebral o backbone), en curso. Fases 1 y 2 cerradas.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** Ivan confirma el encuadre y empieza la fase 2 (actores y objetivos).
+- **Siguiente paso:** Ivan revisa el borrador de backbone propuesto (8 actividades en `story-map.json`): si suena a la historia real y si falta algo al principio o al final.
 
 ## Proceso acordado
 
@@ -36,3 +36,4 @@ El contenido del mapa se escribe en inglés formal; la conversación puede ir en
 | 2026-12-01 | Se vacía el repo, se acuerda el proceso y se empieza la fase 1. Primeras respuestas al encuadre: problema, usuario y resultado |
 | 2026-12-01 | Encuadre ampliado: operar también en mercados bajistas, límite de pérdida del 10%, fuera de alcance el SaaS (de momento), y por qué ahora: aprovechar el mercado alcista |
 | 2026-12-01 | Encuadre cerrado: éxito = beneficio neto operando a favor del mercado (no acumulación), temporalidades intradía y diaria, prueba real con 100 € en la que perder 10 € obliga a revisar |
+| 2026-12-01 | Fase 2 cerrada: actores Ivan (principal), la IA, el exchange y Hacienda. Ivan no diseña estrategias: se las pide a la IA y decide. Borrador de backbone propuesto |
