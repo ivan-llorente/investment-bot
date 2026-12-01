@@ -50,7 +50,7 @@
 - **Instead of:** Include the AI multiplier in the first slice
 
 ### Exchange and markets for the proof of concept *[agreed]*
-- **Decision:** Kraken, trading BTC and ETH futures (both directions) through its MiFID II licence for EEA retail clients. OKX is the alternative if more markets (gold, indices) are needed later.
+- **Decision:** Kraken, trading BTC futures (both directions) through its MiFID II licence for EEA retail clients. ETH is excluded at Ivan's request. The rest of the universe is still to be chosen. OKX is the alternative if more markets (gold, indices) are needed.
 - **Why:** Since July 2026 only MiCA-authorised platforms may serve Spanish residents, and derivatives also need a MiFID II licence. Kraken has both, offers futures to EEA retail clients and is supported by NautilusTrader for spot and futures. BTC and ETH are the most liquid markets with the longest history.
 - **Instead of:** OKX X-Perps (MiFID, five-year expiry futures), Coinbase futures (MiFID, fewer markets), Bybit EU (MiCA only, no derivatives), Binance (no longer serves EU residents)
 
@@ -193,7 +193,8 @@
 - **[high]** The bear market is ending and a bull market is about to start. → Ivan
 
 ## Open questions
-- Minimum order size for BTC on Kraken EEA futures with EUR 100 (ETH is 0.001 ETH). → Claude
+- Which other markets complete the diversified universe the design asks for? Blocks the implementation of story 1. → Ivan
+- Minimum order size for BTC on Kraken EEA futures with EUR 100. → Claude
 
 ## Parking lot
 - Intervening when something goes wrong (pause or stop) is triggered, not sequential: map it as branches in exploration rather than as a backbone column.

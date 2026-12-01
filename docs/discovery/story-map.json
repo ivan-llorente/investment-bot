@@ -379,7 +379,7 @@
     },
     {
       "title": "Exchange and markets for the proof of concept",
-      "decision": "Kraken, trading BTC and ETH futures (both directions) through its MiFID II licence for EEA retail clients. OKX is the alternative if more markets (gold, indices) are needed later.",
+      "decision": "Kraken, trading BTC futures (both directions) through its MiFID II licence for EEA retail clients. ETH is excluded at Ivan's request. The rest of the universe is still to be chosen. OKX is the alternative if more markets (gold, indices) are needed.",
       "why": "Since July 2026 only MiCA-authorised platforms may serve Spanish residents, and derivatives also need a MiFID II licence. Kraken has both, offers futures to EEA retail clients and is supported by NautilusTrader for spot and futures. BTC and ETH are the most liquid markets with the longest history.",
       "alternatives": [
         "OKX X-Perps (MiFID, five-year expiry futures)",
@@ -438,7 +438,11 @@
   ],
   "open_questions": [
     {
-      "text": "Minimum order size for BTC on Kraken EEA futures with EUR 100 (ETH is 0.001 ETH).",
+      "text": "Which other markets complete the diversified universe the design asks for? Blocks the implementation of story 1.",
+      "owner": "Ivan"
+    },
+    {
+      "text": "Minimum order size for BTC on Kraken EEA futures with EUR 100.",
       "owner": "Claude"
     }
   ],

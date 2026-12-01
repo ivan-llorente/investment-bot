@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** implementar la historia 1 con TDD outside-in. Requisito previo: descargar el histórico de Kraken, lo que no se puede hacer desde la sesión en la nube (su red solo llega a registros de paquetes y GitHub); hay que hacerlo en el ordenador de Ivan.
+- **Siguiente paso:** elegir el resto de mercados del universo (ETH descartado por Ivan). Bloquea la implementación de la historia 1. Después, descargar el histórico desde el ordenador de Ivan e implementar con TDD.
 
 ## Proceso acordado
 
@@ -51,3 +51,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-01 | Historia 1 refinada: Ivan acepta las recomendaciones (diaria, 30 operaciones mínimo, caída máxima del 25%, toda la historia disponible) |
 | 2026-12-01 | Corrección en la historia 1: la caída máxima admitida pasa del 25% al 10%, en línea con el límite de la prueba real y las reglas de riesgo del diseño (máximo 1% por operación) |
 | 2026-12-01 | Revisión de la historia 1 y del backlog contra el documento de diseño: validación con CPCV, Deflated Sharpe y PBO (obligatorios en el diseño), salidas de la capa de tendencia, coste de liquidación, datos obsoletos, paradas automáticas y límites de riesgo de cartera. Pendiente: decisión sobre el universo diversificado |
+| 2026-12-01 | ETH descartado. El universo de la línea base queda pendiente: BTC más mercados por elegir |

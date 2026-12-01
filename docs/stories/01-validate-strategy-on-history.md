@@ -2,7 +2,7 @@
 
 **Status:** refined, ready to implement.
 
-As Ivan, I want to see whether the baseline strategy would have made a net profit on BTC and ETH futures on Kraken, judged on data that was not used to tune it, so that I decide whether it deserves a simulation.
+As Ivan, I want to see whether the baseline strategy would have made a net profit on BTC futures on Kraken and the rest of the universe still to be chosen, judged on data that was not used to tune it, so that I decide whether it deserves a simulation.
 
 The baseline strategy is the one defined in the design document: multi-horizon trend following with volatility targeting. It goes long when prices have been rising over several horizons, short when they have been falling, and stays out when the signals disagree. Exits follow the design's trend layer: a stop behind the structure or at a multiple of the ATR, a trailing stop by ATR and a time exit, with no fixed partial take-profit, because the profit comes from a few long trends.
 
