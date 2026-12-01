@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic trading bot</title><style>
+:root{
+  --paper:#EDEFEA; --ink:#12303A; --ink-soft:#4A6670; --rule:#C3CCC6;
+  --card:#FFFFFF; --amber:#E8C468; --amber-ink:#6B4E12;
+  --blue:#CFE0E6; --blue-ink:#1D4B5A; --rose:#E9C4BE; --rose-ink:#7A2F26;
+  --flag:#A3302B;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 28px 64px;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:14px;line-height:1.5;
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px),
+    linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:56px 56px;background-position:-1px -1px;background-blend-mode:multiply}
+.sheet{max-width:1600px;margin:0 auto;background:var(--paper);
+  box-shadow:0 0 0 1px var(--rule);padding:36px 32px 44px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+h1{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.01em;
+  margin:0 0 22px;line-height:1.15}
+.frame{display:grid;gap:0;margin:0 0 28px;border-top:2px solid var(--ink)}
+.frame__row{display:grid;grid-template-columns:150px 1fr;gap:16px;
+  padding:9px 2px;border-bottom:1px solid var(--rule)}
+.frame dt{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-soft);margin:2px 0 0}
+.frame dd{margin:0}
+.ruler{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding-left:172px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-soft)}
+.ruler__line{flex:1;height:1px;background:repeating-linear-gradient(90deg,
+  var(--ink-soft) 0 1px,transparent 1px 9px)}
+.map{overflow-x:auto;padding-bottom:8px}
+.row{display:grid;grid-template-columns:160px repeat(var(--cols),minmax(190px,1fr));
+  gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.row--head{border-bottom:2px solid var(--ink);padding-bottom:14px;align-items:end}
+.row__label{font-family:var(--mono);font-size:11px;padding-top:2px}
+.row__label--head{letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.slice__name{display:block;font-size:12px;letter-spacing:.06em;
+  text-transform:uppercase;font-weight:600}
+.slice__outcome{display:block;margin-top:5px;font-family:var(--sans);font-size:12px;
+  color:var(--ink-soft);letter-spacing:0;text-transform:none;line-height:1.4}
+.row--unassigned{opacity:.72;border-bottom:none}
+.row--unassigned .cell{border-style:dashed}
+.activity{display:flex;flex-direction:column;gap:5px;padding:0 2px}
+.activity__num{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  color:var(--flag)}
+.activity__name{font-weight:600;font-size:14px;line-height:1.25}
+.cell{display:flex;flex-direction:column;gap:8px;min-height:34px;
+  border-left:1px solid var(--rule);padding-left:10px}
+.cell__empty{height:10px}
+.card{background:var(--card);border:1px solid var(--ink);border-radius:2px;
+  padding:8px 9px 9px;box-shadow:2px 2px 0 rgba(18,48,58,.12)}
+.card__kind{font-family:var(--mono);font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:3px}
+.card__title{margin:0;font-size:13px;line-height:1.35}
+.card__note{margin:6px 0 0;font-size:11.5px;color:var(--ink-soft);
+  border-top:1px dotted var(--rule);padding-top:5px}
+.card--task{background:var(--card)}
+.card--step{background:var(--card)}
+.card--variation{background:var(--blue)}
+.card--variation .card__kind{color:var(--blue-ink)}
+.card--unhappy{background:var(--amber)}
+.card--unhappy .card__kind{color:var(--amber-ink)}
+.card--pain{background:var(--rose)}
+.card--pain .card__kind{color:var(--rose-ink)}
+.waterline{position:relative;height:0;border-top:2px solid var(--flag);margin:0 0 4px}
+.waterline span{position:absolute;top:-8px;left:172px;background:var(--paper);
+  padding:0 8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--flag)}
+.panels--tab{margin-top:0;padding-top:0;border-top:none}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:26px;margin-top:38px;padding-top:26px;border-top:2px solid var(--ink)}
+.panel__title{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;font-weight:600}
+.stack,.actors{list-style:none;margin:0;padding:0;display:flex;
+  flex-direction:column;gap:9px}
+.stack li,.actors li{padding-left:14px;position:relative;font-size:13px}
+.stack li::before,.actors li::before{content:"";position:absolute;left:0;top:8px;
+  width:5px;height:5px;background:var(--ink)}
+.actor__goal{color:var(--ink-soft)}
+.actor__goal::before{content:" — "}
+.tag,.risk{font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;padding:1px 5px;border:1px solid currentColor;
+  border-radius:2px;margin-right:6px;white-space:nowrap}
+.risk--high{color:var(--flag)}
+.risk--medium{color:var(--amber-ink)}
+.risk--low{color:var(--ink-soft)}
+.owner{font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin-left:7px}
+.owner::before{content:"→ "}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-soft)}
+.legend span{display:flex;align-items:center;gap:6px}
+.swatch{width:11px;height:11px;border:1px solid var(--ink);display:inline-block}
+.gaps{margin:26px 0 0;padding:12px 14px;border:1px dashed var(--flag);
+  font-size:12.5px;color:var(--flag);background:rgba(163,48,43,.04)}
+.gaps strong{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;display:block;margin-bottom:5px}
+.empty{font-style:italic;color:var(--ink-soft)}
+.tabin{position:absolute;opacity:0;pointer-events:none}
+.tabnav{display:flex;gap:0;margin:0 0 22px;border-bottom:2px solid var(--ink)}
+.tablabel{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;padding:9px 16px;cursor:pointer;color:var(--ink-soft);
+  border:1px solid transparent;border-bottom:none;margin-bottom:-2px;user-select:none}
+.tablabel:hover{color:var(--ink)}
+.tabpane{display:none}
+#tab-map:checked~.tabnav .tablabel[data-tab="map"],
+#tab-glossary:checked~.tabnav .tablabel[data-tab="glossary"],
+#tab-decisions:checked~.tabnav .tablabel[data-tab="decisions"],
+#tab-risks:checked~.tabnav .tablabel[data-tab="risks"]{
+  color:var(--ink);background:var(--card);border-color:var(--ink);
+  border-bottom:2px solid var(--card);font-weight:600}
+#tab-map:checked~.tabpane[data-tab="map"],
+#tab-glossary:checked~.tabpane[data-tab="glossary"],
+#tab-decisions:checked~.tabpane[data-tab="decisions"],
+#tab-risks:checked~.tabpane[data-tab="risks"]{display:block}
+.glosslist{margin:0;max-width:900px}
+.gloss{display:grid;grid-template-columns:220px 1fr;gap:18px;padding:11px 2px;
+  border-bottom:1px solid var(--rule)}
+.gloss:first-child{border-top:1px solid var(--rule)}
+.gloss dt{font-weight:600;font-size:13.5px;margin:0}
+.gloss dd{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.5}
+.gloss__aka{display:block;font-family:var(--mono);font-size:10px;font-weight:400;
+  color:var(--ink-soft);letter-spacing:.08em;margin-top:3px}
+.declist{display:grid;gap:18px;max-width:900px}
+.dec{border:1px solid var(--ink);border-left:4px solid var(--flag);
+  background:var(--card);padding:14px 16px 15px}
+.dec__title{margin:0 0 10px;font-size:14.5px;font-weight:600;
+  display:flex;align-items:center;gap:10px}
+.dec__body{margin:0}
+.dec__row{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:5px 0}
+.dec__row dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-soft);margin:2px 0 0}
+.dec__row dd{margin:0;font-size:13px;line-height:1.5}
+@media print{
+  @page{size:A3 landscape;margin:10mm}
+  body{background:#fff;padding:0}
+  .sheet{box-shadow:none;padding:0;max-width:none}
+  .card{box-shadow:none}
+  .map{overflow:visible}
+  .tabnav{display:none}
+  .tabpane{display:block!important;page-break-before:always}
+  .tabpane[data-tab="map"]{page-break-before:auto}
+}
+</style></head>
+<body><div class="sheet">
+<p class="eyebrow">Story map</p>
+<h1>Agentic trading bot</h1>
+<dl class="frame"><div class="frame__row"><dt>Problem</dt><dd>Ivan trades spot manually and at his own discretion: he can only profit when prices rise, his decisions are exposed to emotion, and none of the strategies he has studied has been validated with data.</dd></div><div class="frame__row"><dt>Primary user</dt><dd>Ivan, an individual investor who currently buys and sells spot and has followed trading content for years.</dd></div><div class="frame__row"><dt>Outcome</dt><dd>Ivan trades automatically on intraday and daily timeframes, following the market&#x27;s direction whether it rises or falls, with a data-validated strategy that makes a net profit after costs; this is measured first in simulation and then with a small live allocation.</dd></div><div class="frame__row"><dt>Out of scope</dt><dd>A product for other users (SaaS), for now. Long-term accumulation: the goal is trading.</dd></div></dl>
+<div class="tabs"><input type="radio" name="tabs" id="tab-map" class="tabin" checked><input type="radio" name="tabs" id="tab-glossary" class="tabin"><input type="radio" name="tabs" id="tab-decisions" class="tabin"><input type="radio" name="tabs" id="tab-risks" class="tabin"><nav class="tabnav"><label for="tab-map" class="tablabel" data-tab="map">Map</label><label for="tab-glossary" class="tablabel" data-tab="glossary">Glossary</label><label for="tab-decisions" class="tablabel" data-tab="decisions">Decisions</label><label for="tab-risks" class="tablabel" data-tab="risks">Risks &amp; questions</label></nav><section class="tabpane" data-tab="map"><div class="legend"><span><i class="swatch" style="background:#FFF"></i>task</span><span><i class="swatch" style="background:#CFE0E6"></i>variation</span><span><i class="swatch" style="background:#E8C468"></i>unhappy path</span><span><i class="swatch" style="background:#E9C4BE"></i>pain</span></div><div class="map" style="--cols:7"><div class="ruler"><span class="ruler__start">start</span><span class="ruler__line"></span><span class="ruler__end">end</span></div><div class="row row--head"><div class="row__label row__label--head">Backbone</div><div class="activity"><span class="activity__num">01</span><span class="activity__name">Choose a strategy and a market to test</span></div><div class="activity"><span class="activity__num">02</span><span class="activity__name">Validate the strategy with historical data</span></div><div class="activity"><span class="activity__num">03</span><span class="activity__name">Test the strategy in simulation</span></div><div class="activity"><span class="activity__num">04</span><span class="activity__name">Put the strategy live with real money</span></div><div class="activity"><span class="activity__num">05</span><span class="activity__name">Follow how the strategy performs</span></div><div class="activity"><span class="activity__num">06</span><span class="activity__name">Review results and decide whether to continue, adjust or retire</span></div><div class="activity"><span class="activity__num">07</span><span class="activity__name">Declare the gains and losses</span></div></div><div class="row row--first"><div class="row__label"><span class="slice__name">Know whether the strategy has an edge</span><span class="slice__outcome">Ivan knows, with a backtest net of costs on data not used to tune it, a simulation and EUR 100 live, whether one strategy makes a net profit; any stop or failure reaches him.</span></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">See the available strategies</p><p class="card__note">Strategies are designed with Claude in development and implemented as code; the system lists what exists.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Pick the market and timeframe</p><p class="card__note">Intraday or daily, per the frame.</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Run a backtest with real costs</p><p class="card__note">Fees, slippage on stops and funding for positions held over time.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">See the result net of costs</p><p class="card__note">Net profit, maximum drawdown and number of trades.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Check the result on data not used to tune it</p><p class="card__note">Out-of-sample or walk-forward. A strategy tuned to the past looks good by construction.</p></article><article class="card card--unhappy"><span class="card__kind">unhappy path</span><p class="card__title">Discard a strategy that does not beat its costs</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Run the strategy on live data without real money</p><p class="card__note">Shadow mode or paper trading on the exchange.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Compare simulated results with the backtest</p><p class="card__note">A large gap means the backtest was unrealistic.</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Fund a dedicated subaccount with EUR 100</p><p class="card__note">API keys without withdrawal permission, IP allowlist, secrets in a secrets manager.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Set the risk limits</p><p class="card__note">Maximum risk per trade and the 10% (EUR 10) review trigger.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Switch the strategy to live</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Receive alerts of entries, exits and stops</p><p class="card__note">Telegram or similar.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">See open positions and results</p><p class="card__note">A minimal status view is enough for the proof of concept; the full web app comes later.</p></article><article class="card card--unhappy"><span class="card__kind">unhappy path</span><p class="card__title">Stop the bot when something goes wrong</p><p class="card__note">Triggered, not sequential. Kill switch: cancels orders and closes or freezes positions.</p></article><article class="card card--unhappy"><span class="card__kind">unhappy path</span><p class="card__title">Find out that the bot stopped on its own</p><p class="card__note">Automatic stop on the loss limit, data failure or exchange disconnection must always notify Ivan.</p></article><article class="card card--pain"><span class="card__kind">pain</span><p class="card__title">A silent bot looks like a quiet market</p><p class="card__note">Absence of a signal is indistinguishable from absence of a problem; a periodic heartbeat is needed.</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">See the period&#x27;s results net of costs</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Decide to continue, adjust or retire the strategy</p><p class="card__note">Adjustments go back to development, outside the product.</p></article><article class="card card--unhappy"><span class="card__kind">unhappy path</span><p class="card__title">Stop and review after losing EUR 10</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Keep a record of every trade</p><p class="card__note">Date, market, side, price, fees and result; the basis for the tax declaration.</p></article></div></div><div class="waterline"><span>waterline — everything above ships first</span></div><div class="row"><div class="row__label"><span class="slice__name">Trust what the bot does</span><span class="slice__outcome">Ivan understands every decision and knows, decision by decision, whether the AI improves the strategy.</span></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Read what the strategy does and why</p><p class="card__note">A plain-language description of the rules, so Ivan decides with understanding.</p></article><article class="card card--unhappy"><span class="card__kind">unhappy path</span><p class="card__title">Find that the market lacks enough history</p><p class="card__note">Some data exists only since 2019 (crypto futures) or 2024 (ETF flows); validation then covers few market cycles.</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Compare against the baseline strategy</p><p class="card__note">Baseline: multi-horizon trend following with volatility targeting, as the internal reference.</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Compare decisions with and without the AI</p><p class="card__note">The AI acts as a bounded multiplier (0 to 1, or veto); each decision stores the counterfactual.</p></article><article class="card card--unhappy"><span class="card__kind">unhappy path</span><p class="card__title">Notice that market data stopped arriving</p><p class="card__note">The engine must stop opening positions and say so; silence must not look like &#x27;nothing to report&#x27;.</p></article><article class="card card--unhappy"><span class="card__kind">unhappy path</span><p class="card__title">See the simulation diverge from the backtest</p></article></div><div class="cell"><article class="card card--unhappy"><span class="card__kind">unhappy path</span><p class="card__title">Find that the exchange rejects an order</p><p class="card__note">Rate limits, partial fills, insufficient balance.</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Understand why the bot took a decision</p><p class="card__note">Decision journal: snapshot, opinions, risk verdict, outcome with and without the AI.</p></article></div><div class="cell"><div class="cell__empty"></div></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Export the year&#x27;s gains and losses</p><p class="card__note">For the Spanish personal income tax return.</p></article></div></div><div class="row"><div class="row__label"><span class="slice__name">Hand more to the AI and scale</span><span class="slice__outcome">Ivan supervises in minutes a day, approves or delegates, and increases capital when the results justify it.</span></div><div class="cell"><div class="cell__empty"></div></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Check the probability of overfitting</p><p class="card__note">CPCV with purging and embargo, Deflated Sharpe and PBO.</p></article><article class="card card--pain"><span class="card__kind">pain</span><p class="card__title">A backtest looks great only because it fits the past</p></article></div><div class="cell"><div class="cell__empty"></div></div><div class="cell"><article class="card card--variation"><span class="card__kind">variation</span><p class="card__title">Approve each trade before it executes</p><p class="card__note">Approval mode; if Ivan does not answer in time, the trade is not placed.</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Ask the bot a question</p><p class="card__note">Read-only chat over the decision journal.</p></article></div><div class="cell"><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Read the AI reviewer&#x27;s weekly analysis</p><p class="card__note">The reviewer proposes hypotheses; Ivan approves which ones are tested.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Check whether each agent adds value</p><p class="card__note">Ablation: the system with and without each agent.</p></article><article class="card card--task"><span class="card__kind">task</span><p class="card__title">Increase the capital after the proof of concept</p></article></div><div class="cell"><div class="cell__empty"></div></div></div></div></section><section class="tabpane" data-tab="glossary"><dl class="glosslist"><div class="gloss"><dt>The AI<span class="gloss__aka">la IA</span></dt><dd>The agents inside the system. They act as judgement within validated strategies (regime, exposure, veto) and propose; Ivan decides. Strategy design happens in development sessions with Claude, outside the product.</dd></div></dl></section><section class="tabpane" data-tab="decisions"><div class="declist"><article class="dec"><h3 class="dec__title">Delivery process<span class="tag">agreed</span></h3><dl class="dec__body"><div class="dec__row"><dt>Decision</dt><dd>The roadmap comes from a story mapping session followed by example mapping. Stories are kept in a prioritised backlog; each one is refined before it can be implemented, and implementation follows TDD.</dd></div><div class="dec__row"><dt>Why</dt><dd>Avoid writing code without a validated plan; work in an agile, incremental way.</dd></div><div class="dec__row"><dt>Instead of</dt><dd>Start coding directly from the technical design</dd></div></dl></article><article class="dec"><h3 class="dec__title">Repository reset<span class="tag">agreed</span></h3><dl class="dec__body"><div class="dec__row"><dt>Decision</dt><dd>The investment-bot repository is reused and all of its previous content is removed. Work happens on the discovery/story-mapping branch.</dd></div><div class="dec__row"><dt>Why</dt><dd>Start clean and do not rely on the previous code, neither for good nor for bad.</dd></div><div class="dec__row"><dt>Instead of</dt><dd>Create a new private repository, Keep the previous code as a starting point</dd></div></dl></article><article class="dec"><h3 class="dec__title">No product for other users, for now<span class="tag">agreed</span></h3><dl class="dec__body"><div class="dec__row"><dt>Decision</dt><dd>The bot is built for Ivan&#x27;s personal use only; offering it to other users as a SaaS is out of scope for now.</dd></div><div class="dec__row"><dt>Why</dt><dd>Focus on validating the strategy before considering a product.</dd></div><div class="dec__row"><dt>Instead of</dt><dd>Design for multiple users from the start</dd></div></dl></article><article class="dec"><h3 class="dec__title">Success is a net trading profit<span class="tag">agreed</span></h3><dl class="dec__body"><div class="dec__row"><dt>Decision</dt><dd>Success means trading and making a net profit after costs, following the market&#x27;s direction. Beating a buy-and-hold benchmark is not required.</dd></div><div class="dec__row"><dt>Why</dt><dd>The goal is trading, not accumulation.</dd></div><div class="dec__row"><dt>Instead of</dt><dd>Require the strategy to beat holding the same assets, Require the same return with a smaller drawdown</dd></div></dl></article><article class="dec"><h3 class="dec__title">Intraday and daily timeframes<span class="tag">agreed</span></h3><dl class="dec__body"><div class="dec__row"><dt>Decision</dt><dd>The bot trades on intraday and daily timeframes.</dd></div><div class="dec__row"><dt>Why</dt><dd>These are the timeframes Ivan wants to trade.</dd></div><div class="dec__row"><dt>Instead of</dt><dd>Position trading over weeks, Microstructure and scalping</dd></div></dl></article><article class="dec"><h3 class="dec__title">Proof of concept with EUR 100<span class="tag">agreed</span></h3><dl class="dec__body"><div class="dec__row"><dt>Decision</dt><dd>The live proof of concept uses EUR 100. A 10% loss (EUR 10) triggers a review and adjustment; larger amounts come only after the proof of concept.</dd></div><div class="dec__row"><dt>Why</dt><dd>Keep the cost of learning small while measuring real results.</dd></div><div class="dec__row"><dt>Instead of</dt><dd>Start with the full intended capital</dd></div></dl></article><article class="dec"><h3 class="dec__title">Strategy design happens outside the product<span class="tag">agreed</span></h3><dl class="dec__body"><div class="dec__row"><dt>Decision</dt><dd>Strategies are designed in development sessions with Claude and implemented as code. The map starts when strategies already exist in the system.</dd></div><div class="dec__row"><dt>Why</dt><dd>An agent that invents and tests strategies would overfit by construction, its value cannot be measured decision by decision, and the proof of concept does not need it. This matches the design document: the AI acts within validated strategies.</dd></div><div class="dec__row"><dt>Instead of</dt><dd>An agentic strategy creator inside the system</dd></div></dl></article><article class="dec"><h3 class="dec__title">First slice validates the edge without the AI<span class="tag">proposed</span></h3><dl class="dec__body"><div class="dec__row"><dt>Decision</dt><dd>The first slice proves, net of costs, whether one strategy has an edge, without the agentic layer. The AI enters in the next slice as a bounded multiplier measured against the strategy without it.</dd></div><div class="dec__row"><dt>Why</dt><dd>The design document requires every piece to beat a deterministic baseline; without a validated strategy there is nothing for the AI to improve or be measured against.</dd></div><div class="dec__row"><dt>Instead of</dt><dd>Include the AI multiplier in the first slice</dd></div></dl></article></div></section><section class="tabpane" data-tab="risks"><div class="panels panels--tab"><section class="panel"><h2 class="panel__title">Actors</h2><ul class="actors"><li><strong>Ivan</strong> <span class="tag">primary</span> <span class="actor__goal">Make money trading with the market&#x27;s direction, following a validated strategy and without emotional decisions.</span></li><li><strong>The AI</strong> <span class="actor__goal">Act as judgement inside an already validated strategy: read the market regime, adjust exposure or veto, and propose adjustments that Ivan decides on. It does not invent strategies.</span></li><li><strong>The exchange</strong> <span class="actor__goal">Execute orders; it charges fees, imposes limits and is sometimes unavailable.</span></li><li><strong>Tax authority (Hacienda)</strong> <span class="actor__goal">Receive a correct declaration of the gains and losses from every trade; never touches the bot.</span></li></ul></section><section class="panel"><h2 class="panel__title">Assumptions</h2><ul class="stack"><li><span class="risk risk--high">high</span>The bear market is ending and a bull market is about to start.<span class="owner">Ivan</span></li><li><span class="risk risk--high">high</span>A net profit during a bull market reflects the strategy&#x27;s quality and not only the market&#x27;s rise.<span class="owner">Ivan</span></li><li><span class="risk risk--high">high</span>A EUR 100 live test produces enough trades to tell edge from luck in a reasonable time.<span class="owner">Ivan</span></li><li><span class="risk risk--medium">medium</span>The chosen exchange allows trading in both directions (short) with EUR 100.<span class="owner">Ivan</span></li></ul></section><section class="panel"><h2 class="panel__title">Open questions</h2><ul class="stack"><li>Which exchange, which markets and how much capital?<span class="owner">Ivan</span></li><li>Boundary: adjustments decided in the review go back to development, outside the product.<span class="owner">Ivan</span></li></ul></section><section class="panel"><h2 class="panel__title">Parking lot</h2><ul class="stack"><li>Intervening when something goes wrong (pause or stop) is triggered, not sequential: map it as branches in exploration rather than as a backbone column.</li><li>An agentic strategy creator inside the system, for much later and only if needed, with controls against overfitting (pre-registered hypotheses, a limit on attempts, multiple-testing correction).</li></ul></section></div></section></div>
+</div></body></html>

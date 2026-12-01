@@ -4,9 +4,9 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 ## Estado actual
 
-- **Fase:** 4 de 8 (tareas de usuario), por empezar. Fases 1, 2 y 3 cerradas.
+- **Fase:** borrador de fases 4 a 6 (tareas, exploración y cortes) sacado del documento de diseño, pendiente de revisión de Ivan. Fases 1, 2 y 3 cerradas.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** fase 4: qué hace Ivan dentro de cada actividad del backbone. Las tareas deben salir del documento de diseño, no inventarse.
+- **Siguiente paso:** Ivan revisa el mapa renderizado (`agentic-trading-bot.html` o `.md`), sobre todo el primer corte. Después, fase 7 (riesgos y preguntas) y mapa final.
 
 ## Proceso acordado
 
@@ -21,8 +21,13 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 | --- | --- |
 | `story-map.json` | Estado completo del mapa: encuadre, actores, backbone, cortes, glosario, decisiones, supuestos, preguntas y aparcamiento. Es la fuente de verdad |
 | `SESSION.md` | Este archivo: fase actual y siguiente paso |
+| `agentic-trading-bot.html` / `.md` | El mapa renderizado a partir de `story-map.json`, para verlo (HTML) o pegarlo en otras herramientas (Markdown) |
 
 El contenido del mapa se escribe en inglés formal; la conversación puede ir en español.
+
+## Fuente de requisitos
+
+El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de preguntar a Ivan, leerlo; preguntar solo lo que no esté capturado.
 
 ## Referencias
 
@@ -38,3 +43,4 @@ El contenido del mapa se escribe en inglés formal; la conversación puede ir en
 | 2026-12-01 | Encuadre cerrado: éxito = beneficio neto operando a favor del mercado (no acumulación), temporalidades intradía y diaria, prueba real con 100 € en la que perder 10 € obliga a revisar |
 | 2026-12-01 | Fase 2 cerrada: actores Ivan (principal), la IA, el exchange y Hacienda. Ivan no diseña estrategias: se las pide a la IA y decide. Borrador de backbone propuesto |
 | 2026-12-01 | Fase 3 cerrada: el diseño de estrategias queda fuera del producto (se hace en desarrollo con Claude), como ya decía el documento de diseño. Backbone de 7 actividades acordado |
+| 2026-12-01 | Borrador de tareas, exploración y cortes (now / next / later) a partir del documento de diseño, y primer render del mapa |
