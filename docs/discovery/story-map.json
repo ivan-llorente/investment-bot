@@ -1,0 +1,46 @@
+{
+  "title": "Agentic trading bot",
+  "mode": "prep",
+  "lang": "en",
+  "frame": {
+    "problem": "Ivan trades spot manually and at his own discretion; his decisions are exposed to emotion and none of the strategies he has studied over the years has been validated with data.",
+    "user": "Ivan, an individual investor who currently buys and sells spot and has followed trading content for years.",
+    "outcome": "Capital is invested automatically, following a strategy validated with data and free of emotional decision-making; the strategy's success or failure is measured through a simulation or a small live allocation.",
+    "out_of_scope": "Pending: to be agreed in phase 1."
+  },
+  "actors": [],
+  "slices": [],
+  "backbone": [],
+  "glossary": [],
+  "decisions": [
+    {
+      "title": "Delivery process",
+      "decision": "The roadmap comes from a story mapping session followed by example mapping. Stories are kept in a prioritised backlog; each one is refined before it can be implemented, and implementation follows TDD.",
+      "why": "Avoid writing code without a validated plan; work in an agile, incremental way.",
+      "alternatives": ["Start coding directly from the technical design"],
+      "status": "agreed"
+    },
+    {
+      "title": "Repository reset",
+      "decision": "The investment-bot repository is reused and all of its previous content is removed. Work happens on the discovery/story-mapping branch.",
+      "why": "Start clean and do not rely on the previous code, neither for good nor for bad.",
+      "alternatives": ["Create a new private repository", "Keep the previous code as a starting point"],
+      "status": "agreed"
+    },
+    {
+      "title": "First slice validates the edge hypothesis",
+      "decision": "The first slice should prove, with data and net of costs, whether a simple baseline strategy has an edge, before any agentic or multi-timeframe work.",
+      "why": "The largest uncertainty is whether the strategy makes money, not whether the system can be built. The slice is a proof of concept, not an MVP.",
+      "alternatives": ["Build the agentic layer or the full infrastructure first"],
+      "status": "proposed"
+    }
+  ],
+  "assumptions": [],
+  "open_questions": [
+    { "text": "What result counts as success for the strategy, and against what benchmark (for example, holding spot)?", "owner": "Ivan" },
+    { "text": "What is deliberately out of scope?", "owner": "Ivan" },
+    { "text": "What has changed to make this the right time to start?", "owner": "Ivan" },
+    { "text": "Which exchange, which markets and how much capital?", "owner": "Ivan" }
+  ],
+  "parking_lot": []
+}
