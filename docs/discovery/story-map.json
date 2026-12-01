@@ -3,10 +3,12 @@
   "mode": "prep",
   "lang": "en",
   "frame": {
-    "problem": "Ivan trades spot manually and at his own discretion; his decisions are exposed to emotion and none of the strategies he has studied over the years has been validated with data.",
+    "problem": "Ivan trades spot manually and at his own discretion: he can only profit when prices rise, his decisions are exposed to emotion, and none of the strategies he has studied has been validated with data.",
     "user": "Ivan, an individual investor who currently buys and sells spot and has followed trading content for years.",
-    "outcome": "Capital is invested automatically, following a strategy validated with data and free of emotional decision-making; the strategy's success or failure is measured through a simulation or a small live allocation.",
-    "out_of_scope": "Pending: to be agreed in phase 1."
+    "outcome": "Ivan trades automatically, in rising and falling markets, with a data-validated strategy that makes a net profit after costs; this is measured first in simulation and then with a small live allocation.",
+    "out_of_scope": "A product for other users (SaaS), for now.",
+    "guardrails": "Maximum loss of 10% during the live test.",
+    "why_now": "Ivan believes the bear market is ending and wants to be ready to take advantage of the bull market."
   },
   "actors": [],
   "slices": [],
@@ -17,30 +19,60 @@
       "title": "Delivery process",
       "decision": "The roadmap comes from a story mapping session followed by example mapping. Stories are kept in a prioritised backlog; each one is refined before it can be implemented, and implementation follows TDD.",
       "why": "Avoid writing code without a validated plan; work in an agile, incremental way.",
-      "alternatives": ["Start coding directly from the technical design"],
+      "alternatives": [
+        "Start coding directly from the technical design"
+      ],
       "status": "agreed"
     },
     {
       "title": "Repository reset",
       "decision": "The investment-bot repository is reused and all of its previous content is removed. Work happens on the discovery/story-mapping branch.",
       "why": "Start clean and do not rely on the previous code, neither for good nor for bad.",
-      "alternatives": ["Create a new private repository", "Keep the previous code as a starting point"],
+      "alternatives": [
+        "Create a new private repository",
+        "Keep the previous code as a starting point"
+      ],
       "status": "agreed"
     },
     {
       "title": "First slice validates the edge hypothesis",
       "decision": "The first slice should prove, with data and net of costs, whether a simple baseline strategy has an edge, before any agentic or multi-timeframe work.",
       "why": "The largest uncertainty is whether the strategy makes money, not whether the system can be built. The slice is a proof of concept, not an MVP.",
-      "alternatives": ["Build the agentic layer or the full infrastructure first"],
+      "alternatives": [
+        "Build the agentic layer or the full infrastructure first"
+      ],
       "status": "proposed"
+    },
+    {
+      "title": "No product for other users, for now",
+      "decision": "The bot is built for Ivan's personal use only; offering it to other users as a SaaS is out of scope for now.",
+      "why": "Focus on validating the strategy before considering a product.",
+      "alternatives": [
+        "Design for multiple users from the start"
+      ],
+      "status": "agreed"
     }
   ],
-  "assumptions": [],
+  "assumptions": [
+    {
+      "text": "The bear market is ending and a bull market is about to start.",
+      "risk": "high",
+      "owner": "Ivan"
+    }
+  ],
   "open_questions": [
-    { "text": "What result counts as success for the strategy, and against what benchmark (for example, holding spot)?", "owner": "Ivan" },
-    { "text": "What is deliberately out of scope?", "owner": "Ivan" },
-    { "text": "What has changed to make this the right time to start?", "owner": "Ivan" },
-    { "text": "Which exchange, which markets and how much capital?", "owner": "Ivan" }
+    {
+      "text": "Is a net profit enough, or must the strategy also beat simply holding the same assets (in a bull market, holding already profits)?",
+      "owner": "Ivan"
+    },
+    {
+      "text": "Does the 10% maximum loss apply to the capital allocated to the live test or to Ivan's total capital?",
+      "owner": "Ivan"
+    },
+    {
+      "text": "Which exchange, which markets and how much capital?",
+      "owner": "Ivan"
+    }
   ],
   "parking_lot": []
 }
