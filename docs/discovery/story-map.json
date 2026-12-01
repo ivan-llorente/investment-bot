@@ -18,7 +18,7 @@
     },
     {
       "name": "The AI",
-      "goal": "Help Ivan design strategies: propose them, validate them with data, trade within the limits he sets and propose adjustments when something does not work."
+      "goal": "Act as judgement inside an already validated strategy: read the market regime, adjust exposure or veto, and propose adjustments that Ivan decides on. It does not invent strategies."
     },
     {
       "name": "The exchange",
@@ -32,11 +32,7 @@
   "slices": [],
   "backbone": [
     {
-      "activity": "Ask the AI for a strategy",
-      "tasks": []
-    },
-    {
-      "activity": "Review the proposed strategy",
+      "activity": "Choose a strategy and a market to test",
       "tasks": []
     },
     {
@@ -56,7 +52,7 @@
       "tasks": []
     },
     {
-      "activity": "Review results and decide whether to adjust",
+      "activity": "Review results and decide whether to continue, adjust or retire",
       "tasks": []
     },
     {
@@ -67,7 +63,7 @@
   "glossary": [
     {
       "term": "The AI",
-      "definition": "The agents that design, validate and propose strategies and adjustments. The AI proposes; Ivan decides.",
+      "definition": "The agents inside the system. They act as judgement within validated strategies (regime, exposure, veto) and propose; Ivan decides. Strategy design happens in development sessions with Claude, outside the product.",
       "aliases": [
         "la IA"
       ]
@@ -141,11 +137,11 @@
       "status": "agreed"
     },
     {
-      "title": "The AI designs strategies; Ivan decides",
-      "decision": "Ivan does not design strategies himself: he asks the AI to design them and decides which ones are tested and which go live.",
-      "why": "Matches the system design, where the AI proposes and the person decides.",
+      "title": "Strategy design happens outside the product",
+      "decision": "Strategies are designed in development sessions with Claude and implemented as code. The map starts when strategies already exist in the system.",
+      "why": "An agent that invents and tests strategies would overfit by construction, its value cannot be measured decision by decision, and the proof of concept does not need it. This matches the design document: the AI acts within validated strategies.",
       "alternatives": [
-        "Ivan designs strategies and the AI only executes them"
+        "An agentic strategy creator inside the system"
       ],
       "status": "agreed"
     }
@@ -166,9 +162,14 @@
     {
       "text": "Which exchange, which markets and how much capital?",
       "owner": "Ivan"
+    },
+    {
+      "text": "Boundary: adjustments decided in the review go back to development, outside the product.",
+      "owner": "Ivan"
     }
   ],
   "parking_lot": [
-    "Intervening when something goes wrong (pause or stop) is triggered, not sequential: map it as branches in exploration rather than as a backbone column."
+    "Intervening when something goes wrong (pause or stop) is triggered, not sequential: map it as branches in exploration rather than as a backbone column.",
+    "An agentic strategy creator inside the system, for much later and only if needed, with controls against overfitting (pre-registered hypotheses, a limit on attempts, multiple-testing correction)."
   ]
 }
