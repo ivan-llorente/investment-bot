@@ -375,7 +375,7 @@
       "alternatives": [
         "Include the AI multiplier in the first slice"
       ],
-      "status": "proposed"
+      "status": "agreed"
     },
     {
       "title": "Exchange and markets for the proof of concept",
@@ -387,38 +387,58 @@
         "Bybit EU (MiCA only, no derivatives)",
         "Binance (no longer serves EU residents)"
       ],
-      "status": "proposed"
+      "status": "agreed"
+    },
+    {
+      "title": "Adjustments are decided in the product and implemented in development",
+      "decision": "When the review decides to adjust a strategy, the change is made in development, outside the product.",
+      "why": "Strategies are code designed with Claude.",
+      "alternatives": [
+        "Edit strategy parameters from the web app"
+      ],
+      "status": "agreed"
     }
   ],
   "assumptions": [
     {
-      "text": "The bear market is ending and a bull market is about to start.",
+      "text": "The EUR 100 live test can prove execution and real costs, but it cannot produce enough trades to tell edge from luck; the evidence of edge must come from the out-of-sample backtest and the simulation.",
       "risk": "high",
-      "owner": "Ivan"
+      "owner": "Claude"
     },
     {
       "text": "A net profit during a bull market reflects the strategy's quality and not only the market's rise.",
       "risk": "high",
-      "owner": "Ivan"
+      "owner": "Claude"
     },
     {
-      "text": "A EUR 100 live test produces enough trades to tell edge from luck in a reasonable time.",
-      "risk": "high",
-      "owner": "Ivan"
+      "text": "The backtest cost model (fees, slippage, funding) matches what Kraken actually charges.",
+      "risk": "medium",
+      "owner": "Claude"
+    },
+    {
+      "text": "The NautilusTrader Kraken adapter works with Kraken's EEA futures (Kraken MTF) for data and orders.",
+      "risk": "medium",
+      "owner": "Claude"
+    },
+    {
+      "text": "Kraken's public futures demo environment is available for the simulation step. The latest support page (October 2026) says it is, although an earlier notice announced its decommissioning; if not, simulation runs in shadow mode on live data.",
+      "risk": "low",
+      "owner": "Claude"
     },
     {
       "text": "Retail leverage on crypto derivatives in the EU is capped at 2:1; the strategy does not need more.",
       "risk": "low",
       "owner": "Ivan"
+    },
+    {
+      "text": "The bear market is ending and a bull market is about to start.",
+      "risk": "high",
+      "owner": "Ivan"
     }
   ],
   "open_questions": [
     {
-      "text": "Boundary: adjustments decided in the review go back to development, outside the product.",
-      "owner": "Ivan"
-    },
-    {
-      "text": "Does Kraken offer a futures demo environment usable for the simulation step, and what are the minimum order sizes for EUR 100?",
+      "text": "Minimum order size for BTC on Kraken EEA futures with EUR 100 (ETH is 0.001 ETH).",
       "owner": "Claude"
     }
   ],

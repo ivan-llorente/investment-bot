@@ -44,15 +44,20 @@
 - **Why:** An agent that invents and tests strategies would overfit by construction, its value cannot be measured decision by decision, and the proof of concept does not need it. This matches the design document: the AI acts within validated strategies.
 - **Instead of:** An agentic strategy creator inside the system
 
-### First slice validates the edge without the AI *[proposed]*
+### First slice validates the edge without the AI *[agreed]*
 - **Decision:** The first slice proves, net of costs, whether one strategy has an edge, without the agentic layer. The AI enters in the next slice as a bounded multiplier measured against the strategy without it.
 - **Why:** The design document requires every piece to beat a deterministic baseline; without a validated strategy there is nothing for the AI to improve or be measured against.
 - **Instead of:** Include the AI multiplier in the first slice
 
-### Exchange and markets for the proof of concept *[proposed]*
+### Exchange and markets for the proof of concept *[agreed]*
 - **Decision:** Kraken, trading BTC and ETH futures (both directions) through its MiFID II licence for EEA retail clients. OKX is the alternative if more markets (gold, indices) are needed later.
 - **Why:** Since July 2026 only MiCA-authorised platforms may serve Spanish residents, and derivatives also need a MiFID II licence. Kraken has both, offers futures to EEA retail clients and is supported by NautilusTrader for spot and futures. BTC and ETH are the most liquid markets with the longest history.
 - **Instead of:** OKX X-Perps (MiFID, five-year expiry futures), Coinbase futures (MiFID, fewer markets), Bybit EU (MiCA only, no derivatives), Binance (no longer serves EU residents)
+
+### Adjustments are decided in the product and implemented in development *[agreed]*
+- **Decision:** When the review decides to adjust a strategy, the change is made in development, outside the product.
+- **Why:** Strategies are code designed with Claude.
+- **Instead of:** Edit strategy parameters from the web app
 
 
 ## Actors
@@ -179,14 +184,16 @@
 - Increase the capital after the proof of concept
 
 ## Assumptions
-- **[high]** The bear market is ending and a bull market is about to start. → Ivan
-- **[high]** A net profit during a bull market reflects the strategy's quality and not only the market's rise. → Ivan
-- **[high]** A EUR 100 live test produces enough trades to tell edge from luck in a reasonable time. → Ivan
+- **[high]** The EUR 100 live test can prove execution and real costs, but it cannot produce enough trades to tell edge from luck; the evidence of edge must come from the out-of-sample backtest and the simulation. → Claude
+- **[high]** A net profit during a bull market reflects the strategy's quality and not only the market's rise. → Claude
+- **[medium]** The backtest cost model (fees, slippage, funding) matches what Kraken actually charges. → Claude
+- **[medium]** The NautilusTrader Kraken adapter works with Kraken's EEA futures (Kraken MTF) for data and orders. → Claude
+- **[low]** Kraken's public futures demo environment is available for the simulation step. The latest support page (October 2026) says it is, although an earlier notice announced its decommissioning; if not, simulation runs in shadow mode on live data. → Claude
 - **[low]** Retail leverage on crypto derivatives in the EU is capped at 2:1; the strategy does not need more. → Ivan
+- **[high]** The bear market is ending and a bull market is about to start. → Ivan
 
 ## Open questions
-- Boundary: adjustments decided in the review go back to development, outside the product. → Ivan
-- Does Kraken offer a futures demo environment usable for the simulation step, and what are the minimum order sizes for EUR 100? → Claude
+- Minimum order size for BTC on Kraken EEA futures with EUR 100 (ETH is 0.001 ETH). → Claude
 
 ## Parking lot
 - Intervening when something goes wrong (pause or stop) is triggered, not sequential: map it as branches in exploration rather than as a backbone column.
