@@ -5,9 +5,9 @@
   "frame": {
     "problem": "Ivan trades spot manually and at his own discretion: he can only profit when prices rise, his decisions are exposed to emotion, and none of the strategies he has studied has been validated with data.",
     "user": "Ivan, an individual investor who currently buys and sells spot and has followed trading content for years.",
-    "outcome": "Ivan trades automatically, in rising and falling markets, with a data-validated strategy that makes a net profit after costs; this is measured first in simulation and then with a small live allocation.",
-    "out_of_scope": "A product for other users (SaaS), for now.",
-    "guardrails": "Maximum loss of 10% during the live test.",
+    "outcome": "Ivan trades automatically on intraday and daily timeframes, following the market's direction whether it rises or falls, with a data-validated strategy that makes a net profit after costs; this is measured first in simulation and then with a small live allocation.",
+    "out_of_scope": "A product for other users (SaaS), for now. Long-term accumulation: the goal is trading.",
+    "guardrails": "Proof of concept with EUR 100. Losing 10% (EUR 10) is not a disaster, but it signals that something must be adjusted before continuing.",
     "why_now": "Ivan believes the bear market is ending and wants to be ready to take advantage of the bull market."
   },
   "actors": [],
@@ -51,6 +51,35 @@
         "Design for multiple users from the start"
       ],
       "status": "agreed"
+    },
+    {
+      "title": "Success is a net trading profit",
+      "decision": "Success means trading and making a net profit after costs, following the market's direction. Beating a buy-and-hold benchmark is not required.",
+      "why": "The goal is trading, not accumulation.",
+      "alternatives": [
+        "Require the strategy to beat holding the same assets",
+        "Require the same return with a smaller drawdown"
+      ],
+      "status": "agreed"
+    },
+    {
+      "title": "Intraday and daily timeframes",
+      "decision": "The bot trades on intraday and daily timeframes.",
+      "why": "These are the timeframes Ivan wants to trade.",
+      "alternatives": [
+        "Position trading over weeks",
+        "Microstructure and scalping"
+      ],
+      "status": "agreed"
+    },
+    {
+      "title": "Proof of concept with EUR 100",
+      "decision": "The live proof of concept uses EUR 100. A 10% loss (EUR 10) triggers a review and adjustment; larger amounts come only after the proof of concept.",
+      "why": "Keep the cost of learning small while measuring real results.",
+      "alternatives": [
+        "Start with the full intended capital"
+      ],
+      "status": "agreed"
     }
   ],
   "assumptions": [
@@ -58,17 +87,14 @@
       "text": "The bear market is ending and a bull market is about to start.",
       "risk": "high",
       "owner": "Ivan"
+    },
+    {
+      "text": "A net profit during a bull market reflects the strategy's quality and not only the market's rise.",
+      "risk": "high",
+      "owner": "Ivan"
     }
   ],
   "open_questions": [
-    {
-      "text": "Is a net profit enough, or must the strategy also beat simply holding the same assets (in a bull market, holding already profits)?",
-      "owner": "Ivan"
-    },
-    {
-      "text": "Does the 10% maximum loss apply to the capital allocated to the live test or to Ivan's total capital?",
-      "owner": "Ivan"
-    },
     {
       "text": "Which exchange, which markets and how much capital?",
       "owner": "Ivan"
