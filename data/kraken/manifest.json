@@ -1,0 +1,70 @@
+{
+  "source": "Kraken Futures public API",
+  "downloaded_until_utc": "2026-12-01T23:02:37Z",
+  "files": {
+    "PF_XBTUSD_1d.csv": {
+      "rows": 1715,
+      "sha256": "6fa11f55124da9ea48fb469e19f851d63e216bd8a51a5d5b5f75fb31eb6e41ba"
+    },
+    "PF_XBTUSD_funding.csv": {
+      "rows": 8890,
+      "sha256": "74ed4ed764bdc4bfe1e960dcbb4bf78e8c236d882727c0f1d2405617cdc168b7"
+    },
+    "PF_SOLUSD_1d.csv": {
+      "rows": 1715,
+      "sha256": "9e87c5f556592dfaca52e09dff6d762f74feab6a8c3f18ba1ea5ca2ce7dad880"
+    },
+    "PF_SOLUSD_funding.csv": {
+      "rows": 8891,
+      "sha256": "ca823cb86ba14da4cad92a90c3e44bd34e6e0bfdd0aacfcccca1146c782446c9"
+    },
+    "PF_LINKUSD_1d.csv": {
+      "rows": 1715,
+      "sha256": "f0665eaab95bd8bce96821b794fb5989f041807d6dad3b875c1d96f4440121a5"
+    },
+    "PF_LINKUSD_funding.csv": {
+      "rows": 8891,
+      "sha256": "46bccdfdc368c9093f80d58e83e46d43c014bb574c72cd9e44cea685606ad8ca"
+    },
+    "PF_NEARUSD_1d.csv": {
+      "rows": 1633,
+      "sha256": "41f9bdcdde8619a546caeb04b65cda9ef2a6527665c85e3b5795f4171e9068af"
+    },
+    "PF_NEARUSD_funding.csv": {
+      "rows": 8891,
+      "sha256": "35faca1a41d07b19db915e678061bf325066f91581da23aa3b3bfe7086c190b6"
+    },
+    "PF_XRPUSD_1d.csv": {
+      "rows": 1715,
+      "sha256": "4dd1583d7af67a52547f818a0ed17303ce6f649f4bdb43997434c042529f1b64"
+    },
+    "PF_XRPUSD_funding.csv": {
+      "rows": 8891,
+      "sha256": "f142b1967696cb8ebee8ac597379acc5c851632ef6dd58c834705672ebe61175"
+    },
+    "PF_XLMUSD_1d.csv": {
+      "rows": 1610,
+      "sha256": "555de5b1c69a5956c3ae52211f92ff1a1d2874c2341f245ac891cd2972cb6b72"
+    },
+    "PF_XLMUSD_funding.csv": {
+      "rows": 8891,
+      "sha256": "36c584fec351f633c17a637e42c9ca1a5903250a13efde8cc96c584fc39a8c0b"
+    },
+    "PF_AAVEUSD_1d.csv": {
+      "rows": 1619,
+      "sha256": "fb225c0dcfd2fa3127e9f0dad7452cd3b09054cf4fc7d233820884dbe4970abd"
+    },
+    "PF_AAVEUSD_funding.csv": {
+      "rows": 8891,
+      "sha256": "e2cfc06783f41486f4a296d8ee683a7bff2b36fba741595234291a5e6ee0ed47"
+    },
+    "PF_PAXGUSD_1d.csv": {
+      "rows": 1204,
+      "sha256": "62b1eae7065c3cf12cdf5825dadc1d456bcdee51c6cc582bc4eebed00b6be89c"
+    },
+    "PF_PAXGUSD_funding.csv": {
+      "rows": 8891,
+      "sha256": "c8ec78d0314bd6a5919ad5779d937894455d09d7e83487b02393026f62b2d68d"
+    }
+  }
+}
