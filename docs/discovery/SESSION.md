@@ -48,3 +48,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-01 | Backlog del corte now (6 historias) y borrador de example mapping de la historia 1 |
 | 2026-12-01 | Historia 1 refinada: Ivan acepta las recomendaciones (diaria, 30 operaciones mínimo, caída máxima del 25%, toda la historia disponible) |
 | 2026-12-01 | Corrección en la historia 1: la caída máxima admitida pasa del 25% al 10%, en línea con el límite de la prueba real y las reglas de riesgo del diseño (máximo 1% por operación) |
+| 2026-12-01 | Revisión de la historia 1 y del backlog contra el documento de diseño: validación con CPCV, Deflated Sharpe y PBO (obligatorios en el diseño), salidas de la capa de tendencia, coste de liquidación, datos obsoletos, paradas automáticas y límites de riesgo de cartera. Pendiente: decisión sobre el universo diversificado |
