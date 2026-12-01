@@ -376,6 +376,18 @@
         "Include the AI multiplier in the first slice"
       ],
       "status": "proposed"
+    },
+    {
+      "title": "Exchange and markets for the proof of concept",
+      "decision": "Kraken, trading BTC and ETH futures (both directions) through its MiFID II licence for EEA retail clients. OKX is the alternative if more markets (gold, indices) are needed later.",
+      "why": "Since July 2026 only MiCA-authorised platforms may serve Spanish residents, and derivatives also need a MiFID II licence. Kraken has both, offers futures to EEA retail clients and is supported by NautilusTrader for spot and futures. BTC and ETH are the most liquid markets with the longest history.",
+      "alternatives": [
+        "OKX X-Perps (MiFID, five-year expiry futures)",
+        "Coinbase futures (MiFID, fewer markets)",
+        "Bybit EU (MiCA only, no derivatives)",
+        "Binance (no longer serves EU residents)"
+      ],
+      "status": "proposed"
     }
   ],
   "assumptions": [
@@ -395,19 +407,19 @@
       "owner": "Ivan"
     },
     {
-      "text": "The chosen exchange allows trading in both directions (short) with EUR 100.",
-      "risk": "medium",
+      "text": "Retail leverage on crypto derivatives in the EU is capped at 2:1; the strategy does not need more.",
+      "risk": "low",
       "owner": "Ivan"
     }
   ],
   "open_questions": [
     {
-      "text": "Which exchange, which markets and how much capital?",
+      "text": "Boundary: adjustments decided in the review go back to development, outside the product.",
       "owner": "Ivan"
     },
     {
-      "text": "Boundary: adjustments decided in the review go back to development, outside the product.",
-      "owner": "Ivan"
+      "text": "Does Kraken offer a futures demo environment usable for the simulation step, and what are the minimum order sizes for EUR 100?",
+      "owner": "Claude"
     }
   ],
   "parking_lot": [
