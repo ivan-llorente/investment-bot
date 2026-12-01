@@ -47,3 +47,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-01 | Kraken acordado como exchange. Fase 7 (supuestos y preguntas) cerrada y mapa final renderizado |
 | 2026-12-01 | Backlog del corte now (6 historias) y borrador de example mapping de la historia 1 |
 | 2026-12-01 | Historia 1 refinada: Ivan acepta las recomendaciones (diaria, 30 operaciones mínimo, caída máxima del 25%, toda la historia disponible) |
+| 2026-12-01 | Corrección en la historia 1: la caída máxima admitida pasa del 25% al 10%, en línea con el límite de la prueba real y las reglas de riesgo del diseño (máximo 1% por operación) |

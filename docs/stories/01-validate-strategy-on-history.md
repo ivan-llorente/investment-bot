@@ -22,9 +22,13 @@ The baseline strategy follows the market's direction: it goes long when prices h
 
 - **Scenario: too few trades is inconclusive.** Given a strategy that is profitable on the unseen period with only 3 trades, when the report is shown, then the verdict is "inconclusive", not "passes".
 
-### Rule 3b — Too large a drawdown fails even with a profit
+### Rule 3b — The strategy must respect the live loss limit on history
 
-- **Scenario: profitable but too risky.** Given a strategy that earns 15% on the unseen period with a maximum drawdown of 32%, when the report is shown, then the strategy does not pass because the drawdown exceeds 25%.
+The live test stops for review at a 10% loss, so a strategy whose history already shows a larger fall would hit that limit as a matter of course and the review would tell nothing. Trades are sized with the risk rules of the design: at most 1% of capital at risk per trade, with a volatility target.
+
+- **Scenario: profitable but beyond the live limit.** Given a strategy that earns 15% on the unseen period with a maximum drawdown of 12%, when the report is shown, then the strategy does not pass because the drawdown exceeds 10%.
+- **Scenario: within the limit.** Given a strategy that earns 8% on the unseen period with a maximum drawdown of 7% and 40 trades, when the report is shown, then the strategy passes.
+- **Scenario: each trade risks at most 1%.** Given a capital of EUR 100 and a stop 5% away from the entry, when the position is sized, then the position is EUR 20, so that hitting the stop loses EUR 1.
 
 ### Rule 4 — The report answers the decision in one look
 
@@ -41,5 +45,5 @@ Ivan accepted the recommendations on 2026-12-01.
 
 1. **Timeframe:** daily first; intraday comes as a later story.
 2. **Meaningful result:** at least 30 trades in the unseen period; fewer makes the verdict "inconclusive".
-3. **Drawdown limit:** a strategy fails if its maximum drawdown on the unseen period exceeds 25%, even if it is profitable.
+3. **Drawdown limit:** a strategy fails if its maximum drawdown on the unseen period exceeds 10%, the same loss that stops the live test for review. Corrected on 2026-12-01: the first proposal (25%) came from diversified trend-following portfolios and contradicted the project's own guardrail and risk rules.
 4. **History:** all available history, as long as it includes at least one bull and one bear market.
