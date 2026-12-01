@@ -61,3 +61,9 @@ Ivan accepted the recommendations on 2026-12-01.
 **Funding history is shorter than price history.** Kraken's public API returns hourly funding only from late November 2025, while daily prices start in 2022. Rule 1 requires funding costs over the whole period. Options: estimate the missing funding from the premium between the mark and spot prices (both available from Kraken's charts API), or apply the baseline rate the design document cites (about 0.01% every 8 hours) as a conservative estimate, marking those periods in the report.
 
 **Decision (2026-12-02):** reconstruct the missing funding from the premium between the mark and spot prices. A constant 0.01% every 8 hours would understate costs in euphoric periods such as 2024, when funding ran far above that level, and would overstate the strategy's profit, against rule 1. The reconstruction is checked against the year of real funding available (from November 2025): if it deviates materially, the report flags it.
+
+**Update (2026-12-02):** Ivan allows data from any available source, while Kraken remains the venue whose costs are simulated. So:
+
+- **Funding before November 2025:** two candidates are compared against the year of real Kraken funding: the reconstruction from Kraken's mark/spot premium, and the real funding history of a larger venue (for example Binance's public data, available from 2019). The one that tracks Kraken's real funding more closely is used. This is a data-quality check, not a choice based on strategy results.
+- **Longer price history:** daily prices from other venues can extend the history before 2022, so the validation covers more bull and bear cycles (2018, 2020–2021). Fees and slippage are always Kraken's.
+- **Traceability:** every row keeps its source, and the report shows which periods use Kraken data and which use another venue's.
