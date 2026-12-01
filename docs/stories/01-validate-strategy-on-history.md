@@ -56,6 +56,8 @@ Ivan accepted the recommendations on 2026-12-01.
 4. **History:** all available history, as long as it includes at least one bull and one bear market.
 5. **Universe:** BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG (gold), chosen by criteria fixed in advance and traded as one portfolio. Per-market results are shown for information only; removing a market later counts as an extra trial in the Deflated Sharpe and PBO.
 
-## Open question found while implementing
+## Decision on a question found while implementing
 
 **Funding history is shorter than price history.** Kraken's public API returns hourly funding only from late November 2025, while daily prices start in 2022. Rule 1 requires funding costs over the whole period. Options: estimate the missing funding from the premium between the mark and spot prices (both available from Kraken's charts API), or apply the baseline rate the design document cites (about 0.01% every 8 hours) as a conservative estimate, marking those periods in the report.
+
+**Decision (2026-12-02):** reconstruct the missing funding from the premium between the mark and spot prices. A constant 0.01% every 8 hours would understate costs in euphoric periods such as 2024, when funding ran far above that level, and would overstate the strategy's profit, against rule 1. The reconstruction is checked against the year of real funding available (from November 2025): if it deviates materially, the report flags it.
