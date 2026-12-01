@@ -15,7 +15,7 @@ from typing import Callable
 
 BASE_URL = "https://futures.kraken.com"
 CANDLES_URL = BASE_URL + "/api/charts/v1/trade/{symbol}/1d"
-FUNDING_URL = BASE_URL + "/derivatives/api/v3/historicalfundingrates"
+FUNDING_URL = BASE_URL + "/derivatives/api/v3/historical-funding-rates"
 DAY_SECONDS = 86_400
 
 GetJson = Callable[[str, dict], dict]

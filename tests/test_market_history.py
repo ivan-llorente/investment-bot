@@ -27,7 +27,7 @@ class FakeKraken:
         if "/api/charts/v1/trade/" in url:
             page = self.candle_pages.pop(0)
             return {"candles": page, "more_candles": bool(self.candle_pages)}
-        if url.endswith("/historicalfundingrates"):
+        if url.endswith("/historical-funding-rates"):
             return {"rates": self.funding_rates, "result": "success"}
         raise AssertionError(f"unexpected url {url}")
 
