@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** convertir el corte now en un backlog priorizado de user stories y hacer el example mapping de la primera.
+- **Siguiente paso:** Ivan revisa el example mapping de la historia 1 (`docs/stories/01-validate-strategy-on-history.md`) y responde sus preguntas abiertas. Backlog en `docs/backlog.md`.
 
 ## Proceso acordado
 
@@ -45,3 +45,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-01 | Fase 3 cerrada: el diseño de estrategias queda fuera del producto (se hace en desarrollo con Claude), como ya decía el documento de diseño. Backbone de 7 actividades acordado |
 | 2026-12-01 | Borrador de tareas, exploración y cortes (now / next / later) a partir del documento de diseño, y primer render del mapa |
 | 2026-12-01 | Kraken acordado como exchange. Fase 7 (supuestos y preguntas) cerrada y mapa final renderizado |
+| 2026-12-01 | Backlog del corte now (6 historias) y borrador de example mapping de la historia 1 |
