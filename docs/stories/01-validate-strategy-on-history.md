@@ -1,6 +1,6 @@
 # Story 1 — Validate a strategy on history, net of costs
 
-**Status:** refining (example mapping draft, pending Ivan's review).
+**Status:** refined, ready to implement.
 
 As Ivan, I want to see whether the baseline strategy would have made a net profit on BTC and ETH futures on Kraken, judged on data that was not used to tune it, so that I decide whether it deserves a simulation.
 
@@ -22,6 +22,10 @@ The baseline strategy follows the market's direction: it goes long when prices h
 
 - **Scenario: too few trades is inconclusive.** Given a strategy that is profitable on the unseen period with only 3 trades, when the report is shown, then the verdict is "inconclusive", not "passes".
 
+### Rule 3b — Too large a drawdown fails even with a profit
+
+- **Scenario: profitable but too risky.** Given a strategy that earns 15% on the unseen period with a maximum drawdown of 32%, when the report is shown, then the strategy does not pass because the drawdown exceeds 25%.
+
 ### Rule 4 — The report answers the decision in one look
 
 - **Scenario: a passing strategy.** Given a strategy that makes a net profit on the unseen period with enough trades, when Ivan opens the report, then he sees the verdict, the net profit, the maximum drawdown, the number of trades, the trades per month, the total costs paid and the period used, for BTC and ETH separately.
@@ -31,9 +35,11 @@ The baseline strategy follows the market's direction: it goes long when prices h
 
 - **Scenario: re-running gives the same answer.** Given the same data, strategy and settings, when the validation is run twice, then both reports are identical, and the report records which data, strategy version and settings produced it.
 
-## Open questions
+## Decisions
 
-1. **Which timeframe first: daily or intraday?** Recommendation: daily. It has more evidence behind it and lower costs per trade; intraday comes as the next story.
-2. **How many trades make a result meaningful?** Recommendation: at least 30 trades in the unseen period.
-3. **Is there a maximum drawdown that makes a profitable strategy fail?** Recommendation: fail if the drawdown on the unseen period exceeds 25%, the order of magnitude documented for trend following.
-4. **How much history?** Recommendation: all available history, as long as it includes at least one bull and one bear market.
+Ivan accepted the recommendations on 2026-12-01.
+
+1. **Timeframe:** daily first; intraday comes as a later story.
+2. **Meaningful result:** at least 30 trades in the unseen period; fewer makes the verdict "inconclusive".
+3. **Drawdown limit:** a strategy fails if its maximum drawdown on the unseen period exceeds 25%, even if it is profitable.
+4. **History:** all available history, as long as it includes at least one bull and one bear market.

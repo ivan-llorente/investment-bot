@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** Ivan revisa el example mapping de la historia 1 (`docs/stories/01-validate-strategy-on-history.md`) y responde sus preguntas abiertas. Backlog en `docs/backlog.md`.
+- **Siguiente paso:** implementar la historia 1 con TDD outside-in. Requisito previo: descargar el histórico de Kraken, lo que no se puede hacer desde la sesión en la nube (su red solo llega a registros de paquetes y GitHub); hay que hacerlo en el ordenador de Ivan.
 
 ## Proceso acordado
 
@@ -46,3 +46,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-01 | Borrador de tareas, exploración y cortes (now / next / later) a partir del documento de diseño, y primer render del mapa |
 | 2026-12-01 | Kraken acordado como exchange. Fase 7 (supuestos y preguntas) cerrada y mapa final renderizado |
 | 2026-12-01 | Backlog del corte now (6 historias) y borrador de example mapping de la historia 1 |
+| 2026-12-01 | Historia 1 refinada: Ivan acepta las recomendaciones (diaria, 30 operaciones mínimo, caída máxima del 25%, toda la historia disponible) |
