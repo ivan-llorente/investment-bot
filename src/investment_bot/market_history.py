@@ -91,13 +91,19 @@ def _iso_from_seconds(seconds: int) -> str:
 
 def _get_json_over_http(url: str, params: dict) -> dict:
     import time
+    import urllib.error
     import urllib.parse
     import urllib.request
 
     query = urllib.parse.urlencode(params)
     request = urllib.request.Request(f"{url}?{query}", headers={"User-Agent": "investment-bot"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        body = json.loads(response.read())
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            body = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        detail = error.read()[:300].decode(errors="replace").replace("\n", " ")
+        print(f"::error::GET {url}?{query} -> HTTP {error.code}: {detail}")
+        raise
     time.sleep(1)  # stay well below Kraken's public rate limits
     return body
 
