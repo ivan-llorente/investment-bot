@@ -397,6 +397,16 @@
         "Edit strategy parameters from the web app"
       ],
       "status": "agreed"
+    },
+    {
+      "title": "Universe chosen by criteria fixed in advance, not by backtest results",
+      "decision": "Proposed universe: BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and gold through PAXG, all as Kraken EEA perpetuals, traded as one portfolio. HYPE, TAO, RENDER and XAUT stay out until their Kraken history covers a full bull and bear cycle. Per-market results are shown for information, and any later removal of a market counts as an extra trial in the Deflated Sharpe and PBO.",
+      "why": "Picking the markets where the backtest worked best is the selection bias the design document guards against with Deflated Sharpe and PBO. The criteria come from the design and story 1: available to Spanish retail clients, history including a bull and a bear market, and diversification (gold is the only asset in the list outside crypto).",
+      "alternatives": [
+        "Backtest the strategy on all ten markets and keep the best ones",
+        "Include all ten markets regardless of history"
+      ],
+      "status": "proposed"
     }
   ],
   "assumptions": [
@@ -438,12 +448,8 @@
   ],
   "open_questions": [
     {
-      "text": "Which other markets complete the diversified universe the design asks for? Blocks the implementation of story 1.",
+      "text": "Does Ivan accept the proposed universe (BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG)?",
       "owner": "Ivan"
-    },
-    {
-      "text": "Minimum order size for BTC on Kraken EEA futures with EUR 100.",
-      "owner": "Claude"
     }
   ],
   "parking_lot": [

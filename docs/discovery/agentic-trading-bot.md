@@ -59,6 +59,11 @@
 - **Why:** Strategies are code designed with Claude.
 - **Instead of:** Edit strategy parameters from the web app
 
+### Universe chosen by criteria fixed in advance, not by backtest results *[proposed]*
+- **Decision:** Proposed universe: BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and gold through PAXG, all as Kraken EEA perpetuals, traded as one portfolio. HYPE, TAO, RENDER and XAUT stay out until their Kraken history covers a full bull and bear cycle. Per-market results are shown for information, and any later removal of a market counts as an extra trial in the Deflated Sharpe and PBO.
+- **Why:** Picking the markets where the backtest worked best is the selection bias the design document guards against with Deflated Sharpe and PBO. The criteria come from the design and story 1: available to Spanish retail clients, history including a bull and a bear market, and diversification (gold is the only asset in the list outside crypto).
+- **Instead of:** Backtest the strategy on all ten markets and keep the best ones, Include all ten markets regardless of history
+
 
 ## Actors
 - **Ivan** *(primary)* — Make money trading with the market's direction, following a validated strategy and without emotional decisions.
@@ -193,8 +198,7 @@
 - **[high]** The bear market is ending and a bull market is about to start. → Ivan
 
 ## Open questions
-- Which other markets complete the diversified universe the design asks for? Blocks the implementation of story 1. → Ivan
-- Minimum order size for BTC on Kraken EEA futures with EUR 100. → Claude
+- Does Ivan accept the proposed universe (BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG)? → Ivan
 
 ## Parking lot
 - Intervening when something goes wrong (pause or stop) is triggered, not sequential: map it as branches in exploration rather than as a backbone column.
