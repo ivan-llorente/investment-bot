@@ -1,0 +1,39 @@
+name: Download market history
+
+# Downloads Kraken's public daily candles and funding rates for the agreed
+# universe and commits them under data/kraken, with a manifest of hashes.
+# Runs on GitHub because the development sessions cannot reach Kraken.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [discovery/story-mapping, main]
+    paths:
+      - config/universe.json
+      - src/investment_bot/market_history.py
+      - .github/workflows/download-history.yml
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: |
+          pip install pytest
+          python -m pytest -q
+      - name: Download history
+        run: PYTHONPATH=src python -m investment_bot.market_history
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kraken
+          git diff --cached --quiet || git commit -m "Update Kraken market history"
+          git push
