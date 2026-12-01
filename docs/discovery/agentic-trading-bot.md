@@ -59,8 +59,8 @@
 - **Why:** Strategies are code designed with Claude.
 - **Instead of:** Edit strategy parameters from the web app
 
-### Universe chosen by criteria fixed in advance, not by backtest results *[proposed]*
-- **Decision:** Proposed universe: BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and gold through PAXG, all as Kraken EEA perpetuals, traded as one portfolio. HYPE, TAO, RENDER and XAUT stay out until their Kraken history covers a full bull and bear cycle. Per-market results are shown for information, and any later removal of a market counts as an extra trial in the Deflated Sharpe and PBO.
+### Universe chosen by criteria fixed in advance, not by backtest results *[agreed]*
+- **Decision:** Proposed universe: BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and gold through PAXG, all as Kraken EEA perpetuals, traded as one portfolio. HYPE, TAO, RENDER and XAUT stay out until their Kraken history covers a full bull and bear cycle. Per-market results are shown for information, and any later removal of a market counts as an extra trial in the Deflated Sharpe and PBO. The proof of concept starts with crypto only (PAXG gives gold exposure as a crypto token); Ivan is also interested in non-crypto markets, which come in a later slice. This is a deliberate, recorded deviation from the design document's diversified baseline.
 - **Why:** Picking the markets where the backtest worked best is the selection bias the design document guards against with Deflated Sharpe and PBO. The criteria come from the design and story 1: available to Spanish retail clients, history including a bull and a bear market, and diversification (gold is the only asset in the list outside crypto).
 - **Instead of:** Backtest the strategy on all ten markets and keep the best ones, Include all ten markets regardless of history
 
@@ -168,6 +168,10 @@
 ## Hand more to the AI and scale
 *Outcome: Ivan supervises in minutes a day, approves or delegates, and increases capital when the results justify it.*
 
+### Choose a strategy and a market to test
+- Add non-crypto markets `variation`
+  - _Indices, gold, stocks or forex with long history, possibly through another venue (for example OKX). Brings the baseline closer to the diversified universe the design document asks for._
+
 ### Validate the strategy with historical data
 - Check the probability of overfitting
   - _CPCV with purging and embargo, Deflated Sharpe and PBO._
@@ -196,9 +200,6 @@
 - **[low]** Kraken's public futures demo environment is available for the simulation step. The latest support page (October 2026) says it is, although an earlier notice announced its decommissioning; if not, simulation runs in shadow mode on live data. → Claude
 - **[low]** Retail leverage on crypto derivatives in the EU is capped at 2:1; the strategy does not need more. → Ivan
 - **[high]** The bear market is ending and a bull market is about to start. → Ivan
-
-## Open questions
-- Does Ivan accept the proposed universe (BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG)? → Ivan
 
 ## Parking lot
 - Intervening when something goes wrong (pause or stop) is triggered, not sequential: map it as branches in exploration rather than as a backbone column.

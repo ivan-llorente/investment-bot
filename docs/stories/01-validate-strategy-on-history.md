@@ -2,7 +2,7 @@
 
 **Status:** refined, ready to implement.
 
-As Ivan, I want to see whether the baseline strategy would have made a net profit on BTC futures on Kraken and the rest of the universe still to be chosen, judged on data that was not used to tune it, so that I decide whether it deserves a simulation.
+As Ivan, I want to see whether the baseline strategy would have made a net profit on Kraken perpetual futures for BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG (gold), judged on data that was not used to tune it, so that I decide whether it deserves a simulation.
 
 The baseline strategy is the one defined in the design document: multi-horizon trend following with volatility targeting. It goes long when prices have been rising over several horizons, short when they have been falling, and stays out when the signals disagree. Exits follow the design's trend layer: a stop behind the structure or at a multiple of the ATR, a trailing stop by ATR and a time exit, with no fixed partial take-profit, because the profit comes from a few long trends.
 
@@ -54,4 +54,4 @@ Ivan accepted the recommendations on 2026-12-01.
 2. **Meaningful result:** replaced on 2026-12-01 by the design document's requirement: Deflated Sharpe ratio with at least 95% confidence and probability of overfitting at most 20% (thresholds proposed by Claude; the document requires the measures but sets no thresholds).
 3. **Drawdown limit:** a strategy fails if its maximum drawdown on the unseen period exceeds 10%, the same loss that stops the live test for review. Corrected on 2026-12-01: the first proposal (25%) came from diversified trend-following portfolios and contradicted the project's own guardrail and risk rules.
 4. **History:** all available history, as long as it includes at least one bull and one bear market.
-5. **Universe (pending Ivan's decision):** the design document's baseline asks for a diversified universe including futures of different asset classes, because a crypto-only universe behaves almost as a single asset. On Kraken, the non-crypto perpetuals for EEA clients (tokenised stocks, forex) have little history. See the open question in the backlog.
+5. **Universe:** BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG (gold), chosen by criteria fixed in advance and traded as one portfolio. Per-market results are shown for information only; removing a market later counts as an extra trial in the Deflated Sharpe and PBO.
