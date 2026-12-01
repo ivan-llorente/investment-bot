@@ -67,3 +67,5 @@ Ivan accepted the recommendations on 2026-12-01.
 - **Funding before November 2025:** two candidates are compared against the year of real Kraken funding: the reconstruction from Kraken's mark/spot premium, and the real funding history of a larger venue (for example Binance's public data, available from 2019). The one that tracks Kraken's real funding more closely is used. This is a data-quality check, not a choice based on strategy results.
 - **Longer price history:** daily prices from other venues can extend the history before 2022, so the validation covers more bull and bear cycles (2018, 2020–2021). Fees and slippage are always Kraken's.
 - **Traceability:** every row keeps its source, and the report shows which periods use Kraken data and which use another venue's.
+
+**Result (2026-12-02):** see `docs/analysis/funding-sources.md`. Binance's funding is used for BTC, SOL, LINK, NEAR, XRP, XLM and AAVE, and the mark/spot reconstruction for PAXG. History now starts in 2020 for most markets (Binance's archive), covering the 2020–2021 bull market, the 2022 bear market and the 2024 bull market.

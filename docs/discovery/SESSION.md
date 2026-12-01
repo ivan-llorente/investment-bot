@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** ampliar la descarga con otras fuentes (por ejemplo los datos públicos de Binance desde 2019) para el funding anterior a noviembre de 2025 y para alargar el histórico de precios; elegir la fuente de funding que mejor se ajuste al año de funding real de Kraken; después, seguir con la historia 1 con TDD.
+- **Siguiente paso:** implementar el resto de la historia 1 con TDD outside-in: el test de aceptación sale de los escenarios de la historia (costes de Kraken, validación cruzada, Deflated Sharpe y PBO, caída máxima del 10%, informe reproducible). Datos listos en `data/kraken` y `data/binance`; fuente de funding por mercado decidida en `docs/analysis/funding-sources.md`.
 
 ## Proceso acordado
 
@@ -56,3 +56,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Descarga del histórico de Kraken (velas diarias y funding) para los 8 mercados mediante GitHub Actions, con tests. Hallazgo: el funding público solo llega desde noviembre de 2025 |
 | 2026-12-02 | Decidido: el funding anterior a noviembre de 2025 se reconstruye a partir de la prima mark/spot y se contrasta con el año de funding real |
 | 2026-12-02 | Ivan permite datos de cualquier fuente; Kraken sigue siendo el venue cuyos costes se simulan. Cada fila guarda su origen |
+| 2026-12-02 | Histórico ampliado desde 2020 con el archivo público de Binance, y precios mark y spot de Kraken. Comparación de fuentes de funding: Binance para 7 mercados, reconstrucción mark/spot para PAXG |
