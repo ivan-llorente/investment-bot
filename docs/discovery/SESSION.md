@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** implementar la historia 1 con TDD outside-in. Requisito previo: descargar el histórico de Kraken desde el ordenador de Ivan (la sesión en la nube no llega a Kraken).
+- **Siguiente paso:** decidir cómo cubrir el funding anterior a noviembre de 2025 (pregunta abierta en la historia 1) y seguir implementando la historia 1 con TDD. Los datos se descargan con el workflow de GitHub Actions `download-history.yml` y quedan en `data/kraken` con un manifest de hashes.
 
 ## Proceso acordado
 
@@ -53,3 +53,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-01 | Revisión de la historia 1 y del backlog contra el documento de diseño: validación con CPCV, Deflated Sharpe y PBO (obligatorios en el diseño), salidas de la capa de tendencia, coste de liquidación, datos obsoletos, paradas automáticas y límites de riesgo de cartera. Pendiente: decisión sobre el universo diversificado |
 | 2026-12-01 | ETH descartado. El universo de la línea base queda pendiente: BTC más mercados por elegir |
 | 2026-12-01 | Universo acordado: BTC, SOL, LINK, NEAR, XRP, XLM, AAVE y PAXG. Se empieza solo con cripto; los mercados no cripto, en un corte posterior. Historia 1 desbloqueada |
+| 2026-12-02 | Descarga del histórico de Kraken (velas diarias y funding) para los 8 mercados mediante GitHub Actions, con tests. Hallazgo: el funding público solo llega desde noviembre de 2025 |

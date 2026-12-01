@@ -55,3 +55,7 @@ Ivan accepted the recommendations on 2026-12-01.
 3. **Drawdown limit:** a strategy fails if its maximum drawdown on the unseen period exceeds 10%, the same loss that stops the live test for review. Corrected on 2026-12-01: the first proposal (25%) came from diversified trend-following portfolios and contradicted the project's own guardrail and risk rules.
 4. **History:** all available history, as long as it includes at least one bull and one bear market.
 5. **Universe:** BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG (gold), chosen by criteria fixed in advance and traded as one portfolio. Per-market results are shown for information only; removing a market later counts as an extra trial in the Deflated Sharpe and PBO.
+
+## Open question found while implementing
+
+**Funding history is shorter than price history.** Kraken's public API returns hourly funding only from late November 2025, while daily prices start in 2022. Rule 1 requires funding costs over the whole period. Options: estimate the missing funding from the premium between the mark and spot prices (both available from Kraken's charts API), or apply the baseline rate the design document cites (about 0.01% every 8 hours) as a conservative estimate, marking those periods in the report.
