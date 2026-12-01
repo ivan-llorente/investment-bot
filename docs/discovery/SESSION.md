@@ -25,9 +25,11 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 El contenido del mapa se escribe en inglés formal; la conversación puede ir en español.
 
-## Fuente de requisitos
+## Fuente de requisitos y regla de trabajo
 
 El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de preguntar a Ivan, leerlo; preguntar solo lo que no esté capturado.
+
+**Regla (Ivan, 2026-12-01): cada vez que se vaya a decidir algo, se valida contra el documento de diseño y contra las decisiones de `story-map.json`, siempre.** Si una propuesta se aparta de ellos, se dice explícitamente y decide Ivan; nunca se introduce una cifra o un criterio que contradiga lo ya decidido.
 
 ## Referencias
 
