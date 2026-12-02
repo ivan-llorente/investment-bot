@@ -148,3 +148,14 @@ With the target actually met, the baseline alone earns almost nothing. The pullb
 
 - **On 4-hour candles,** the pullback configurations stay within the 20% limit and their PBO is between 0% and 3.6%. Only the Deflated Sharpe keeps them "inconclusive", after 888 trials. Over the whole history, the variant chosen most often earns about 134% in seven years, roughly 13% a year, with a 12.4% drawdown.
 - **On 1-hour candles** the result is clearly worse, and it does not pass: the drawdown exceeds 20% and the PBO is about 41–44%. It also barely trades more (about 14 trades a month against 10), because the daily setup allows one position per market and the hourly trigger only moves the entry earlier.
+
+**Limit-order entries (2026-12-02).** The aim was to cut costs: a limit order that rests in the book pays the maker fee (0.02%) and no slippage, against 0.05% plus the assumed 0.10% slippage of a market order. Two prices were tried for the order:
+
+- **A limit at the trigger candle's close.** This one is in the report and counted as trials.
+  - **On unseen data,** with open interest, it shows 157.5% profit and a 13.2% drawdown (PBO 9.1%).
+  - **But it hardly ever rests in the book.** The next candle opens at about that close, so most of these orders fill at once as market orders. Over the full history, the variant chosen most often earns less with the limit than without it (109% against 134%), and its costs barely change. So the better unseen figure comes from which variant the cross-validation chose, not from lower costs.
+- **A limit at the value zone (the 20-candle average)**, working for 1, 3 or 6 candles. This was an exploratory check over the full history, not added to the report, and its code was removed afterwards.
+  - **It does rest in the book:** costs fall by more than half.
+  - **But profit falls from 134% to 35–43%.** The orders that fill are the pullbacks that keep falling, and the good ones, which bounce at once, are missed.
+
+**Conclusion:** entering at once at the next open is what captures the bounce. The simulation keeps market entries, and its record of the best bid and ask will tell whether the 0.10% slippage assumption is too pessimistic.

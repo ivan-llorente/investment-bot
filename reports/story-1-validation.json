@@ -196,7 +196,8 @@
     "initial_equity": 100.0,
     "costs": {
       "taker_fee": 0.0005,
-      "slippage": 0.001
+      "slippage": 0.001,
+      "maker_fee": 0.0002
     },
     "risk_rules": {
       "risk_per_trade": 0.01,
@@ -228,6 +229,6 @@
       "data/kraken/manifest.json": "34d7367d9de1805c8a0594593bf6cd5f7b851c9ec40531050437e54191b16712",
       "data/macro/manifest.json": "95b7efcde8819dc966356477258a5524f52a35c6bd542a2391745ad895a16a62"
     },
-    "code_sha256": "b72890be5f7c98c4fd69fe62bf2e3e3f5cc30de4c978259bcb3cb97e168a22f9"
+    "code_sha256": "9868e975849ef0de7e3669ecf96ab28ff55eb0d85b88e6c82c0b4489e19a8d18"
   }
 }

@@ -892,6 +892,77 @@
         "liquidations": 1
       },
       "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "variants": 24,
+      "trials_so_far": 912,
+      "specialist_settings": [
+        {
+          "trigger": "pullback",
+          "oi_lookback": 5,
+          "entry_order": "limit"
+        },
+        {
+          "trigger": "pullback",
+          "oi_lookback": 10,
+          "entry_order": "limit"
+        }
+      ],
+      "verdict": "inconclusive",
+      "reasons": [
+        "the profit could be luck (Deflated Sharpe confidence below 95%)"
+      ],
+      "net_profit_unseen": 1.575353,
+      "net_profit_tuning": 0.957194,
+      "max_drawdown_unseen": 0.131917,
+      "deflated_sharpe": 0.822743,
+      "pbo": 0.09127,
+      "trades": 831,
+      "trades_per_month": 10.013287,
+      "costs": {
+        "fees": 9.830965,
+        "slippage": 19.537319,
+        "funding": 6.757251,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "variants": 24,
+      "trials_so_far": 936,
+      "specialist_settings": [
+        {
+          "trigger": "pullback on 1-hour candles",
+          "oi_lookback": 5,
+          "entry_order": "limit"
+        },
+        {
+          "trigger": "pullback on 1-hour candles",
+          "oi_lookback": 10,
+          "entry_order": "limit"
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 20% live loss limit",
+        "overfitting is likely (PBO above 20%)"
+      ],
+      "net_profit_unseen": 0.445499,
+      "net_profit_tuning": 0.454065,
+      "max_drawdown_unseen": 0.226805,
+      "deflated_sharpe": 0.43428,
+      "pbo": 0.448413,
+      "trades": 1146,
+      "trades_per_month": 13.808937,
+      "costs": {
+        "fees": 6.549929,
+        "slippage": 12.993555,
+        "funding": 9.868704,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
     }
   ],
   "trials": [
@@ -19974,6 +20045,1062 @@
       "daily_sharpe": 0.035533,
       "trades": 1152,
       "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 889,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.150326,
+      "full_history_max_drawdown": 0.206573,
+      "daily_sharpe": 0.013835,
+      "trades": 619,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 890,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.346868,
+      "full_history_max_drawdown": 0.164703,
+      "daily_sharpe": 0.026851,
+      "trades": 576,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 891,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.16605,
+      "full_history_max_drawdown": 0.18568,
+      "daily_sharpe": 0.0161,
+      "trades": 651,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 892,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.270616,
+      "full_history_max_drawdown": 0.154165,
+      "daily_sharpe": 0.023601,
+      "trades": 607,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 893,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.117196,
+      "full_history_max_drawdown": 0.169261,
+      "daily_sharpe": 0.013331,
+      "trades": 671,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 894,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.200474,
+      "full_history_max_drawdown": 0.144632,
+      "daily_sharpe": 0.020221,
+      "trades": 624,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 895,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.892785,
+      "full_history_max_drawdown": 0.131256,
+      "daily_sharpe": 0.044166,
+      "trades": 843,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 896,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 1.09485,
+      "full_history_max_drawdown": 0.131917,
+      "daily_sharpe": 0.050897,
+      "trades": 826,
+      "times_chosen_by_cross_validation": 3
+    },
+    {
+      "trial": 897,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.765022,
+      "full_history_max_drawdown": 0.138329,
+      "daily_sharpe": 0.040278,
+      "trades": 897,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 898,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.885899,
+      "full_history_max_drawdown": 0.12277,
+      "daily_sharpe": 0.04431,
+      "trades": 878,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 899,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.685699,
+      "full_history_max_drawdown": 0.120965,
+      "daily_sharpe": 0.04318,
+      "trades": 926,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 900,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.760092,
+      "full_history_max_drawdown": 0.10915,
+      "daily_sharpe": 0.046136,
+      "trades": 911,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 901,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.238027,
+      "full_history_max_drawdown": 0.18477,
+      "daily_sharpe": 0.019113,
+      "trades": 620,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 902,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.393341,
+      "full_history_max_drawdown": 0.171074,
+      "daily_sharpe": 0.028828,
+      "trades": 576,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 903,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.240077,
+      "full_history_max_drawdown": 0.159656,
+      "daily_sharpe": 0.021107,
+      "trades": 652,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 904,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.311431,
+      "full_history_max_drawdown": 0.15226,
+      "daily_sharpe": 0.025842,
+      "trades": 614,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 905,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.202626,
+      "full_history_max_drawdown": 0.133409,
+      "daily_sharpe": 0.020517,
+      "trades": 668,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 906,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.271356,
+      "full_history_max_drawdown": 0.144198,
+      "daily_sharpe": 0.02536,
+      "trades": 618,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 907,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 1.51146,
+      "full_history_max_drawdown": 0.131541,
+      "daily_sharpe": 0.049418,
+      "trades": 850,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 908,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 1.840145,
+      "full_history_max_drawdown": 0.123536,
+      "daily_sharpe": 0.055439,
+      "trades": 831,
+      "times_chosen_by_cross_validation": 12
+    },
+    {
+      "trial": 909,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.835256,
+      "full_history_max_drawdown": 0.13578,
+      "daily_sharpe": 0.042639,
+      "trades": 905,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 910,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.993107,
+      "full_history_max_drawdown": 0.117728,
+      "daily_sharpe": 0.04785,
+      "trades": 884,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 911,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.752864,
+      "full_history_max_drawdown": 0.121238,
+      "daily_sharpe": 0.045992,
+      "trades": 929,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 912,
+      "step": "pullback (4 hours) + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.835633,
+      "full_history_max_drawdown": 0.102189,
+      "daily_sharpe": 0.049106,
+      "trades": 914,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 913,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.237571,
+      "full_history_max_drawdown": 0.168874,
+      "daily_sharpe": 0.018421,
+      "trades": 797,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 914,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.363137,
+      "full_history_max_drawdown": 0.187352,
+      "daily_sharpe": 0.024884,
+      "trades": 747,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 915,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.248435,
+      "full_history_max_drawdown": 0.171463,
+      "daily_sharpe": 0.020935,
+      "trades": 819,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 916,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.302631,
+      "full_history_max_drawdown": 0.160284,
+      "daily_sharpe": 0.02464,
+      "trades": 777,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 917,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.267609,
+      "full_history_max_drawdown": 0.154494,
+      "daily_sharpe": 0.024783,
+      "trades": 850,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 918,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.188745,
+      "full_history_max_drawdown": 0.146977,
+      "daily_sharpe": 0.01899,
+      "trades": 800,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 919,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.307529,
+      "full_history_max_drawdown": 0.222064,
+      "daily_sharpe": 0.021775,
+      "trades": 1059,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 920,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.385454,
+      "full_history_max_drawdown": 0.207279,
+      "daily_sharpe": 0.025707,
+      "trades": 1033,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 921,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.480938,
+      "full_history_max_drawdown": 0.148912,
+      "daily_sharpe": 0.033416,
+      "trades": 1129,
+      "times_chosen_by_cross_validation": 1
+    },
+    {
+      "trial": 922,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.535874,
+      "full_history_max_drawdown": 0.154802,
+      "daily_sharpe": 0.035769,
+      "trades": 1102,
+      "times_chosen_by_cross_validation": 1
+    },
+    {
+      "trial": 923,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.674978,
+      "full_history_max_drawdown": 0.136173,
+      "daily_sharpe": 0.039653,
+      "trades": 1170,
+      "times_chosen_by_cross_validation": 3
+    },
+    {
+      "trial": 924,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 5,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.701132,
+      "full_history_max_drawdown": 0.139541,
+      "daily_sharpe": 0.040416,
+      "trades": 1146,
+      "times_chosen_by_cross_validation": 7
+    },
+    {
+      "trial": 925,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.282921,
+      "full_history_max_drawdown": 0.178797,
+      "daily_sharpe": 0.020603,
+      "trades": 798,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 926,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.17712,
+      "full_history_max_drawdown": 0.206129,
+      "daily_sharpe": 0.014702,
+      "trades": 762,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 927,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.289407,
+      "full_history_max_drawdown": 0.169819,
+      "daily_sharpe": 0.023004,
+      "trades": 822,
+      "times_chosen_by_cross_validation": 1
+    },
+    {
+      "trial": 928,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.32466,
+      "full_history_max_drawdown": 0.1658,
+      "daily_sharpe": 0.024916,
+      "trades": 777,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 929,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.337308,
+      "full_history_max_drawdown": 0.149882,
+      "daily_sharpe": 0.029082,
+      "trades": 853,
+      "times_chosen_by_cross_validation": 1
+    },
+    {
+      "trial": 930,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        21,
+        63,
+        252
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.241977,
+      "full_history_max_drawdown": 0.149911,
+      "daily_sharpe": 0.022585,
+      "trades": 799,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 931,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.229045,
+      "full_history_max_drawdown": 0.271894,
+      "daily_sharpe": 0.017364,
+      "trades": 1075,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 932,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.321067,
+      "full_history_max_drawdown": 0.235276,
+      "daily_sharpe": 0.022406,
+      "trades": 1043,
+      "times_chosen_by_cross_validation": 1
+    },
+    {
+      "trial": 933,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.226799,
+      "full_history_max_drawdown": 0.172699,
+      "daily_sharpe": 0.019641,
+      "trades": 1135,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 934,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 3.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.265833,
+      "full_history_max_drawdown": 0.170808,
+      "daily_sharpe": 0.022081,
+      "trades": 1107,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 935,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 3.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.461035,
+      "full_history_max_drawdown": 0.129824,
+      "daily_sharpe": 0.034914,
+      "trades": 1172,
+      "times_chosen_by_cross_validation": 0
+    },
+    {
+      "trial": 936,
+      "step": "pullback on 1-hour candles + open interest, limit entry",
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "time_exit_days": 20,
+      "settings": {
+        "trigger": "pullback on 1-hour candles",
+        "oi_lookback": 10,
+        "entry_order": "limit"
+      },
+      "full_history_return": 0.487403,
+      "full_history_max_drawdown": 0.132438,
+      "daily_sharpe": 0.036057,
+      "trades": 1148,
+      "times_chosen_by_cross_validation": 0
     }
   ],
   "provenance": {
@@ -19983,6 +21110,6 @@
       "data/kraken/manifest.json": "34d7367d9de1805c8a0594593bf6cd5f7b851c9ec40531050437e54191b16712",
       "data/macro/manifest.json": "95b7efcde8819dc966356477258a5524f52a35c6bd542a2391745ad895a16a62"
     },
-    "code_sha256": "a07911401f2a237364554b1177edfd7aa7a8a8bf07332213a649849a66a85e78"
+    "code_sha256": "9868e975849ef0de7e3669ecf96ab28ff55eb0d85b88e6c82c0b4489e19a8d18"
   }
 }

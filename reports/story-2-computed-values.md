@@ -26,8 +26,10 @@ Each step adds a family of computed values as a specialist that can only reduce 
 | pullback + 2 of 3 confirmations + open interest | 24 | 852 | 1.8% | 23.1% | 5.0% | 86.5% | 3.8 | does not pass: drawdown above the 20% live loss limit; overfitting is likely (PBO above 20%) |
 | baseline + pullback trigger on 1-hour candles | 12 | 864 | 19.2% | 24.5% | 17.0% | 44.4% | 13.7 | does not pass: drawdown above the 20% live loss limit; overfitting is likely (PBO above 20%) |
 | baseline + pullback trigger on 1-hour candles + open interest | 24 | 888 | 26.9% | 22.5% | 26.2% | 40.9% | 13.9 | does not pass: drawdown above the 20% live loss limit; overfitting is likely (PBO above 20%) |
+| pullback (4 hours) + open interest, limit entry | 24 | 912 | 157.5% | 13.2% | 82.3% | 9.1% | 10.0 | inconclusive: the profit could be luck (Deflated Sharpe confidence below 95%) |
+| pullback on 1-hour candles + open interest, limit entry | 24 | 936 | 44.5% | 22.7% | 43.4% | 44.8% | 13.8 | does not pass: drawdown above the 20% live loss limit; overfitting is likely (PBO above 20%) |
 
-Code: `a07911401f2a237364554b1177edfd7aa7a8a8bf07332213a649849a66a85e78`
+Code: `9868e975849ef0de7e3669ecf96ab28ff55eb0d85b88e6c82c0b4489e19a8d18`
 Data `data/binance/manifest.json`: `9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f`
 Data `data/intraday/manifest.json`: `1f41d95e859b47495b9a65cb32f162728487f8ea81d05af044caa084034aea2e`
 Data `data/kraken/manifest.json`: `34d7367d9de1805c8a0594593bf6cd5f7b851c9ec40531050437e54191b16712`

@@ -887,3 +887,51 @@ trial,step,settings,horizons,stop_atr,trail_atr,time_exit_days,full_history_retu
 886,baseline + pullback trigger on 1-hour candles + open interest,"{""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,3.0,4.0,20,0.262127,0.170759,0.021836,1115,0
 887,baseline + pullback trigger on 1-hour candles + open interest,"{""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,4.0,3.0,20,0.453114,0.129863,0.034418,1174,0
 888,baseline + pullback trigger on 1-hour candles + open interest,"{""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,4.0,4.0,20,0.478612,0.132478,0.035533,1152,0
+889,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",21/63/252,2.0,3.0,20,0.150326,0.206573,0.013835,619,0
+890,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",21/63/252,2.0,4.0,20,0.346868,0.164703,0.026851,576,0
+891,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",21/63/252,3.0,3.0,20,0.16605,0.18568,0.0161,651,0
+892,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",21/63/252,3.0,4.0,20,0.270616,0.154165,0.023601,607,0
+893,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",21/63/252,4.0,3.0,20,0.117196,0.169261,0.013331,671,0
+894,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",21/63/252,4.0,4.0,20,0.200474,0.144632,0.020221,624,0
+895,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",10/42/126,2.0,3.0,20,0.892785,0.131256,0.044166,843,0
+896,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",10/42/126,2.0,4.0,20,1.09485,0.131917,0.050897,826,3
+897,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",10/42/126,3.0,3.0,20,0.765022,0.138329,0.040278,897,0
+898,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",10/42/126,3.0,4.0,20,0.885899,0.12277,0.04431,878,0
+899,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",10/42/126,4.0,3.0,20,0.685699,0.120965,0.04318,926,0
+900,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback""}",10/42/126,4.0,4.0,20,0.760092,0.10915,0.046136,911,0
+901,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",21/63/252,2.0,3.0,20,0.238027,0.18477,0.019113,620,0
+902,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",21/63/252,2.0,4.0,20,0.393341,0.171074,0.028828,576,0
+903,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",21/63/252,3.0,3.0,20,0.240077,0.159656,0.021107,652,0
+904,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",21/63/252,3.0,4.0,20,0.311431,0.15226,0.025842,614,0
+905,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",21/63/252,4.0,3.0,20,0.202626,0.133409,0.020517,668,0
+906,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",21/63/252,4.0,4.0,20,0.271356,0.144198,0.02536,618,0
+907,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",10/42/126,2.0,3.0,20,1.51146,0.131541,0.049418,850,0
+908,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",10/42/126,2.0,4.0,20,1.840145,0.123536,0.055439,831,12
+909,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",10/42/126,3.0,3.0,20,0.835256,0.13578,0.042639,905,0
+910,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",10/42/126,3.0,4.0,20,0.993107,0.117728,0.04785,884,0
+911,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",10/42/126,4.0,3.0,20,0.752864,0.121238,0.045992,929,0
+912,"pullback (4 hours) + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback""}",10/42/126,4.0,4.0,20,0.835633,0.102189,0.049106,914,0
+913,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,2.0,3.0,20,0.237571,0.168874,0.018421,797,0
+914,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,2.0,4.0,20,0.363137,0.187352,0.024884,747,0
+915,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,3.0,3.0,20,0.248435,0.171463,0.020935,819,0
+916,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,3.0,4.0,20,0.302631,0.160284,0.02464,777,0
+917,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,4.0,3.0,20,0.267609,0.154494,0.024783,850,0
+918,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,4.0,4.0,20,0.188745,0.146977,0.01899,800,0
+919,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,2.0,3.0,20,0.307529,0.222064,0.021775,1059,0
+920,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,2.0,4.0,20,0.385454,0.207279,0.025707,1033,0
+921,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,3.0,3.0,20,0.480938,0.148912,0.033416,1129,1
+922,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,3.0,4.0,20,0.535874,0.154802,0.035769,1102,1
+923,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,4.0,3.0,20,0.674978,0.136173,0.039653,1170,3
+924,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 5, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,4.0,4.0,20,0.701132,0.139541,0.040416,1146,7
+925,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,2.0,3.0,20,0.282921,0.178797,0.020603,798,0
+926,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,2.0,4.0,20,0.17712,0.206129,0.014702,762,0
+927,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,3.0,3.0,20,0.289407,0.169819,0.023004,822,1
+928,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,3.0,4.0,20,0.32466,0.1658,0.024916,777,0
+929,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,4.0,3.0,20,0.337308,0.149882,0.029082,853,1
+930,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",21/63/252,4.0,4.0,20,0.241977,0.149911,0.022585,799,0
+931,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,2.0,3.0,20,0.229045,0.271894,0.017364,1075,0
+932,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,2.0,4.0,20,0.321067,0.235276,0.022406,1043,1
+933,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,3.0,3.0,20,0.226799,0.172699,0.019641,1135,0
+934,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,3.0,4.0,20,0.265833,0.170808,0.022081,1107,0
+935,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,4.0,3.0,20,0.461035,0.129824,0.034914,1172,0
+936,"pullback on 1-hour candles + open interest, limit entry","{""entry_order"": ""limit"", ""oi_lookback"": 10, ""trigger"": ""pullback on 1-hour candles""}",10/42/126,4.0,4.0,20,0.487403,0.132438,0.036057,1148,0
