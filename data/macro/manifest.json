@@ -12,8 +12,8 @@
       "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX3M_History.csv"
     },
     "sp500.csv": {
-      "rows": 2608,
-      "sha256": "b3f93f1861f9440198e64868adedc78f2cbc0a8f3ef97211bfbf79ce61ae8b2c",
+      "rows": 2607,
+      "sha256": "6c01a46da8a6e4f1c7b3297dc364c348dd8d73088e76556ebe7ea45fc6240054",
       "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
     }
   }

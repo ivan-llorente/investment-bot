@@ -1,134 +1,134 @@
 {
   "source": "Kraken Futures public API",
-  "downloaded_until_utc": "2026-12-02T14:19:26Z",
+  "downloaded_until_utc": "2026-12-02T18:37:56Z",
   "files": {
     "PF_XBTUSD_1d.csv": {
       "rows": 1716,
-      "sha256": "efbebce2ae04aa354fd54b6cf5ca89b1779dcaf1229d1731fff0eb20836013ef"
+      "sha256": "efac39a785e43f3007a6e05d31c3e056d79b5730cd3dc1307c3f719cd19f4f54"
     },
     "PF_XBTUSD_mark_1d.csv": {
       "rows": 1717,
-      "sha256": "6ed5b86880d36c52e7c1be2e3f3c2337cec5e535720a5231ef9942c0d928542c"
+      "sha256": "3ce695aeb3a8739a848300132f4ab3f113c2717829b9689309116b08ab9acedc"
     },
     "PF_XBTUSD_spot_1d.csv": {
       "rows": 1717,
-      "sha256": "3cea8a8d36e4d76912c55d73f1580853eacb7384ebb61e733c30d626cc07f153"
+      "sha256": "e3da35d795e6bd7329e9ccfbea9fbe7b41981c1f2473b1441152a6d53ffbc1cc"
     },
     "PF_XBTUSD_funding.csv": {
-      "rows": 8905,
-      "sha256": "ef51a1be137d8babbade05ff60d0eab0fbab681da3a9f1905845e8690303ac2c"
+      "rows": 8909,
+      "sha256": "c6a3f4ce21c853781b866a69c209606ecf984da9d950b4ce27d163efd4782263"
     },
     "PF_SOLUSD_1d.csv": {
       "rows": 1716,
-      "sha256": "6caa040f43565077dd35ff6ac598cd4ffb947fe9da057913dd07521c2bd80815"
+      "sha256": "9cae04685e17f645e61a87e332fba96b363e3b0665cbb2bb7dfb778a46596a2b"
     },
     "PF_SOLUSD_mark_1d.csv": {
       "rows": 1717,
-      "sha256": "3546627791f9222b4a044183476c066e5c997debf678a7375fb6829822f125c1"
+      "sha256": "35911399551e4e86ba30696ed38500fb0130001d79d32a031583cf1ad7c25a29"
     },
     "PF_SOLUSD_spot_1d.csv": {
       "rows": 1717,
-      "sha256": "67d64de96dce529ec954b648ac9c0145803304f9b2785257ee14b9a5bcf00fbb"
+      "sha256": "657f4f72c57e3a7452727054fbda488e40c6cdaa02d9ffb9aa4544fa3e1ef5a4"
     },
     "PF_SOLUSD_funding.csv": {
-      "rows": 8906,
-      "sha256": "2de8a7d7222e4423ed39bcd65e1a3f847314a2c9960beb5a4044eb9629dbe60b"
+      "rows": 8910,
+      "sha256": "80244afdb01fdcbaf7f1ee5cd0256ea7666e5cadb1cc0cbbcb70ac8ace491a2a"
     },
     "PF_LINKUSD_1d.csv": {
       "rows": 1716,
-      "sha256": "0de086ecfb38a43b4c3c808c8cd88bf85d7f6d029d347542fce243f1887d2ef6"
+      "sha256": "8854e36c48ad681bcc19ee600cdafddb3caf812cc4e6384bfa478385ea1ffcfd"
     },
     "PF_LINKUSD_mark_1d.csv": {
       "rows": 1717,
-      "sha256": "ce18a6586c7c4e3de88767a05ec3ddb5998cf3f384fed3e5437ede9538338233"
+      "sha256": "25a631ac8120530195811430610a2f0f091de1e90329273306a1d8be9e33f9f1"
     },
     "PF_LINKUSD_spot_1d.csv": {
       "rows": 1717,
-      "sha256": "be72ccd429090c9f855fa3308ef4b525d7cc607e3c3e57b6e3faa232aef43d4f"
+      "sha256": "90e12728b085e5545921969ee00bef0625e5fa480e6d0ff272bbc7cb2657e655"
     },
     "PF_LINKUSD_funding.csv": {
-      "rows": 8906,
-      "sha256": "4085922f4f0c97f6ea4255a2a098895dbe4e21143f9e19349c15dbc4e15cfd49"
+      "rows": 8910,
+      "sha256": "d3bd3e82396b23947cefb6ec6c0d144f4519f87ad224f0273bdce4e23a26c1be"
     },
     "PF_NEARUSD_1d.csv": {
       "rows": 1634,
-      "sha256": "984e246c52f08e9e0a0199de328558a285d7d82bcde97d0220b473d5857fc5cb"
+      "sha256": "ed8094e248a29a659734a967e3d84fae7af55b10053b5c6d16ef5e9a20ba057a"
     },
     "PF_NEARUSD_mark_1d.csv": {
       "rows": 1634,
-      "sha256": "ccacd4abd439fe9d9678edf959209ead0d9cd522b706332c202d94601c894718"
+      "sha256": "3b09345bc2d0f004c9f82736a723e981d120ea1319293767b346aa5ecf772c8b"
     },
     "PF_NEARUSD_spot_1d.csv": {
       "rows": 1634,
-      "sha256": "663a7763dc3bdd9d52fbb3d3bc3db5911ab4ff785dd91357f71ecd6807fcf851"
+      "sha256": "44d7573bb6556d1f3ff1e5b99f2524bafbb0a177a7f5c8547a9ff1b10be9445b"
     },
     "PF_NEARUSD_funding.csv": {
-      "rows": 8906,
-      "sha256": "454d9de2436b2a56ebe8352bdcc04847e1b72907dc2af82ddd32fc2850a61dc4"
+      "rows": 8910,
+      "sha256": "b5ef2d2569acd5121c484c9d56f76ef62f281ae1e5a11f72107155d05a14aa00"
     },
     "PF_XRPUSD_1d.csv": {
       "rows": 1716,
-      "sha256": "e172069d7bfc97bb197b6dc7343fa9dfd2f67066dd68e8f91117db9f04f26dba"
+      "sha256": "8b7aabc87fd7eeda804dce72d3241fdd039278bfa6c896faefd0620cd6372011"
     },
     "PF_XRPUSD_mark_1d.csv": {
       "rows": 1717,
-      "sha256": "44e3866ff72c96691bba31e0abb353614d1766a19146720ca3f3896a85d40a93"
+      "sha256": "26deeebd9d028ac3b1af58f0efefa526b65a8fafad4a00b76fd9af0423179385"
     },
     "PF_XRPUSD_spot_1d.csv": {
       "rows": 1717,
-      "sha256": "0073668a1935c55fef5fef5fb2e7d0795e7eed05f7cd66a4d82a90b13f497242"
+      "sha256": "87bc3e2e1069610b4321acce6d079f4d8e93005e24f93f22f107bebe91ebb367"
     },
     "PF_XRPUSD_funding.csv": {
-      "rows": 8906,
-      "sha256": "b18a3356bf1ba1374ea845ef20957bdaa2167f05dbbb9668093a5156cd8e7669"
+      "rows": 8910,
+      "sha256": "a3f31a349aeb7e3cd08b50ba5eb0b3a6b67a104eb468d42066b2656d13451d83"
     },
     "PF_XLMUSD_1d.csv": {
       "rows": 1611,
-      "sha256": "41ddf33ece03852dcb075aeea4e789134deaf95629b1205ce4adde375d67e377"
+      "sha256": "7473602c3e36bb7e894ed67cb08a5ae2ad41f6f613e4057834dc706a891afdd3"
     },
     "PF_XLMUSD_mark_1d.csv": {
       "rows": 1611,
-      "sha256": "7ea0a5b448218335acbd0804ae2f2acc0ba1bbd96af5b9ca0d95aae21921997b"
+      "sha256": "b26f0a895abf9974000498e37739319a1951482002fbf57129c962b38d241bb1"
     },
     "PF_XLMUSD_spot_1d.csv": {
       "rows": 1611,
-      "sha256": "4559fa94eeb7ffff003099f922c07b449b36e20bc9e5bd5f175df10e0a1c9f95"
+      "sha256": "64aaa04f7c1df96af04ecc7619f58a930684dbb30e1d8e86141ec86eff3bb7c4"
     },
     "PF_XLMUSD_funding.csv": {
-      "rows": 8906,
-      "sha256": "eb4a610d1b6c69462703713736de646f03cb794df5f548d9267787ba21b42188"
+      "rows": 8910,
+      "sha256": "22556c86aace2495b9f681d6210ac315443f8aff471fdbba1b5c827892bd6d88"
     },
     "PF_AAVEUSD_1d.csv": {
       "rows": 1620,
-      "sha256": "fad28dfc41af7e94a1f2f4e5515387820b6698095b9ed5daf11c91ff770c5aa0"
+      "sha256": "41bcd118b486556b8c460622163b61093346bbc769b97337f563491f1a04e574"
     },
     "PF_AAVEUSD_mark_1d.csv": {
       "rows": 1620,
-      "sha256": "f55a81636115edb3b95a12d4e8eacb525ce0ffe7cae99f4dd9417aa6e2ea66d2"
+      "sha256": "cbbbf76ddc0d2b1c252fc9ae1b6fb646c02e2ad42d982c93c70cf1c80f9a7fe4"
     },
     "PF_AAVEUSD_spot_1d.csv": {
       "rows": 1620,
-      "sha256": "9737c1430e0308ca6a5c5a3aba54183475184b8a5831a23331fcb73438cef8b5"
+      "sha256": "7dbbdc7734cff44882ad1759f2325a274383932a445206ce0491cd8335f0de37"
     },
     "PF_AAVEUSD_funding.csv": {
-      "rows": 8906,
-      "sha256": "fad4b9fe0a2fb7aa2c7e7f66bf86a0857f365fcd60526519ee47f575c7e45d3c"
+      "rows": 8910,
+      "sha256": "d8f56873abbe41a537df8eef7597146f0cc6bcc1ef68e438ed138c6f27b388f0"
     },
     "PF_PAXGUSD_1d.csv": {
       "rows": 1205,
-      "sha256": "6f4973bbe732ac610ae81e3e47b26f07bd7714d28b1163d81de5944829ddb7fe"
+      "sha256": "67ff93be6bc5b18d5f59efd1bdf9d0c78158566f00dfc6e4e6d138e588449fa4"
     },
     "PF_PAXGUSD_mark_1d.csv": {
       "rows": 1205,
-      "sha256": "53c892f50fc7f035f73dab13d1d66c6ee3bb956419e6748675d98773b918b7fb"
+      "sha256": "d26256d46bd42d1b072ff5bb86a74c92bd2521b3faa7a8744d64cee509fd0c44"
     },
     "PF_PAXGUSD_spot_1d.csv": {
       "rows": 1205,
-      "sha256": "db5e533db5a5cb871ed51d97ed3f565f937fe4d3732ccff638dc75b8df98bcf6"
+      "sha256": "90c0cdf9afc76755d2dab6b43d42f9032a1397d248e52d1d9e0aa4e4e377a6f4"
     },
     "PF_PAXGUSD_funding.csv": {
-      "rows": 8906,
-      "sha256": "1236032c8b7d2b562e4cb62d18ca1e552b9768e45e784896aff685514db8981a"
+      "rows": 8910,
+      "sha256": "418e23559a8600803fbdfe84885858e0b2a82d58a19e319654656f9af7c20ffa"
     }
   }
 }
