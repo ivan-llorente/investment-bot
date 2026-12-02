@@ -9,7 +9,7 @@ order ever reaches Kraken, and the service holds no key that could send one.
 
 import json
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Callable
 
@@ -19,7 +19,7 @@ from investment_bot.simulation import KrakenCosts, MarketHistory, Trade, simulat
 from investment_bot.specialists import MacroData, btc_market_regime, review_with
 from investment_bot.strategy import RiskRules, TrendParams
 from investment_bot.triggers import pullback, resample
-from investment_bot.validation import max_drawdown
+from investment_bot.validation import LIVE_LOSS_LIMIT, max_drawdown
 
 Send = Callable[[str], None]
 
@@ -61,6 +61,36 @@ def _intraday(markets: dict[str, LiveMarket], hours: int) -> dict:
     return out
 
 
+def iso_now(now: int) -> str:
+    return datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _read_stops(state_dir: Path) -> dict:
+    path = Path(state_dir) / "stops.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def _write_stops(state_dir: Path, stops: dict) -> None:
+    (Path(state_dir) / "stops.json").write_text(json.dumps(stops, indent=1) + "\n")
+
+
+def stop_configuration(state_dir: Path, name: str, policy: str, reason: str, now: int) -> dict:
+    """Stop a configuration from the next day's open: "close" closes its positions, "freeze" keeps them."""
+    if policy not in ("close", "freeze"):
+        raise ValueError("policy is close or freeze")
+    stops = _read_stops(state_dir)
+    stops[name] = {"from_day": (datetime.fromtimestamp(now, UTC).date() + timedelta(days=1)).isoformat(),
+                   "policy": policy, "at_utc": iso_now(now), "reason": reason}
+    _write_stops(state_dir, stops)
+    return stops[name]
+
+
+def resume_configuration(state_dir: Path, name: str) -> None:
+    stops = _read_stops(state_dir)
+    stops.pop(name, None)
+    _write_stops(state_dir, stops)
+
+
 def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int, state_dir: Path, send: Send,
              ping: Callable[[], None] | None = None) -> dict:
     state_dir = Path(state_dir)
@@ -74,12 +104,15 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
     btc = histories.get("PF_XBTUSD")
     macro = MacroData({}, {}, btc_market_regime([b.day for b in btc.bars], [b.close for b in btc.bars]) if btc else {})
 
+    stops = _read_stops(state_dir)
     configurations = {}
     for c in config["configurations"]:
         params = TrendParams(horizons=tuple(c["horizons"]), stop_atr=c["stop_atr"], trail_atr=c["trail_atr"])
         result = simulate(histories, params, RiskRules(), KrakenCosts(), config["capital_eur"],
                           review=review_with(**c["specialists"], macro=macro),
-                          intraday=intraday[c.get("trigger_hours", 1)], trade_from=config["start_day"])
+                          intraday=intraday[c.get("trigger_hours", 1)], trade_from=config["start_day"],
+                          halt_from=stops.get(c["name"], {}).get("from_day", ""),
+                          halt_policy=stops.get(c["name"], {}).get("policy", "close"))
         equity = [(d, e) for d, e in result.equity if d >= config["start_day"]]
         values = [e for _, e in equity] or [config["capital_eur"]]
         configurations[c["name"]] = {
@@ -91,7 +124,21 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
             "equity_curve": [[d, e] for d, e in equity],
             "horizons": c["horizons"], "trigger_hours": c.get("trigger_hours", 1), "specialists": c["specialists"],
             "counterfactual": c.get("counterfactual"),
+            "stopped": stops.get(c["name"]),
         }
+
+    # Story 5: a configuration that reaches the loss limit stops itself, closes its positions at the next
+    # day's open and opens nothing more until Ivan resumes it.
+    limit = config.get("loss_limit", LIVE_LOSS_LIMIT)
+    for name, c in configurations.items():
+        if name not in stops and c["max_drawdown"] >= limit:
+            tomorrow = (datetime.fromtimestamp(now, UTC).date() + timedelta(days=1)).isoformat()
+            stops[name] = {"from_day": tomorrow, "policy": "close", "at_utc": iso_now(now),
+                           "reason": f"loss limit: drawdown {c['max_drawdown']:.1%} (limit {limit:.0%})"}
+            _write_stops(state_dir, stops)
+            c["stopped"] = stops[name]
+            send(f"Parada automática de {name}: caída de {c['max_drawdown']:.1%} (límite {limit:.0%}). "
+                 "Cierra sus posiciones en la apertura de mañana y no abre nada más hasta que la reactives.")
 
     # Story 4: the new entries, exits and stops of the configurations told during the day, in one message.
     alerts = config.get("alerts", {"during_the_day": [c["name"] for c in config["configurations"][:1]],

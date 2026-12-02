@@ -114,6 +114,8 @@ def simulate(
     trade_from: str = "",
     entry_order: str = "market",
     limit_candles: int = 1,
+    halt_from: str = "",
+    halt_policy: str = "close",
 ) -> SimulationResult:
     """Replay the markets day by day.
 
@@ -122,6 +124,8 @@ def simulate(
     at the open of the 4-hour candle after the first trigger. `structural_stop` puts the initial stop behind
     the recent swing low (or high) instead of at k times the ATR, never closer than half an ATR.
     `trade_from` lets a live simulation use earlier history only to warm up: no position opens before that day.
+    `halt_from` is the day a stop takes effect (story 5): from then on nothing opens, and with `halt_policy="close"`
+    the open positions close at that day's open ("freeze" keeps them, with their stops, until they exit).
     `entry_order="limit"` enters a triggered trade with a limit order at the trigger candle's close, working for
     `limit_candles` candles: it pays the maker fee without slippage when the price trades through it, fills at once
     as a taker if the next candle already opens beyond it, and is cancelled if the price never reaches it.
@@ -208,6 +212,8 @@ def simulate(
     def open_position(symbol, side, atr, opinions, price, day, time, swing, maker=False):
         if day < trade_from:  # the history before the start only warms up the indicators
             return None
+        if halt_from and day >= halt_from:  # stopped: nothing new opens
+            return None
         multiplier = math.prod(o.multiplier for o in opinions)
         stop = price - side * params.stop_atr * atr
         if structural_stop and swing is not None:
@@ -261,6 +267,9 @@ def simulate(
 
             if order and order[0] == "exit" and trade:
                 close(trade, day, bar.open, order[1])
+                trade = None
+            if trade and halt_from and day >= halt_from and halt_policy == "close":
+                close(trade, day, bar.open, "stopped")
                 trade = None
             if order and order[0] == "enter" and not trade and equity > 0:
                 # a trigger on the day's last candle fills at the next day's open, which is a candle open too

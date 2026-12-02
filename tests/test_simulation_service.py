@@ -190,3 +190,37 @@ def test_trades_are_told_once_and_the_summary_once_a_day(tmp_path):
     assert entries and len(entries) == len(set(entries))
     summaries = [m for m in phone.messages if m.startswith("Resumen del")]
     assert len(summaries) == 2  # one per day: the first run and the first run of the later day
+
+
+def test_a_configuration_that_reaches_the_loss_limit_stops_itself_and_says_so(tmp_path):
+    phone = Phone()
+    crash = market("PF_XBTUSD")
+    for i, b in enumerate(crash.history.bars):
+        if b.day > "2025-04-20":
+            crash.history.bars[i] = Bar(b.day, b.open, b.open * 1.001, b.open * 0.70, b.open * 0.72)
+
+    config = {**CONFIG, "loss_limit": 0.005}  # a small limit, so the synthetic crash (about 1% down) reaches it
+    run_once(config, lambda: {"PF_XBTUSD": crash}, _now(), tmp_path, phone.send)
+    run_once(config, lambda: {"PF_XBTUSD": crash}, _now(), tmp_path, phone.send)
+
+    stops = json.loads((tmp_path / "stops.json").read_text())
+    assert stops["A"]["reason"].startswith("loss limit") and stops["A"]["policy"] == "close"
+    assert len([m for m in phone.messages if m.startswith("Parada automática de A")]) == 1
+    state = json.loads((tmp_path / "state.json").read_text())
+    assert state["configurations"]["A"]["stopped"]["from_day"] == stops["A"]["from_day"]
+    assert all(t["entry_day"] < stops["A"]["from_day"] for t in state["configurations"]["A"]["trades"])
+
+
+def test_ivan_can_stop_and_resume_a_configuration(tmp_path):
+    from investment_bot.simulation_service import resume_configuration, stop_configuration
+
+    phone = Phone()
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD")}, phone)
+    stop_configuration(tmp_path, "A", policy="freeze", reason="manual", now=_now())
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD")}, phone)
+
+    state = json.loads((tmp_path / "state.json").read_text())
+    assert state["configurations"]["A"]["stopped"]["policy"] == "freeze"
+    resume_configuration(tmp_path, "A")
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD")}, phone)
+    assert json.loads((tmp_path / "state.json").read_text())["configurations"]["A"]["stopped"] is None

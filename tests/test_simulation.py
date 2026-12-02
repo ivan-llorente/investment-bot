@@ -323,3 +323,23 @@ def test_when_the_market_opens_through_the_limit_it_fills_at_once_as_a_taker():
     t = result.trades[0]
     assert t.entry_price == 100.0 and t.entry_time == f"{day(8)}T08:00:00Z"
     assert t.slippage > t.quantity * t.exit_price * 0.001 * 0.99  # entry and exit both slip
+
+
+def test_a_stopped_configuration_closes_its_positions_and_opens_no_more():
+    bars = flat_bars(30)
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1),
+                      halt_from=day(15), halt_policy="close")
+
+    assert any(t.exit_reason == "stopped" and t.exit_day == day(15) for t in result.trades)
+    assert all(t.entry_day < day(15) for t in result.trades)
+
+
+def test_a_frozen_configuration_keeps_its_positions_with_their_stops_but_opens_no_more():
+    bars = flat_bars(30)
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1),
+                      halt_from=day(15), halt_policy="freeze")
+
+    assert not any(t.exit_reason == "stopped" for t in result.trades)
+    assert all(t.entry_day < day(15) for t in result.trades)

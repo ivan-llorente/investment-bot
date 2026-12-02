@@ -53,6 +53,7 @@ def create_app(state_dir: Path, static_dir: Path | None = None) -> FastAPI:
             "max_drawdown": c["max_drawdown"], "loss_limit": LIVE_LOSS_LIMIT, "backtest": c.get("backtest"),
             "in_progress": [t for t in trades if t["in_progress"]], "recent_closed": closed[:5],
             "stale_markets": s.get("stale_notified", []), "prices": s.get("prices", {}),
+            "stopped": c.get("stopped"),
         }
 
     @app.get("/api/decisions")

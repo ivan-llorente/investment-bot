@@ -6,6 +6,9 @@ export default function Summary({ data, onOpenDecisions }) {
   const backtest = data.backtest
   return (
     <div className="screen">
+      {data.stopped && (
+        <div className="alert" role="alert">Parada desde el {data.stopped.from_day} ({data.stopped.policy === 'close' ? 'cierra posiciones' : 'mantiene posiciones'}): {data.stopped.reason.startsWith('loss limit') ? 'límite de pérdida' : 'a mano'}. No abre nada nuevo.</div>
+      )}
       {data.stale_markets.length > 0 && (
         <div className="alert" role="alert">Sin datos: {data.stale_markets.map(market).join(', ')}. No se abren posiciones ahí.</div>
       )}

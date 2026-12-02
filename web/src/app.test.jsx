@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
 import Summary from './Summary.jsx'
 import Decisions from './Decisions.jsx'
 import CandleChart from './CandleChart.jsx'
+
+afterEach(cleanup)
 
 const summary = {
   mode: 'simulation', last_run_utc: '2026-12-05T14:02:00Z', start_day: '2026-12-04',
@@ -26,6 +28,13 @@ describe('the summary', () => {
   it('shows a stale market before anything else', () => {
     const { container } = render(<Summary data={{ ...summary, stale_markets: ['PF_SOLUSD'] }} />)
     expect(container.firstChild.textContent.startsWith('Sin datos: SOL')).toBe(true)
+  })
+})
+
+describe('a stopped configuration', () => {
+  it('says so at the top', () => {
+    render(<Summary data={{ ...summary, stopped: { from_day: '2026-12-08', policy: 'close', reason: 'loss limit: drawdown 20.4% (limit 20%)' } }} />)
+    expect(screen.getByRole('alert').textContent).toMatch(/Parada desde el 2026-12-08 \(cierra posiciones\): límite de pérdida/)
   })
 })
 

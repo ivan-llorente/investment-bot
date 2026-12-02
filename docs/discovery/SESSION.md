@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** Ivan prepara el servidor, Tailscale, Telegram y el aviso de inactividad (guía: https://claude.ai/artifact/M5zzcXZjYYYP2omqfwyyNR y `docs/deploy.md`); entonces se arranca la simulación de la historia 3. Mientras, Ivan revisa el refinamiento de la historia 4 (`docs/stories/04-be-told-what-the-bot-does.md`) y responde sus tres preguntas.
+- **Siguiente paso:** Ivan prepara el servidor, Tailscale, Telegram y el aviso de inactividad (guía: https://claude.ai/artifact/M5zzcXZjYYYP2omqfwyyNR) para arrancar la simulación con la web. Preguntas abiertas para Ivan: historia 5 (cómo parar desde el móvil: botón con passkey o comando de Telegram; política de la parada automática), historia 6 (capital real y criterios para pasar a dinero real), historia 7 (periodos y formato para la declaración). La historia 4 funciona con las respuestas propuestas por Claude.
 
 ## Proceso acordado
 
@@ -74,3 +74,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Ivan pide la web completa. Historia 8 refinada: pantallas de estado, decisiones y mercado; control va con la historia 5, y agentes, aprobaciones y chat con el corte de la IA. En revisión |
 | 2026-12-02 | Boceto de la web de la historia 8 (resumen, decisiones, mercado) con datos de ejemplo: https://claude.ai/artifact/1y14FPGFqhq4WLnRidShLS. Pendiente de los cambios de Ivan |
 | 2026-12-02 | Historia 8 construida con TDD: el estado del servicio guarda lo que muestra la web, API de solo lectura (FastAPI) con actualizaciones en vivo, y app React para el móvil (resumen, decisiones, mercado) en el mismo contenedor. Sustituye a la página mínima. Pendiente del servidor |
+| 2026-12-02 | Historia 4 construida (avisos de entradas, salidas y stops de A; resumen diario a las 8:00 con vetos). Historia 5 en parte: parada automática por el límite de pérdida, parar y reactivar a mano, políticas cerrar o congelar, visible en la web. Historias 6 y 7 refinadas, en revisión |
