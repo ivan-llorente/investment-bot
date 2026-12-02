@@ -4,6 +4,8 @@
 
 As Ivan, I want the strategy to trade on live market data without real money, and to compare its results with the backtest, so that I know whether the backtest was realistic. If market data stops arriving or goes stale, no new position is opened and I am told.
 
+**How it runs (decided by Ivan, 2026-12-02).** The simulation is done by the same service that will later trade with real money, with one switch: in simulation mode orders are filled inside the service and never reach Kraken; in real mode they go to the exchange. The service runs on the small always-on server (VPS) that the design document plans for live trading, not on Ivan's computer. It uses the strategy engine of stories 1 and 2, extended to live data, so the backtest and the simulation run the same code. Sending real orders (NautilusTrader or a direct connection to Kraken) comes with story 6. This story builds the thinnest version of that service: live data, decisions when each candle closes, saved state and simulated fills. No web page or AI agents yet.
+
 **What is simulated.** Two configurations run side by side on the same live data, with the same rules as the backtest in story 2:
 
 - **Configuration A:** the pullback trigger on 4-hour candles with the ATR stop, plus open interest.
@@ -44,12 +46,17 @@ Next to them runs the same strategy without any computed value (the pullback tri
 
 ### Rule 6 — Nothing touches real money
 
-- **Scenario: no keys, no orders.** Given the simulation is running, when it decides to enter, then no order is sent to Kraken, and the simulation holds no API key that can trade.
+- **Scenario: no keys, no orders.** Given the service is in simulation mode, when it decides to enter, then no order is sent to Kraken, and the service holds no API key that can trade.
+- **Scenario: the mode is visible.** Given the service is running, when Ivan looks at its state or at any trade, then he sees that it is in simulation mode.
+
+### Rule 7 — The service survives a restart
+
+- **Scenario: the server restarts with positions open.** Given the service has two simulated positions open and the server restarts, when the service starts again, then it continues with the same positions, stops and armed setups, and decides on the candles that closed while it was down, without opening a position twice.
 
 ## Decisions taken from the design document and earlier stories
 
-- **Shadow mode on live public data, not Kraken's demo environment.** The story map lists both. Shadow mode uses the same engine as the backtest, so rule 5's replay check is possible, and it needs no account. Whether Kraken's demo environment still exists is uncertain (story map assumption).
-- **It runs in GitHub Actions every hour**, like the downloads. Ivan prefers not to depend on his computer, and the strategy only decides every 4 hours.
+- **Simulation inside the service on live public data, not Kraken's demo environment.** The story map lists both. Simulating inside the service uses the same engine as the backtest, so rule 5's replay check is possible, and it needs no account. Whether Kraken's demo environment still exists is uncertain (story map assumption).
+- **One service for simulation and real trading, on the VPS** (Ivan, 2026-12-02). GitHub Actions was proposed first and rejected: it would validate the strategy but not the service that will trade, it cannot give the fixed IP that story 6 needs, and it deviated from the design document. The design document says everything starts locally; Ivan prefers not to depend on his computer, so the VPS planned for live trading comes forward to this story.
 - **Frozen parameters.** Changing them during the simulation would make it one more trial on data already seen.
 
 ## Questions for Ivan

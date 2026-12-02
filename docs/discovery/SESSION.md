@@ -67,3 +67,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Régimen alcista/bajista de BTC y confirmaciones del retroceso. El régimen mantiene la caída en 8,9% y baja el PBO al 2%; las confirmaciones empeoran el resultado. Todas las variantes (852) se guardan en `reports/story-2-trials.csv` |
 | 2026-12-02 | Hoja con todos los pasos y las 852 variantes probadas, para consultarlas fuera del repo: https://claude.ai/artifact/Etk7cGPrKJvYfw8iK18RWA (la fuente sigue siendo `reports/story-2-computed-values.json` y `reports/story-2-trials.csv`) |
 | 2026-12-02 | Historia 3 refinada (simulación en vivo, en modo sombra en GitHub Actions, con dos configuraciones y el contrafactual sin especialistas). Pendiente de la revisión de Ivan |
+| 2026-12-02 | Historia 3: Ivan decide que la simulación la haga el mismo servicio que operará con dinero real (interruptor simulación/real), con el motor propio y en la VPS. GitHub Actions descartado |
