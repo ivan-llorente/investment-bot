@@ -13,6 +13,7 @@ from typing import Callable
 
 from investment_bot.specialists import Opinion, Review, ReviewContext
 from investment_bot.strategy import (
+    beta,
     RiskRules,
     TrendParams,
     average_true_range,
@@ -97,7 +98,7 @@ def simulate(
 ) -> SimulationResult:
     days = sorted({b.day for m in markets.values() for b in m.bars})
     bars = {s: {b.day: b for b in m.bars} for s, m in markets.items()}
-    history = {s: {"high": [], "low": [], "close": [], "funding": [], "oi": []} for s in markets}
+    history = {s: {"day": [], "high": [], "low": [], "close": [], "funding": [], "oi": []} for s in markets}
     open_trades: dict[str, Trade] = {}
     pending: dict[str, tuple] = {}
     closed: list[Trade] = []
@@ -121,6 +122,37 @@ def simulate(
         closed.append(trade)
         del open_trades[trade.symbol]
 
+    def returns_before(symbol: str, today: str) -> dict[str, float]:
+        """Daily returns by day, closed before today (markets are processed one after another each day)."""
+        h = history[symbol]
+        days_, closes = h["day"], h["close"]
+        end = len(days_) - (1 if days_ and days_[-1] == today else 0)
+        start = max(1, end - rules.beta_window)
+        return {days_[i]: closes[i] / closes[i - 1] - 1 for i in range(start, end)}
+
+    def beta_to_btc(symbol: str, today: str) -> float:
+        if symbol == rules.btc_symbol or rules.btc_symbol not in history:
+            return 1.0
+        own, btc = returns_before(symbol, today), returns_before(rules.btc_symbol, today)
+        common = sorted(d for d in own if d in btc)
+        return beta([own[d] for d in common], [btc[d] for d in common])
+
+    def btc_room(symbol: str, side: int, price: float, today: str) -> float:
+        """Largest quantity that keeps the portfolio's exposure to BTC within the limit."""
+        def last_close_before(s: str) -> float:
+            h = history[s]
+            return h["close"][-2] if h["day"][-1] == today else h["close"][-1]
+
+        net = sum(
+            t.side * t.quantity * last_close_before(s) * beta_to_btc(s, today)
+            for s, t in open_trades.items() if len(history[s]["close"]) > 1
+        )
+        per_unit = side * price * beta_to_btc(symbol, today)
+        if per_unit == 0:
+            return math.inf
+        direction_ = 1 if per_unit > 0 else -1
+        return max(0.0, (rules.btc_exposure_limit * equity - direction_ * net) / abs(per_unit))
+
     for day in days:
         for symbol in markets:
             bar = bars[symbol].get(day)
@@ -140,6 +172,8 @@ def simulate(
                 room = max(0.0, equity * rules.max_leverage - gross) / bar.open
                 scale = volatility_scale([e for _, e in equity_curve], rules)
                 qty = min(position_size(equity, bar.open, stop, rules) * scale * multiplier, room)
+                if rules.btc_exposure_limit is not None:
+                    qty = min(qty, btc_room(symbol, side, bar.open, day))
                 if qty > 0:
                     trade = Trade(symbol, side, qty, day, bar.open, atr, stop, qty * bar.open / rules.max_leverage)
                     trade.opinions = opinions
@@ -165,6 +199,7 @@ def simulate(
                     trade = None
 
             h = history[symbol]
+            h["day"].append(day)
             h["high"].append(bar.high)
             h["low"].append(bar.low)
             h["close"].append(bar.close)

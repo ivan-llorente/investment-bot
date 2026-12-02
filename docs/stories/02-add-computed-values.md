@@ -57,6 +57,8 @@ Report: `reports/story-2-computed-values.md` (and `.json`). Reproduce with `PYTH
 | Baseline + funding only | 115.4% | 22.4% | 91.7% | 19.8% | 15.1 |
 | Baseline + open interest only | 160.7% | 18.5% | 97.8% | 6.7% | 15.3 |
 | Baseline + cross-market only | 86.6% | 19.8% | 85.9% | 21.8% | 15.2 |
+| Baseline + BTC exposure limit | 77.0% | 21.2% | 82.6% | 13.1% | 15.0 |
+| Baseline + open interest + BTC exposure limit | 117.9% | 17.7% | 93.3% | 11.9% | 15.1 |
 
 So far the regime filter removes many of the trades that carried the profit, and the funding veto adds little on top. These rows stay as they are; the next families are added on top and measured the same way.
 
@@ -79,3 +81,5 @@ Measured alone on top of the baseline (three extra rows, 444 trials counted in t
 - **Cross-market** changes little.
 
 The stacked progression was hiding these effects: the regime filter underneath removes the trades that carried the profit.
+
+**Limit on exposure to BTC (2026-12-02).** This is the design document's portfolio risk control, which was missing from the baseline. It is measured as the sum of every open position's notional times its 60-day beta to BTC, using only closes before the decision day, and capped at 0.15 or 0.30 times equity. Neither figure is in the design document. Both were chosen so the limit actually binds: the baseline's net crypto exposure has a median of 0.08 times equity and a 90th percentile of about 0.3. With 516 trials counted, it barely helps. Alone, it lowers profit and leaves the drawdown at 21.2%. With open interest, it gives the lowest drawdown so far (17.7%), but the Deflated Sharpe falls below 95%. This fits the diagnosis: the drawdown does not come from concentrated exposure but from many small losses on trends that fade.

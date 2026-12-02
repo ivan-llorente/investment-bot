@@ -382,6 +382,78 @@
         "liquidations": 1
       },
       "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "baseline + BTC exposure limit",
+      "variants": 24,
+      "trials_so_far": 468,
+      "specialist_settings": [
+        {
+          "btc_exposure_limit": 0.15
+        },
+        {
+          "btc_exposure_limit": 0.3
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit"
+      ],
+      "net_profit_unseen": 0.769922,
+      "net_profit_tuning": 0.611795,
+      "max_drawdown_unseen": 0.212045,
+      "deflated_sharpe": 0.825666,
+      "pbo": 0.130952,
+      "trades": 1248,
+      "trades_per_month": 15.038005,
+      "costs": {
+        "fees": 7.10484,
+        "slippage": 14.20968,
+        "funding": 13.01533,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "baseline + open interest + BTC exposure limit",
+      "variants": 48,
+      "trials_so_far": 516,
+      "specialist_settings": [
+        {
+          "oi_lookback": 5,
+          "btc_exposure_limit": 0.15
+        },
+        {
+          "oi_lookback": 5,
+          "btc_exposure_limit": 0.3
+        },
+        {
+          "oi_lookback": 10,
+          "btc_exposure_limit": 0.15
+        },
+        {
+          "oi_lookback": 10,
+          "btc_exposure_limit": 0.3
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit"
+      ],
+      "net_profit_unseen": 1.178983,
+      "net_profit_tuning": 0.803811,
+      "max_drawdown_unseen": 0.1768,
+      "deflated_sharpe": 0.933306,
+      "pbo": 0.119048,
+      "trades": 1250,
+      "trades_per_month": 15.062104,
+      "costs": {
+        "fees": 8.80196,
+        "slippage": 17.60392,
+        "funding": 13.598355,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
     }
   ],
   "provenance": {
@@ -390,6 +462,6 @@
       "data/kraken/manifest.json": "534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb",
       "data/macro/manifest.json": "d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774"
     },
-    "code_sha256": "5bbc85d7cc67d47edcd20a18c742d8cb1e8f8167eb4b0e6a51f74cdce74a93be"
+    "code_sha256": "29d121cb5675f35972c565afb5118cf681a61989a4c63c7bbf5d686f58ba3352"
   }
 }

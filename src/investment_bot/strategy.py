@@ -28,6 +28,24 @@ class RiskRules:
     # loss limit: a trend portfolio's drawdowns commonly reach about twice its annual volatility.
     volatility_target: float = 0.05
     volatility_window: int = 60  # trading days used to measure the portfolio's recent volatility
+    # Limit on the portfolio's exposure to BTC (design document, portfolio risk): the sum of every position's
+    # notional times its beta to BTC, as a multiple of equity. None means no limit (story 1's baseline).
+    btc_exposure_limit: float | None = None
+    beta_window: int = 60  # trading days used to measure each market's beta to BTC
+    btc_symbol: str = "PF_XBTUSD"
+
+
+def beta(returns: list[float], btc_returns: list[float]) -> float:
+    """Slope of a market's daily returns on BTC's. With too little history, assume it moves one to one."""
+    n = min(len(returns), len(btc_returns))
+    if n < 3:
+        return 1.0
+    a, b = returns[-n:], btc_returns[-n:]
+    mean_a, mean_b = sum(a) / n, sum(b) / n
+    var = sum((x - mean_b) ** 2 for x in b)
+    if var == 0:
+        return 1.0
+    return sum((x - mean_a) * (y - mean_b) for x, y in zip(a, b)) / var
 
 
 def variants() -> list[TrendParams]:

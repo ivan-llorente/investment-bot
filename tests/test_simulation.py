@@ -115,3 +115,58 @@ def test_daily_equity_is_recorded_for_every_day():
 
     assert [d for d, _ in result.equity] == [b.day for b in bars]
     assert all(e == 100.0 for _, e in result.equity)
+
+
+def zigzag(n, scale=1.0):
+    """Prices that move together: every day the same return, alternating up and down around a slow rise."""
+    price, bars = 100.0 * scale, []
+    for i in range(n):
+        o = price
+        price = price * (1.03 if i % 2 else 0.98)
+        bars.append(Bar(day(i), o, max(o, price) * 1.001, min(o, price) * 0.999, price))
+    return bars
+
+
+def btc_and_alt(alt_bars):
+    return {
+        "PF_XBTUSD": MarketHistory("PF_XBTUSD", zigzag(40), {}, {}),
+        "ALT": MarketHistory("ALT", alt_bars, {}, {}),
+    }
+
+
+def entry_exposure(result):
+    first = {}
+    for t in sorted(result.trades, key=lambda t: t.entry_day):
+        first.setdefault(t.symbol, t)
+    return {s: t.side * t.quantity * t.entry_price for s, t in first.items()}
+
+
+def test_without_a_btc_limit_two_markets_that_move_with_btc_add_up_their_exposure():
+    result = simulate(btc_and_alt(zigzag(40, 0.5)), PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1))
+
+    assert sum(entry_exposure(result).values()) > 30.0
+
+
+def test_the_btc_limit_shrinks_a_new_position_so_the_exposure_to_btc_stays_within_it():
+    rules = RiskRules(btc_exposure_limit=0.3, beta_window=5)
+
+    result = simulate(btc_and_alt(zigzag(40, 0.5)), PARAMS, rules, NO_COSTS, 100.0, signal=Always(1))
+
+    exposure = entry_exposure(result)
+    assert set(exposure) == {"PF_XBTUSD", "ALT"}
+    assert sum(exposure.values()) == pytest.approx(30.0, rel=0.05)
+
+
+class LongBtcShortAlt:
+
+    def __call__(self, closes, horizons):
+        return 0 if len(closes) <= 3 else (1 if closes[0] > 60 else -1)
+
+
+def test_a_position_that_offsets_the_exposure_to_btc_is_not_shrunk():
+    rules = RiskRules(btc_exposure_limit=0.3, beta_window=5)
+    unlimited = simulate(btc_and_alt(zigzag(40, 0.5)), PARAMS, RiskRules(), NO_COSTS, 100.0, signal=LongBtcShortAlt())
+
+    result = simulate(btc_and_alt(zigzag(40, 0.5)), PARAMS, rules, NO_COSTS, 100.0, signal=LongBtcShortAlt())
+
+    assert entry_exposure(result)["ALT"] == pytest.approx(entry_exposure(unlimited)["ALT"])

@@ -34,9 +34,9 @@ Figures on unseen data come from combinatorial purged cross-validation (median o
 ## What produced this report
 
 - Variants tried: 12; representative variant: `{"horizons": [10, 42, 126], "stop_atr": 4.0, "trail_atr": 4.0, "atr_period": 20, "time_exit_days": 20}`
-- Costs: `{"taker_fee": 0.0005, "slippage": 0.001}`; risk rules: `{"risk_per_trade": 0.01, "max_leverage": 2.0, "volatility_target": 0.05, "volatility_window": 60}`
+- Costs: `{"taker_fee": 0.0005, "slippage": 0.001}`; risk rules: `{"risk_per_trade": 0.01, "max_leverage": 2.0, "volatility_target": 0.05, "volatility_window": 60, "btc_exposure_limit": null, "beta_window": 60, "btc_symbol": "PF_XBTUSD"}`
 - Cross-validation: `{"groups": 6, "test_groups": 2, "purge_days": 20, "embargo_days": 5}`; PBO blocks: 10
-- Code: `5bbc85d7cc67d47edcd20a18c742d8cb1e8f8167eb4b0e6a51f74cdce74a93be`
+- Code: `29d121cb5675f35972c565afb5118cf681a61989a4c63c7bbf5d686f58ba3352`
 - Data `data/binance/manifest.json`: `9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f`
 - Data `data/kraken/manifest.json`: `534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb`
 - Data `data/macro/manifest.json`: `d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774`

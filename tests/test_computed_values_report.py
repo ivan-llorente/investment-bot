@@ -29,5 +29,6 @@ def test_the_progression_is_reproducible(tmp_path):
 def test_the_full_progression_adds_open_interest_and_cross_market_families():
     assert [name for name, _ in STEPS] == ["baseline", "+ regime", "+ funding", "+ open interest", "+ cross-market",
                                            "baseline + funding only", "baseline + open interest only",
-                                           "baseline + cross-market only"]
-    assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24]
+                                           "baseline + cross-market only", "baseline + BTC exposure limit",
+                                           "baseline + open interest + BTC exposure limit"]
+    assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48]

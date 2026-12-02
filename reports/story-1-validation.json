@@ -202,7 +202,10 @@
       "risk_per_trade": 0.01,
       "max_leverage": 2.0,
       "volatility_target": 0.05,
-      "volatility_window": 60
+      "volatility_window": 60,
+      "btc_exposure_limit": null,
+      "beta_window": 60,
+      "btc_symbol": "PF_XBTUSD"
     },
     "variants_tried": 12,
     "cross_validation": {
@@ -224,6 +227,6 @@
       "data/kraken/manifest.json": "534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb",
       "data/macro/manifest.json": "d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774"
     },
-    "code_sha256": "5bbc85d7cc67d47edcd20a18c742d8cb1e8f8167eb4b0e6a51f74cdce74a93be"
+    "code_sha256": "29d121cb5675f35972c565afb5118cf681a61989a4c63c7bbf5d686f58ba3352"
   }
 }

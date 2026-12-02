@@ -12,8 +12,10 @@ Each step adds a family of computed values as a specialist that can only reduce 
 | baseline + funding only | 24 | 396 | 115.4% | 22.4% | 91.7% | 19.8% | 15.1 | does not pass: drawdown above the 10% live loss limit |
 | baseline + open interest only | 24 | 420 | 160.7% | 18.5% | 97.8% | 6.7% | 15.3 | does not pass: drawdown above the 10% live loss limit |
 | baseline + cross-market only | 24 | 444 | 86.6% | 19.8% | 85.9% | 21.8% | 15.2 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
+| baseline + BTC exposure limit | 24 | 468 | 77.0% | 21.2% | 82.6% | 13.1% | 15.0 | does not pass: drawdown above the 10% live loss limit |
+| baseline + open interest + BTC exposure limit | 48 | 516 | 117.9% | 17.7% | 93.3% | 11.9% | 15.1 | does not pass: drawdown above the 10% live loss limit |
 
-Code: `5bbc85d7cc67d47edcd20a18c742d8cb1e8f8167eb4b0e6a51f74cdce74a93be`
+Code: `29d121cb5675f35972c565afb5118cf681a61989a4c63c7bbf5d686f58ba3352`
 Data `data/binance/manifest.json`: `9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f`
 Data `data/kraken/manifest.json`: `534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb`
 Data `data/macro/manifest.json`: `d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774`

@@ -183,8 +183,9 @@ def _evaluate(markets: dict[str, MarketHistory], configs: list, prior_trial_shar
     `configs` holds (TrendParams, review) pairs. The Deflated Sharpe counts the variants of this step
     plus every variant tried in earlier steps.
     """
-    rules, costs = RiskRules(), KrakenCosts()
-    runs = [simulate(markets, p, rules, costs, INITIAL_EQUITY, review=review) for p, review in configs]
+    costs = KrakenCosts()
+    runs = [simulate(markets, p, rules, costs, INITIAL_EQUITY, review=review) for p, review, rules in
+            ((c[0], c[1], c[2] if len(c) > 2 else RiskRules()) for c in configs)]
     returns = [_returns(run.equity) for run in runs]
     n = len(returns[0])
 
@@ -353,14 +354,26 @@ STEPS = [
     ("baseline + funding only", [{"z_threshold": z} for z in (2.0, 2.5)]),
     ("baseline + open interest only", [{"oi_lookback": n} for n in (5, 10)]),
     ("baseline + cross-market only", [{"vix_threshold": v} for v in (1.0, 1.05)]),
+    # The design document's limit on exposure to BTC (portfolio risk), as a multiple of equity.
+    ("baseline + BTC exposure limit", [{"btc_exposure_limit": x} for x in (0.15, 0.30)]),
+    ("baseline + open interest + BTC exposure limit",
+     [{"oi_lookback": n, "btc_exposure_limit": x} for n in (5, 10) for x in (0.15, 0.30)]),
 ]
+
+
+def _rules(setting: dict) -> RiskRules:
+    return RiskRules(btc_exposure_limit=setting.get("btc_exposure_limit"))
+
+
+def _specialists(setting: dict) -> dict:
+    return {k: v for k, v in setting.items() if k != "btc_exposure_limit"}
 
 
 def run_progression(markets: dict[str, MarketHistory], root: Path, steps_to_run=None, macro: MacroData | None = None) -> dict:
     """Story 2: add the computed values one family at a time and measure each step with story 1's validation."""
     steps, trial_sharpes = [], []
     for name, settings in steps_to_run or STEPS:
-        configs = [(p, review_with(**s, macro=macro)) for s in settings for p in variants()]
+        configs = [(p, review_with(**_specialists(s), macro=macro), _rules(s)) for s in settings for p in variants()]
         e = _evaluate(markets, configs, trial_sharpes)
         trial_sharpes = e["trial_sharpes"]
         steps.append({
