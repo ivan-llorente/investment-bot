@@ -170,3 +170,78 @@ def test_a_position_that_offsets_the_exposure_to_btc_is_not_shrunk():
     result = simulate(btc_and_alt(zigzag(40, 0.5)), PARAMS, rules, NO_COSTS, 100.0, signal=LongBtcShortAlt())
 
     assert entry_exposure(result)["ALT"] == pytest.approx(entry_exposure(unlimited)["ALT"])
+
+
+from investment_bot.triggers import Candle, IntradayBar  # noqa: E402
+
+
+def intraday_day(d, opens, fire_at=None, swing_low=95.0, lows=None):
+    """Six 4-hour bars for day d; the trigger fires on bar `fire_at` (long)."""
+    bars = []
+    for k, o in enumerate(opens):
+        low = (lows or {}).get(k, o - 0.5)
+        bars.append(IntradayBar(Candle(f"{d}T{4 * k:02d}:00:00Z", o, o + 0.5, low, o), k == fire_at, False,
+                                swing_low, o + 0.5))
+    return bars
+
+
+def triggered(bars, schedule):
+    """schedule: day index -> (fire_at, lows)"""
+    out = {}
+    for i, b in enumerate(bars):
+        fire_at, lows = schedule.get(i, (None, None))
+        out[b.day] = intraday_day(b.day, [b.open] * 6, fire_at, lows=lows)
+    return {"TEST": out}
+
+
+def test_with_a_trigger_the_entry_waits_for_it_and_fills_at_the_next_four_hour_open():
+    bars = flat_bars(20)
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1),
+                      intraday=triggered(bars, {8: (2, None)}))
+
+    trade = result.trades[0]
+    assert trade.entry_day == day(8)
+    assert trade.entry_time == f"{day(8)}T12:00:00Z"
+
+
+def test_without_a_trigger_there_is_no_trade():
+    bars = flat_bars(20)
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1),
+                      intraday=triggered(bars, {}))
+
+    assert result.trades == []
+
+
+def test_a_trigger_on_the_last_candle_of_the_day_fills_at_the_next_day_open():
+    bars = flat_bars(20)
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1),
+                      intraday=triggered(bars, {8: (5, None)}))
+
+    assert result.trades[0].entry_day == day(9)
+
+
+def test_the_structural_stop_goes_behind_the_recent_low_but_never_closer_than_half_an_atr():
+    bars = flat_bars(20)  # daily ATR is 2 (high - low)
+
+    far = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1),
+                   intraday=triggered(bars, {8: (2, None)}), structural_stop=True)
+    assert far.trades[0].stop_history[0] == 95.0
+
+    near = {"TEST": {d: [IntradayBar(b.candle, b.long_trigger, b.short_trigger, 99.9, b.swing_high) for b in day_bars]
+                     for d, day_bars in triggered(bars, {8: (2, None)})["TEST"].items()}}
+    close_stop = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1),
+                          intraday=near, structural_stop=True)
+    assert close_stop.trades[0].stop_history[0] == 99.0
+
+
+def test_on_the_entry_day_only_the_candles_after_the_entry_can_hit_the_stop():
+    bars = [Bar(day(i), 100, 101, 80 if i == 8 else 99, 100) for i in range(20)]  # day 8 dips to 80...
+    lows = {0: 80.0}  # ...but before the entry, in its first 4-hour candle
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1),
+                      intraday=triggered(bars, {8: (2, lows)}))
+
+    assert result.trades[0].exit_reason != "stop" or result.trades[0].exit_day != day(8)

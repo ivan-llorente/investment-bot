@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from investment_bot.specialists import Opinion, Review, ReviewContext
+from investment_bot.triggers import IntradayBar
 from investment_bot.strategy import (
     beta,
     RiskRules,
@@ -69,6 +70,7 @@ class Trade:
     stop_at_exit: float | None = None
     pnl: float | None = None  # net of every cost
     opinions: list[Opinion] = field(default_factory=list)  # the specialists' opinions behind the size
+    entry_time: str | None = None  # the 4-hour candle it was entered on, when an entry trigger was used
 
     def unrealized(self, price: float) -> float:
         return self.side * self.quantity * (price - self.entry_price) - self.fees - self.slippage - self.funding
@@ -95,7 +97,16 @@ def simulate(
     initial_equity: float,
     signal: Signal = direction,
     review: Review | None = None,
+    intraday: dict[str, dict[str, list[IntradayBar]]] | None = None,
+    structural_stop: bool = False,
 ) -> SimulationResult:
+    """Replay the markets day by day.
+
+    Without `intraday`, a trade enters at the next daily open once the daily signal wants it. With `intraday`
+    (symbol -> day -> 4-hour bars with trigger flags), the daily signal only arms a setup, and the trade enters
+    at the open of the 4-hour candle after the first trigger. `structural_stop` puts the initial stop behind
+    the recent swing low (or high) instead of at k times the ATR, never closer than half an ATR.
+    """
     days = sorted({b.day for m in markets.values() for b in m.bars})
     bars = {s: {b.day: b for b in m.bars} for s, m in markets.items()}
     history = {s: {"day": [], "high": [], "low": [], "close": [], "funding": [], "oi": []} for s in markets}
@@ -153,6 +164,47 @@ def simulate(
         direction_ = 1 if per_unit > 0 else -1
         return max(0.0, (rules.btc_exposure_limit * equity - direction_ * net) / abs(per_unit))
 
+    armed: dict[str, tuple] = {}  # symbol -> (side, atr, opinions): daily setup waiting for its trigger
+
+    def open_position(symbol, side, atr, opinions, price, day, time, swing):
+        multiplier = math.prod(o.multiplier for o in opinions)
+        stop = price - side * params.stop_atr * atr
+        if structural_stop and swing is not None:
+            stop = min(swing, price - 0.5 * atr) if side > 0 else max(swing, price + 0.5 * atr)
+        gross = sum(t.quantity * t.entry_price for t in open_trades.values())
+        room = max(0.0, equity * rules.max_leverage - gross) / price
+        scale = volatility_scale([e for _, e in equity_curve], rules)
+        qty = min(position_size(equity, price, stop, rules) * scale * multiplier, room)
+        if rules.btc_exposure_limit is not None:
+            qty = min(qty, btc_room(symbol, side, price, day))
+        if qty <= 0:
+            return None
+        trade = Trade(symbol, side, qty, day, price, atr, stop, qty * price / rules.max_leverage)
+        trade.opinions = opinions
+        trade.entry_time = time
+        trade.stop_history.append(stop)
+        charge(trade, price)
+        open_trades[symbol] = trade
+        return trade
+
+    def exit_on(trade, o, high, low, day) -> bool:
+        """Liquidation or stop within a candle; True when the trade was closed."""
+        liquidation = trade.entry_price * (1 - trade.side / rules.max_leverage)
+        trigger = max(trade.stop, liquidation) if trade.side > 0 else min(trade.stop, liquidation)
+        gapped = (o <= trigger) if trade.side > 0 else (o >= trigger)
+        touched = (low <= trigger) if trade.side > 0 else (high >= trigger)
+        liquidated_first = (liquidation >= trade.stop) if trade.side > 0 else (liquidation <= trade.stop)
+        beyond_liquidation = (o <= liquidation) if trade.side > 0 else (o >= liquidation)
+        if beyond_liquidation or (touched and liquidated_first):
+            close(trade, day, liquidation, "liquidation")
+        elif gapped:
+            close(trade, day, o, "stop")
+        elif touched:
+            close(trade, day, trade.stop, "stop")
+        else:
+            return False
+        return True
+
     for day in days:
         for symbol in markets:
             bar = bars[symbol].get(day)
@@ -165,38 +217,30 @@ def simulate(
                 close(trade, day, bar.open, order[1])
                 trade = None
             if order and order[0] == "enter" and not trade and equity > 0:
-                side, atr, opinions = order[1], order[2], order[3]
-                multiplier = math.prod(o.multiplier for o in opinions)
-                stop = bar.open - side * params.stop_atr * atr
-                gross = sum(t.quantity * t.entry_price for t in open_trades.values())
-                room = max(0.0, equity * rules.max_leverage - gross) / bar.open
-                scale = volatility_scale([e for _, e in equity_curve], rules)
-                qty = min(position_size(equity, bar.open, stop, rules) * scale * multiplier, room)
-                if rules.btc_exposure_limit is not None:
-                    qty = min(qty, btc_room(symbol, side, bar.open, day))
-                if qty > 0:
-                    trade = Trade(symbol, side, qty, day, bar.open, atr, stop, qty * bar.open / rules.max_leverage)
-                    trade.opinions = opinions
-                    trade.stop_history.append(stop)
-                    charge(trade, bar.open)
-                    open_trades[symbol] = trade
+                trade = open_position(symbol, order[1], order[2], order[3], bar.open, day, None, order[4])
 
-            if trade:
-                liquidation = trade.entry_price * (1 - trade.side / rules.max_leverage)
-                trigger = max(trade.stop, liquidation) if trade.side > 0 else min(trade.stop, liquidation)
-                gapped = (bar.open <= trigger) if trade.side > 0 else (bar.open >= trigger)
-                touched = (bar.low <= trigger) if trade.side > 0 else (bar.high >= trigger)
-                liquidated_first = (liquidation >= trade.stop) if trade.side > 0 else (liquidation <= trade.stop)
-                beyond_liquidation = (bar.open <= liquidation) if trade.side > 0 else (bar.open >= liquidation)
-                if beyond_liquidation or (touched and liquidated_first):
-                    close(trade, day, liquidation, "liquidation")
-                    trade = None
-                elif gapped:
-                    close(trade, day, bar.open, "stop")
-                    trade = None
-                elif touched:
-                    close(trade, day, trade.stop, "stop")
-                    trade = None
+            entered_intraday = False
+            if intraday is not None and symbol in intraday and symbol in armed and not trade and equity > 0:
+                side, atr_armed, opinions_armed = armed[symbol]
+                fire = None
+                for ib in intraday[symbol].get(day, []):
+                    c = ib.candle
+                    if trade is None and fire is not None:
+                        trade = open_position(symbol, side, atr_armed, opinions_armed, c.open, day, c.time, fire)
+                        entered_intraday = trade is not None
+                        fire = None
+                    if trade is not None:
+                        if exit_on(trade, c.open, c.high, c.low, day):
+                            trade = None
+                            break
+                        continue
+                    if (ib.long_trigger if side > 0 else ib.short_trigger):
+                        fire = ib.swing_low if side > 0 else ib.swing_high
+                if trade is None and fire is not None:
+                    pending[symbol] = ("enter", side, atr_armed, opinions_armed, fire)
+
+            if trade and not entered_intraday and exit_on(trade, bar.open, bar.high, bar.low, day):
+                trade = None
 
             h = history[symbol]
             h["day"].append(day)
@@ -226,8 +270,14 @@ def simulate(
                     opinions = review(
                         ReviewContext(symbol, wanted, h["high"], h["low"], h["close"], h["funding"], day, h["oi"])
                     )
-                if all(o.multiplier > 0 for o in opinions):
-                    pending[symbol] = ("enter", wanted, atr, opinions)
+                if not all(o.multiplier > 0 for o in opinions):
+                    armed.pop(symbol, None)
+                elif intraday is not None and symbol in intraday:
+                    armed[symbol] = (wanted, atr, opinions)
+                else:
+                    pending[symbol] = ("enter", wanted, atr, opinions, None)
+            if trade or wanted == 0 or (symbol in armed and armed[symbol][0] != wanted):
+                armed.pop(symbol, None)
 
         last_close = {s: history[s]["close"][-1] for s in markets if history[s]["close"]}
         equity = cash + sum(t.unrealized(last_close[s]) for s, t in open_trades.items())
