@@ -174,7 +174,7 @@
           "title": "Set the risk limits",
           "slice": "now",
           "kind": "task",
-          "note": "Maximum risk per trade and the 10% (EUR 10) review trigger."
+          "note": "Maximum risk per trade and the live loss limit that triggers a review (20% since 2026-12-02; it was 10%)."
         },
         {
           "title": "Switch the strategy to live",

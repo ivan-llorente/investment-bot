@@ -108,7 +108,7 @@
 - Fund a dedicated subaccount with EUR 100
   - _API keys without withdrawal permission, IP allowlist, secrets in a secrets manager._
 - Set the risk limits
-  - _Maximum risk per trade and the 10% (EUR 10) review trigger._
+  - _Maximum risk per trade and the live loss limit that triggers a review (20% since 2026-12-02; it was 10%)._
 - Switch the strategy to live
 
 ### Follow how the strategy performs
