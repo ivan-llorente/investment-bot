@@ -31,7 +31,7 @@ from investment_bot.validation import (
 INITIAL_EQUITY = 100.0
 CPCV = {"groups": 6, "test_groups": 2, "purge_days": 20, "embargo_days": 5}
 PBO_BLOCKS = 10
-CODE_FILES = ["strategy.py", "specialists.py", "simulation.py", "validation.py", "report.py"]
+CODE_FILES = ["strategy.py", "specialists.py", "triggers.py", "simulation.py", "validation.py", "report.py"]
 
 
 def _read(path: Path) -> list[dict]:
@@ -184,8 +184,8 @@ def _evaluate(markets: dict[str, MarketHistory], configs: list, prior_trial_shar
     plus every variant tried in earlier steps.
     """
     costs = KrakenCosts()
-    runs = [simulate(markets, p, rules, costs, INITIAL_EQUITY, review=review) for p, review, rules in
-            ((c[0], c[1], c[2] if len(c) > 2 else RiskRules()) for c in configs)]
+    runs = [simulate(markets, p, rules, costs, INITIAL_EQUITY, review=review, **extra) for p, review, rules, extra in
+            ((c[0], c[1], c[2] if len(c) > 2 else RiskRules(), c[3] if len(c) > 3 else {}) for c in configs)]
     returns = [_returns(run.equity) for run in runs]
     n = len(returns[0])
 
@@ -344,6 +344,7 @@ _REGIME = [{"er_threshold": er} for er in (0.25, 0.35)]
 _FUNDING = [{**r, "z_threshold": z} for r in _REGIME for z in (2.0, 2.5)]
 _OPEN_INTEREST = [{**f, "oi_lookback": n} for f in _FUNDING for n in (5, 10)]
 _CROSS_MARKET = [{**o, "vix_threshold": v} for o in _OPEN_INTEREST for v in (1.0, 1.05)]
+_TRIGGERS = [{"trigger": t, "structural_stop": st} for t in ("pullback", "breakout") for st in (False, True)]
 STEPS = [
     ("baseline", [{}]),
     ("+ regime", _REGIME),
@@ -358,6 +359,9 @@ STEPS = [
     ("baseline + BTC exposure limit", [{"btc_exposure_limit": x} for x in (0.15, 0.30)]),
     ("baseline + open interest + BTC exposure limit",
      [{"oi_lookback": n, "btc_exposure_limit": x} for n in (5, 10) for x in (0.15, 0.30)]),
+    # The design document's entry: the daily setup arms, a trigger on 4-hour candles picks the moment.
+    ("baseline + entry trigger", _TRIGGERS),
+    ("baseline + entry trigger + open interest", [{**t, "oi_lookback": n} for t in _TRIGGERS for n in (5, 10)]),
 ]
 
 
@@ -365,15 +369,60 @@ def _rules(setting: dict) -> RiskRules:
     return RiskRules(btc_exposure_limit=setting.get("btc_exposure_limit"))
 
 
+_ENGINE_KEYS = {"btc_exposure_limit", "trigger", "structural_stop"}
+
+
 def _specialists(setting: dict) -> dict:
-    return {k: v for k, v in setting.items() if k != "btc_exposure_limit"}
+    return {k: v for k, v in setting.items() if k not in _ENGINE_KEYS}
 
 
-def run_progression(markets: dict[str, MarketHistory], root: Path, steps_to_run=None, macro: MacroData | None = None) -> dict:
+def _entry(setting: dict, intraday: dict | None) -> dict:
+    """Engine options of a setting: the entry trigger's 4-hour bars and the kind of initial stop."""
+    if "trigger" not in setting:
+        return {}
+    if intraday is None:
+        raise ValueError("an entry trigger needs the hourly candles in data/intraday")
+    return {"intraday": intraday[setting["trigger"]], "structural_stop": setting.get("structural_stop", False)}
+
+
+def load_intraday(root: Path, markets: dict[str, MarketHistory]) -> dict | None:
+    """Trigger name -> symbol -> day -> 4-hour bars with the trigger's flags, from closed hourly candles only."""
+    import gzip
+
+    from investment_bot.triggers import TRIGGERS, Candle, resample
+
+    root = Path(root)
+    manifest = root / "data/intraday/manifest.json"
+    if not manifest.exists():
+        return None
+    closed_before = json.loads(manifest.read_text()).get("downloaded_until_utc", "9999-12-31")[:10]
+    candles = {}
+    for symbol in markets:
+        path = root / f"data/intraday/{symbol}_1h.csv.gz"
+        if not path.exists():
+            continue
+        with gzip.open(path, "rt", newline="") as f:
+            hourly = [Candle(r["time_utc"], float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"]))
+                      for r in csv.DictReader(f) if r["time_utc"][:10] < closed_before]
+        candles[symbol] = resample(hourly, 4)
+    out = {}
+    for name, build in TRIGGERS.items():
+        out[name] = {}
+        for symbol, four in candles.items():
+            by_day = defaultdict(list)
+            for bar in build(four):
+                by_day[bar.candle.day].append(bar)
+            out[name][symbol] = dict(by_day)
+    return out
+
+
+def run_progression(markets: dict[str, MarketHistory], root: Path, steps_to_run=None, macro: MacroData | None = None,
+                    intraday: dict | None = None) -> dict:
     """Story 2: add the computed values one family at a time and measure each step with story 1's validation."""
     steps, trial_sharpes = [], []
     for name, settings in steps_to_run or STEPS:
-        configs = [(p, review_with(**_specialists(s), macro=macro), _rules(s)) for s in settings for p in variants()]
+        configs = [(p, review_with(**_specialists(s), macro=macro), _rules(s), _entry(s, intraday))
+                   for s in settings for p in variants()]
         e = _evaluate(markets, configs, trial_sharpes)
         trial_sharpes = e["trial_sharpes"]
         steps.append({
@@ -427,7 +476,7 @@ def main() -> None:
     report = run_validation(markets, root)
     (out / "story-1-validation.json").write_text(json.dumps(report, indent=2) + "\n")
     (out / "story-1-validation.md").write_text(to_markdown(report))
-    progression = run_progression(markets, root, macro=load_macro(root, markets))
+    progression = run_progression(markets, root, macro=load_macro(root, markets), intraday=load_intraday(root, markets))
     (out / "story-2-computed-values.json").write_text(json.dumps(progression, indent=2) + "\n")
     (out / "story-2-computed-values.md").write_text(progression_markdown(progression))
     print(progression_markdown(progression))

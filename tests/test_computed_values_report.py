@@ -30,5 +30,29 @@ def test_the_full_progression_adds_open_interest_and_cross_market_families():
     assert [name for name, _ in STEPS] == ["baseline", "+ regime", "+ funding", "+ open interest", "+ cross-market",
                                            "baseline + funding only", "baseline + open interest only",
                                            "baseline + cross-market only", "baseline + BTC exposure limit",
-                                           "baseline + open interest + BTC exposure limit"]
-    assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48]
+                                           "baseline + open interest + BTC exposure limit",
+                                           "baseline + entry trigger", "baseline + entry trigger + open interest"]
+    assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48, 48, 96]
+
+
+def test_hourly_candles_become_four_hour_trigger_bars_by_day_leaving_out_the_unclosed_day(tmp_path):
+    import gzip
+    import json as json_
+
+    from investment_bot.report import load_intraday
+
+    root = synthetic_data(tmp_path)
+    (root / "data/intraday").mkdir(parents=True)
+    with gzip.open(root / "data/intraday/PF_AAAUSD_1h.csv.gz", "wt") as f:
+        f.write("time_utc,open,high,low,close,volume,source\n")
+        for d in ("2023-06-18", "2023-06-19"):
+            for h in range(24):
+                f.write(f"{d}T{h:02d}:00:00Z,100,101,99,100,1,kraken\n")
+    (root / "data/intraday/manifest.json").write_text(json_.dumps({"downloaded_until_utc": "2023-06-19T10:00:00Z"}))
+
+    intraday = load_intraday(root, load_markets(root, funding_from_reconstruction={"PF_BBBUSD"}))
+
+    by_day = intraday["pullback"]["PF_AAAUSD"]
+    assert list(by_day) == ["2023-06-18"]
+    assert [b.candle.time[11:13] for b in by_day["2023-06-18"]] == ["00", "04", "08", "12", "16", "20"]
+    assert set(intraday) == {"pullback", "breakout"}
