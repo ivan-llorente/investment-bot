@@ -143,6 +143,78 @@ def create_app(state_dir: Path, static_dir: Path | None = None, rp_id: str | Non
         return Response("\n".join(rows) + "\n", media_type="text/csv; charset=utf-8",
                         headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
+    @app.get("/api/tax/{year}.xlsx")
+    def tax_workbook(year: str, configuration: str | None = None) -> Response:
+        """Story 7: a workbook to prepare the income tax return (IRPF) for a year's closed trades.
+
+        Gains and losses on derivatives such as perpetual futures go to the savings base, in Renta Web's section for
+        "other assets" (box 1626). Each trade gets its acquisition and transmission values, fees included: for a
+        long, it is acquired at the entry and transmitted at the exit; for a short, the other way round. Funding is
+        kept in its own column for the tax adviser to decide. Kraken's own statements remain the official record.
+        """
+        import io
+
+        import openpyxl
+        from openpyxl.styles import Font
+
+        if not (len(year) == 4 and year.isdigit()):
+            raise HTTPException(404, "Año no válido.")
+        s = state()
+        name, c = pick(s, configuration)
+        book = openpyxl.Workbook()
+        detail = book.active
+        detail.title = "Operaciones"
+        detail.append(["Mercado", "Lado", "Fecha de adquisición", "Fecha de transmisión", "Valor de adquisición (€)",
+                       "Valor de transmisión (€)", "Funding (€)", "Ganancia o pérdida (€)", "Comisiones (€)",
+                       "Deslizamiento estimado (€)", "Motivo de salida"])
+        gains = losses = 0.0
+        count = 0
+        for t in c["trades"]:
+            if t["in_progress"] or not (t["exit_day"] or "").startswith(year):
+                continue
+            entry_value = t["quantity"] * t["entry_price"]
+            exit_value = t["quantity"] * t["exit_price"]
+            costs = t["fees_eur"] + t["slippage_eur"]
+            if t["side"] == "long":  # bought at the entry, sold at the exit
+                acquired, transmitted = entry_value + costs / 2, exit_value - costs / 2
+                bought_on, sold_on = t["entry_day"], t["exit_day"]
+            else:  # sold at the entry, bought back at the exit
+                acquired, transmitted = exit_value + costs / 2, entry_value - costs / 2
+                bought_on, sold_on = t["exit_day"], t["entry_day"]
+            funding = -t["funding_eur"]  # paid funding lowers the result
+            result = transmitted - acquired + funding
+            gains += max(result, 0.0)
+            losses += min(result, 0.0)
+            count += 1
+            detail.append([t["symbol"], "largo" if t["side"] == "long" else "corto", bought_on, sold_on,
+                           round(acquired, 2), round(transmitted, 2), round(funding, 2), round(result, 2),
+                           round(t["fees_eur"], 2), round(t["slippage_eur"], 2), t["exit_reason"]])
+        summary = book.create_sheet("Resumen", 0)
+        for row in [["Ejercicio", year], ["Modo", "simulación" if s["mode"] == "simulation" else "real"],
+                    ["Configuración", name], ["Operaciones cerradas", count], ["Ganancias (€)", round(gains, 2)],
+                    ["Pérdidas (€)", round(losses, 2)], ["Resultado neto (€)", round(gains + losses, 2)], [],
+                    ["Dónde va", "Renta Web, ganancias y pérdidas patrimoniales del ahorro, otros elementos patrimoniales "
+                                 "(casilla 1626): derivados como los futuros perpetuos."]]:
+            summary.append(row)
+        notes = book.create_sheet("Notas")
+        for line in [
+            "Hoja de apoyo para preparar la declaración; no sustituye a un asesor fiscal ni a los extractos de Kraken.",
+            "Cada operación: valor de transmisión menos valor de adquisición, con las comisiones repartidas entre la "
+            "entrada y la salida, más el funding.",
+            "En un corto, la venta es la entrada y la recompra la salida.",
+            "Con dinero real, los importes en dólares se pasan a euros al cambio del día de cada operación.",
+            "El funding va en su propia columna para que el asesor decida cómo tratarlo.",
+        ]:
+            notes.append([line])
+        for sheet in (summary, detail):
+            for cell in sheet[1]:
+                cell.font = Font(bold=True)
+        out = io.BytesIO()
+        book.save(out)
+        filename = f"declaracion-{year}-{name.split(':')[0].strip()}.xlsx"
+        return Response(out.getvalue(), headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+                        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
     # Story 5: the only routes that change anything, and only after Ivan's passkey confirms the exact action.
     @app.get("/api/passkey")
     def passkey_status() -> dict:

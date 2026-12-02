@@ -44,6 +44,7 @@ export default function Results({ data, period, onPeriod, range, onRange, config
             <div className="list-row"><span>Funding</span><span>{eur(data.funding_eur)}</span></div>
           </div>
           <a className="link pad-x" href={`/api/trades.csv?configuration=${encodeURIComponent(configuration)}`} download>Descargar todas las operaciones (hoja de cálculo) →</a>
+          <a className="link pad-x" href={`/api/tax/${data.end.slice(0, 4)}.xlsx?configuration=${encodeURIComponent(configuration)}`} download>Descargar para la declaración de {data.end.slice(0, 4)} →</a>
         </>
       )}
     </div>

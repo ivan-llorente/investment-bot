@@ -109,3 +109,24 @@ def test_every_trade_can_be_downloaded_as_a_spreadsheet(client):
     lines = answer.text.strip().splitlines()
     assert lines[0].startswith("modo;configuración;mercado;lado;entrada;salida")
     assert all(line.startswith("simulación;A;") for line in lines[1:])
+
+
+def test_the_tax_workbook_has_the_summary_for_the_declaration_and_every_trade(client):
+    import io
+
+    import openpyxl
+
+    answer = client.get("/api/tax/2025.xlsx", params={"configuration": "A"})
+    assert answer.status_code == 200
+    book = openpyxl.load_workbook(io.BytesIO(answer.content))
+    assert book.sheetnames == ["Resumen", "Operaciones", "Notas"]
+
+    rows = list(book["Operaciones"].iter_rows(values_only=True))
+    header, trades = rows[0], rows[1:]
+    assert header[:8] == ("Mercado", "Lado", "Fecha de adquisición", "Fecha de transmisión", "Valor de adquisición (€)",
+                          "Valor de transmisión (€)", "Funding (€)", "Ganancia o pérdida (€)")
+    for t in trades:  # the gain is the transmission value minus the acquisition value, plus funding
+        assert t[7] == pytest.approx(t[5] - t[4] + t[6], abs=0.01)
+    summary = {r[0]: r[1] for r in book["Resumen"].iter_rows(values_only=True) if r[0]}
+    assert summary["Resultado neto (€)"] == pytest.approx(sum(t[7] for t in trades), abs=0.01)
+    assert summary["Modo"] == "simulación"

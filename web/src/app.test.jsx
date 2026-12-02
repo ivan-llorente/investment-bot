@@ -72,6 +72,7 @@ describe('the results', () => {
       period="month" onPeriod={() => {}} range={['2026-12-01', '2026-12-15']} onRange={() => {}} configuration="A" />)
     expect(screen.getByText('−12,50 €')).toBeTruthy()
     expect(screen.getByText(/Descargar todas las operaciones/).getAttribute('href')).toBe('/api/trades.csv?configuration=A')
+    expect(screen.getByText(/Descargar para la declaración de 2026/).getAttribute('href')).toBe('/api/tax/2026.xlsx?configuration=A')
   })
 })
 
