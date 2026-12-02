@@ -53,9 +53,11 @@ def test_the_full_progression_adds_open_interest_and_cross_market_families():
                                            "pullback + one-hour turn + open interest",
                                            "pullback + 2 of 3 confirmations + open interest",
                                            "baseline + pullback trigger on 1-hour candles",
-                                           "baseline + pullback trigger on 1-hour candles + open interest"]
+                                           "baseline + pullback trigger on 1-hour candles + open interest",
+                                           "pullback (4 hours) + open interest, limit entry",
+                                           "pullback on 1-hour candles + open interest, limit entry"]
     assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48, 48, 96, 12, 24, 12,
-                                                             48, 24, 24, 24, 24, 12, 24]
+                                                             48, 24, 24, 24, 24, 12, 24, 24, 24]
 
 
 def test_hourly_candles_become_four_hour_trigger_bars_by_day_leaving_out_the_unclosed_day(tmp_path):

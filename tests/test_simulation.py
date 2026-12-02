@@ -272,3 +272,54 @@ def test_a_simulation_that_starts_on_a_date_uses_the_earlier_history_only_to_war
 
     assert result.trades and all(t.entry_day >= day(20) for t in result.trades)
     assert result.equity[0][0] == day(0)
+
+
+def limit_day(d, closes, lows, fire_at):
+    """Six 4-hour bars that open at 100; the trigger fires (long) on bar `fire_at`."""
+    return [IntradayBar(Candle(f"{d}T{4 * k:02d}:00:00Z", 100.0, 100.5, lows[k], closes[k]), k == fire_at, False,
+                        95.0, 100.5) for k in range(6)]
+
+
+def limit_market(day8_lows, day8_opens=None):
+    bars = flat_bars(20)
+    out = {b.day: intraday_day(b.day, [b.open] * 6) for b in bars}
+    lows = day8_lows
+    out[day(8)] = [IntradayBar(Candle(f"{day(8)}T{4 * k:02d}:00:00Z", (day8_opens or [100.0] * 6)[k], 100.5, lows[k],
+                                      100.2), k == 1, False, 95.0, 100.5) for k in range(6)]
+    return bars, {"TEST": out}
+
+
+MAKER = KrakenCosts(taker_fee=0.0005, slippage=0.001, maker_fee=0.0002)
+
+
+def test_a_limit_entry_rests_at_the_trigger_close_and_pays_the_maker_fee_without_slippage():
+    # trigger on bar 1 (close 100.2); bar 2 opens above the limit and then trades below it
+    bars, intraday = limit_market([99.5, 99.5, 100.0, 99.5, 99.5, 99.5], day8_opens=[100.0, 100.0, 100.4, 100.0, 100.0, 100.0])
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), MAKER, 100.0, signal=Always(1),
+                      intraday=intraday, entry_order="limit")
+
+    t = result.trades[0]
+    assert t.entry_time == f"{day(8)}T08:00:00Z" and t.entry_price == 100.2
+    assert t.slippage == pytest.approx(t.quantity * t.exit_price * 0.001)  # only the exit slips
+    assert t.fees == pytest.approx(t.quantity * 100.2 * 0.0002 + t.quantity * t.exit_price * 0.0005)
+
+
+def test_a_limit_entry_that_the_price_never_reaches_is_cancelled():
+    bars, intraday = limit_market([99.5, 99.5, 100.3, 100.3, 100.3, 100.3], day8_opens=[100.0, 100.0] + [100.4] * 4)
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), MAKER, 100.0, signal=Always(1),
+                      intraday={"TEST": {d: v for d, v in intraday["TEST"].items() if d <= day(8)}}, entry_order="limit")
+
+    assert result.trades == []
+
+
+def test_when_the_market_opens_through_the_limit_it_fills_at_once_as_a_taker():
+    bars, intraday = limit_market([99.5] * 6, day8_opens=[100.0, 100.0, 100.0, 100.0, 100.0, 100.0])
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), MAKER, 100.0, signal=Always(1),
+                      intraday=intraday, entry_order="limit")
+
+    t = result.trades[0]
+    assert t.entry_price == 100.0 and t.entry_time == f"{day(8)}T08:00:00Z"
+    assert t.slippage > t.quantity * t.exit_price * 0.001 * 0.99  # entry and exit both slip

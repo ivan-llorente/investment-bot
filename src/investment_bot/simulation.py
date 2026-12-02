@@ -47,6 +47,7 @@ class MarketHistory:
 class KrakenCosts:
     taker_fee: float = 0.0005  # 0.05%, lowest-volume tier for EEA derivatives clients
     slippage: float = 0.001  # 0.10% per fill, conservative assumption to check in story 2
+    maker_fee: float = 0.0002  # 0.02% for an order that rests in the book first; no slippage then
 
 
 @dataclass
@@ -101,6 +102,8 @@ def simulate(
     intraday: dict[str, dict[str, list[IntradayBar]]] | None = None,
     structural_stop: bool = False,
     trade_from: str = "",
+    entry_order: str = "market",
+    limit_candles: int = 1,
 ) -> SimulationResult:
     """Replay the markets day by day.
 
@@ -109,6 +112,9 @@ def simulate(
     at the open of the 4-hour candle after the first trigger. `structural_stop` puts the initial stop behind
     the recent swing low (or high) instead of at k times the ATR, never closer than half an ATR.
     `trade_from` lets a live simulation use earlier history only to warm up: no position opens before that day.
+    `entry_order="limit"` enters a triggered trade with a limit order at the trigger candle's close, working for
+    `limit_candles` candles: it pays the maker fee without slippage when the price trades through it, fills at once
+    as a taker if the next candle already opens beyond it, and is cancelled if the price never reaches it.
     """
     days = sorted({b.day for m in markets.values() for b in m.bars})
     bars = {s: {b.day: b for b in m.bars} for s, m in markets.items()}
@@ -185,7 +191,9 @@ def simulate(
 
     armed: dict[str, tuple] = {}  # symbol -> (side, atr, opinions): daily setup waiting for its trigger
 
-    def open_position(symbol, side, atr, opinions, price, day, time, swing):
+    working: dict[str, dict] = {}  # symbol -> limit entry order waiting in the book
+
+    def open_position(symbol, side, atr, opinions, price, day, time, swing, maker=False):
         if day < trade_from:  # the history before the start only warms up the indicators
             return None
         multiplier = math.prod(o.multiplier for o in opinions)
@@ -206,7 +214,10 @@ def simulate(
         trade.entry_time = time
         trade.size_limited_by = limited_by
         trade.stop_history.append(stop)
-        charge(trade, price)
+        if maker:
+            trade.fees += qty * price * costs.maker_fee
+        else:
+            charge(trade, price)
         open_trades[symbol] = trade
         return trade
 
@@ -250,17 +261,39 @@ def simulate(
                 fire = None
                 for ib in intraday[symbol].get(day, []):
                     c = ib.candle
+                    order_ = working.get(symbol)
+                    if trade is None and order_ is not None:
+                        limit = order_["limit"]
+                        crossed = c.open <= limit if side > 0 else c.open >= limit
+                        reached = c.low < limit if side > 0 else c.high > limit
+                        if crossed:
+                            trade = open_position(symbol, side, atr_armed, opinions_armed, c.open, day, c.time, order_["swing"])
+                        elif reached:
+                            trade = open_position(symbol, side, atr_armed, opinions_armed, limit, day, c.time,
+                                                  order_["swing"], maker=True)
+                        if trade is not None or crossed or reached:
+                            working.pop(symbol, None)
+                            entered_intraday = trade is not None
+                        else:
+                            order_["candles_left"] -= 1
+                            if order_["candles_left"] <= 0:
+                                working.pop(symbol, None)
                     if trade is None and fire is not None:
                         trade = open_position(symbol, side, atr_armed, opinions_armed, c.open, day, c.time, fire)
                         entered_intraday = trade is not None
                         fire = None
                     if trade is not None:
-                        if exit_on(trade, c.open, c.high, c.low, day):
+                        if exit_on(trade, trade.entry_price if trade.entry_time == c.time and entered_intraday else c.open,
+                                   c.high, c.low, day):
                             trade = None
                             break
                         continue
-                    if (ib.long_trigger if side > 0 else ib.short_trigger):
-                        fire = ib.swing_low if side > 0 else ib.swing_high
+                    if (ib.long_trigger if side > 0 else ib.short_trigger) and symbol not in working:
+                        swing = ib.swing_low if side > 0 else ib.swing_high
+                        if entry_order == "limit":
+                            working[symbol] = {"limit": c.close, "swing": swing, "candles_left": limit_candles}
+                        else:
+                            fire = swing
                 if trade is None and fire is not None:
                     pending[symbol] = ("enter", side, atr_armed, opinions_armed, fire)
 
@@ -303,6 +336,7 @@ def simulate(
                     pending[symbol] = ("enter", wanted, atr, opinions, None)
             if trade or wanted == 0 or (symbol in armed and armed[symbol][0] != wanted):
                 armed.pop(symbol, None)
+                working.pop(symbol, None)
 
         last_close = {s: history[s]["close"][-1] for s in markets if history[s]["close"]}
         equity = cash + sum(t.unrealized(last_close[s]) for s, t in open_trades.items())

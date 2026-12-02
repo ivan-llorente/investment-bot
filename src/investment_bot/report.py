@@ -387,6 +387,11 @@ STEPS = [
     ("baseline + pullback trigger on 1-hour candles", [{"trigger": "pullback on 1-hour candles"}]),
     ("baseline + pullback trigger on 1-hour candles + open interest",
      [{"trigger": "pullback on 1-hour candles", "oi_lookback": n} for n in (5, 10)]),
+    # Entering with a limit order at the trigger candle's close: maker fee and no slippage when it rests.
+    ("pullback (4 hours) + open interest, limit entry",
+     [{"trigger": "pullback", "oi_lookback": n, "entry_order": "limit"} for n in (5, 10)]),
+    ("pullback on 1-hour candles + open interest, limit entry",
+     [{"trigger": "pullback on 1-hour candles", "oi_lookback": n, "entry_order": "limit"} for n in (5, 10)]),
 ]
 
 
@@ -394,7 +399,7 @@ def _rules(setting: dict) -> RiskRules:
     return RiskRules(btc_exposure_limit=setting.get("btc_exposure_limit"))
 
 
-_ENGINE_KEYS = {"btc_exposure_limit", "trigger", "structural_stop"}
+_ENGINE_KEYS = {"btc_exposure_limit", "trigger", "structural_stop", "entry_order"}
 
 
 def _specialists(setting: dict) -> dict:
@@ -407,7 +412,8 @@ def _entry(setting: dict, intraday: dict | None) -> dict:
         return {}
     if intraday is None:
         raise ValueError("an entry trigger needs the hourly candles in data/intraday")
-    return {"intraday": intraday[setting["trigger"]], "structural_stop": setting.get("structural_stop", False)}
+    return {"intraday": intraday[setting["trigger"]], "structural_stop": setting.get("structural_stop", False),
+            "entry_order": setting.get("entry_order", "market")}
 
 
 def load_intraday(root: Path, markets: dict[str, MarketHistory]) -> dict | None:
