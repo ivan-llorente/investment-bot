@@ -22,7 +22,8 @@ As Ivan, I want a web app on my phone that shows the bot's state, every decision
 
 ### Rule 1 — The status answers "is everything all right?" at a glance
 
-- **Scenario: a normal day.** Given configurations A, B and C are running in simulation, when Ivan opens the app, then he sees for each one the capital, the result since the start, the drawdown against the 20% limit, the open positions with their current result, and a band showing what the backtest gave for a period of the same length.
+- **Scenario: the first screen.** Given configuration A has a balance of EUR 1,043 and two trades in progress, when Ivan opens the app, then the first thing he sees is the balance, the gain since the start (+EUR 43, +4.3%) and the two trades with their current result.
+- **Scenario: a normal day.** Given configurations A, B and C are running in simulation, when Ivan goes to the status, then he sees for each one the capital, the result since the start, the drawdown against the 20% limit, the open positions with their current result, and a band showing what the backtest gave for a period of the same length.
 - **Scenario: something is wrong.** Given SOL's data stopped two hours ago, when Ivan opens the app, then the first thing he sees is that SOL is stale and since when.
 - **Scenario: the app updates by itself.** Given the app is open on the phone, when the service finishes its hourly run, then the status changes without reloading.
 
@@ -42,8 +43,8 @@ As Ivan, I want a web app on my phone that shows the bot's state, every decision
 - **Scenario: from outside the private network.** Given someone who is not on Ivan's Tailscale network, when they try the app's address, then it does not answer.
 - **Scenario: no exchange keys.** Given the app is running, when its configuration is inspected, then it holds no exchange key and has no action that changes the bot.
 
-## Questions for Ivan
+## Ivan's answers (2026-12-02)
 
-1. **What should the app open on?** The status of all configurations, or straight on configuration A, the candidate for real money?
-2. **Which timeframe should the market charts open on?** The proposal is 4 hours, the one the entries use, with daily and 1 hour one tap away.
-3. **Do you want to see a mockup of the three screens before it is built?** It is quick and lets you correct the layout before any code exists.
+- **The app opens on a summary of the operation:** the account balance, the gain or loss in euros and percent, and the trades in progress with their current result. The comparison with the backtest and the details are one tap away.
+- **The market charts open on 4 hours,** with daily and 1 hour one tap away.
+- **A mockup of the three screens comes first,** for Ivan to correct the layout before any code exists.
