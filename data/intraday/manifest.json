@@ -1,38 +1,38 @@
 {
   "source": "Binance public data archive (binance-usdm) before Kraken; Kraken Futures public API",
-  "downloaded_until_utc": "2026-12-02T18:43:55Z",
+  "downloaded_until_utc": "2026-12-02T22:25:34Z",
   "files": {
     "PF_XBTUSD_1h.csv.gz": {
-      "rows": 60667,
-      "sha256": "f8ea63c81e9f835b01b865249268561add369876c964e05872949069b86e4c0c"
+      "rows": 60671,
+      "sha256": "dab73d1ca6d1453e85d520888c2e24392452aea099719cb49cec091d42eef0c5"
     },
     "PF_SOLUSD_1h.csv.gz": {
-      "rows": 54420,
-      "sha256": "9d3adf7b7db3e1cca1fea3bf9db4d17cccc6ecc7700dc6a49f20251388a95588"
+      "rows": 54424,
+      "sha256": "2573f0358f1143606dcce1bf42bdd53f6831509b90c68d2adada1cbcb2e04f16"
     },
     "PF_LINKUSD_1h.csv.gz": {
-      "rows": 60275,
-      "sha256": "e65603d81d9a2b4f9215aa486947f9711f35a6f34a3ea25f81e33a2557c31662"
+      "rows": 60279,
+      "sha256": "d5cefe842930617625eb3cf077ede2f7736d79634a363dd890b03b7d98632e97"
     },
     "PF_NEARUSD_1h.csv.gz": {
-      "rows": 53627,
-      "sha256": "3536197932fb40d2a7324cf666baeb49bd5ffe0a9a8c5b007608caeeb1e3a560"
+      "rows": 53631,
+      "sha256": "81728c4f9eb57783f382232e321a5d2c9f10a12c8dd5c06e3ed80a4595435953"
     },
     "PF_XRPUSD_1h.csv.gz": {
-      "rows": 60467,
-      "sha256": "f02f2bf6203d45eea264c8aa229aeeb996a14223155633447a88f583f6e0dd3c"
+      "rows": 60471,
+      "sha256": "b08eafbc629d6aeecff71b0410982c22dc2fc5f3587299aae9b29fb9019dd59b"
     },
     "PF_XLMUSD_1h.csv.gz": {
-      "rows": 60083,
-      "sha256": "b09de3a55b045aa79df9169c9da75cf4e47eeae6455ed63a724772f2a18e7b4f"
+      "rows": 60087,
+      "sha256": "d3d6da6ee1aa0bf1f18da3adcf2e5bc90dbcaef32a721be89aad1fbf4c9832da"
     },
     "PF_AAVEUSD_1h.csv.gz": {
-      "rows": 53724,
-      "sha256": "1f2ecd8e89412f510ef1f0c7a1da81fc961f38be0b283cd003efe531af925de5"
+      "rows": 53728,
+      "sha256": "d147763887fb9012830db5939e4790e737824fa306a827f0c2e434cd609664f8"
     },
     "PF_PAXGUSD_1h.csv.gz": {
-      "rows": 28899,
-      "sha256": "0a791e73857bf859701ab3932a58e1c4d94c3d2f95ef634dc27b7b8e55408655"
+      "rows": 28903,
+      "sha256": "e7eb6430554d41cb8f44ca75fedd05385489b8c514aa76830d53ce335f746915"
     }
   }
 }
