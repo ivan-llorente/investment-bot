@@ -78,10 +78,20 @@ class Trade:
         return self.side * self.quantity * (price - self.entry_price) - self.fees - self.slippage - self.funding
 
 
+@dataclass(frozen=True)
+class Veto:
+    """A setup the specialists did not let in, recorded on the day the veto starts."""
+    day: str
+    symbol: str
+    side: int
+    opinions: list[Opinion]
+
+
 @dataclass
 class SimulationResult:
     equity: list[tuple[str, float]]
     trades: list[Trade]
+    vetoes: list["Veto"] = field(default_factory=list)
 
     @property
     def final_equity(self) -> float:
@@ -190,6 +200,8 @@ def simulate(
         return volatility_room(existing, aligned, symbol, side * price / equity, rules)
 
     armed: dict[str, tuple] = {}  # symbol -> (side, atr, opinions): daily setup waiting for its trigger
+    vetoes: list[Veto] = []
+    vetoed: dict[str, int] = {}  # symbol -> side of the veto in force, so a veto is recorded once
 
     working: dict[str, dict] = {}  # symbol -> limit entry order waiting in the book
 
@@ -330,10 +342,17 @@ def simulate(
                     )
                 if not all(o.multiplier > 0 for o in opinions):
                     armed.pop(symbol, None)
+                    if day >= trade_from and vetoed.get(symbol) != wanted:
+                        vetoes.append(Veto(day, symbol, wanted, opinions))
+                        vetoed[symbol] = wanted
                 elif intraday is not None and symbol in intraday:
                     armed[symbol] = (wanted, atr, opinions)
+                    vetoed.pop(symbol, None)
                 else:
                     pending[symbol] = ("enter", wanted, atr, opinions, None)
+                    vetoed.pop(symbol, None)
+            if trade or wanted == 0:
+                vetoed.pop(symbol, None)
             if trade or wanted == 0 or (symbol in armed and armed[symbol][0] != wanted):
                 armed.pop(symbol, None)
                 working.pop(symbol, None)
@@ -346,4 +365,4 @@ def simulate(
         close(trade, days[-1], history[symbol]["close"][-1], "end of history")
     if equity_curve:
         equity_curve[-1] = (days[-1], cash)
-    return SimulationResult(equity_curve, closed)
+    return SimulationResult(equity_curve, closed, vetoes)

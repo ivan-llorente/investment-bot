@@ -24,15 +24,24 @@ from investment_bot.validation import max_drawdown
 Send = Callable[[str], None]
 
 
+def _opinions(opinions) -> list[dict]:
+    return [{"specialist": o.specialist, "verdict": o.verdict, "multiplier": o.multiplier, "values": o.values}
+            for o in opinions]
+
+
 def _trade(t: Trade) -> dict:
+    # The replay closes what is still open at the end of the data: that is a position in progress, and its
+    # result is what it would make if closed now.
+    in_progress = t.exit_reason == "end of history"
     return {
-        "symbol": t.symbol, "side": "long" if t.side > 0 else "short", "quantity": t.quantity,
+        "symbol": t.symbol, "side": "long" if t.side > 0 else "short", "quantity": t.quantity, "in_progress": in_progress,
         "entry_day": t.entry_day, "entry_time": t.entry_time, "entry_price": t.entry_price, "stop": t.stop_history[0],
+        "current_stop": t.stop_at_exit if in_progress else None,
         "notional_eur": t.quantity * t.entry_price, "size_reason": t.size_limited_by,
-        "exit_day": t.exit_day, "exit_price": t.exit_price, "exit_reason": t.exit_reason,
+        "exit_day": None if in_progress else t.exit_day, "exit_price": None if in_progress else t.exit_price,
+        "exit_reason": None if in_progress else t.exit_reason,
         "pnl_eur": t.pnl, "fees_eur": t.fees, "slippage_eur": t.slippage, "funding_eur": t.funding,
-        "opinions": [{"specialist": o.specialist, "verdict": o.verdict, "multiplier": o.multiplier, "values": o.values}
-                     for o in t.opinions],
+        "opinions": _opinions(t.opinions),
     }
 
 
@@ -77,6 +86,9 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
             "equity_eur": values[-1], "return": values[-1] / config["capital_eur"] - 1,
             "max_drawdown": max_drawdown([config["capital_eur"]] + values),
             "trades": [_trade(t) for t in result.trades if t.entry_day >= config["start_day"]],
+            "vetoes": [{"day": v.day, "symbol": v.symbol, "side": "long" if v.side > 0 else "short",
+                        "opinions": _opinions(v.opinions)} for v in result.vetoes],
+            "equity_curve": [[d, e] for d, e in equity],
         }
 
     # Rule 5: a trade recorded in an earlier run must come out the same on replay.
@@ -124,7 +136,9 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
         "start_day": config["start_day"], "capital_eur": config["capital_eur"],
         "stale_notified": sorted(stale), "divergence_notified": sorted(warned),
         "configurations": configurations, "quotes": quotes,
+        "prices": {sym: m.hourly[-1].close for sym, m in live.items() if m.hourly},
     }
+    _write_market_charts(state_dir / "market", live, macro)
     path.write_text(json.dumps(state, indent=1, default=str) + "\n")
     (state_dir / "index.html").write_text(page(state))
     if ping:
@@ -132,12 +146,41 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
     return state
 
 
+CHART_CANDLES = {"1d": 180, "4h": 180, "1h": 240}
+
+
+def _value_zone(candles: list) -> list[float]:
+    out, ema = [], None
+    for c in candles:
+        ema = c.close if ema is None else ema + 2 / 21 * (c.close - ema)
+        out.append(round(ema, 8))
+    return out
+
+
+def _write_market_charts(folder: Path, live: dict[str, LiveMarket], macro: MacroData) -> None:
+    """Per market, the candles of each timeframe with the value zone, and the BTC regime, for the web app's charts."""
+    from investment_bot.triggers import Candle
+
+    folder.mkdir(parents=True, exist_ok=True)
+    for symbol, m in live.items():
+        daily = [Candle(f"{b.day}T00:00:00Z", b.open, b.high, b.low, b.close) for b in m.history.bars]
+        series = {"1d": daily, "4h": resample(m.hourly, 4), "1h": m.hourly}
+        chart = {"symbol": symbol, "candles": {}, "value_zone": {}, "btc_regime": {}}
+        for tf, candles in series.items():
+            zone = _value_zone(candles)[-CHART_CANDLES[tf]:]
+            chart["candles"][tf] = [[c.time, c.open, c.high, c.low, c.close] for c in candles[-CHART_CANDLES[tf]:]]
+            chart["value_zone"][tf] = zone
+        first = chart["candles"]["1d"][0][0][:10] if chart["candles"]["1d"] else ""
+        chart["btc_regime"] = {d: r for d, r in macro.btc_regime.items() if d >= first}
+        (folder / f"{symbol}.json").write_text(json.dumps(chart))
+
+
 def page(state: dict) -> str:
     """The results page Ivan opens from his phone."""
     e = html.escape
     rows = []
     for name, c in state["configurations"].items():
-        closed = [t for t in c["trades"] if t["exit_day"]]
+        closed = [t for t in c["trades"] if not t["in_progress"]]
         b = c.get("backtest")
         expected = (f"{b['return_range'][0]:+.1%} a {b['return_range'][1]:+.1%}; caída peor {b['worst_drawdown']:.1%}; "
                     f"{b['trades_range'][0]}–{b['trades_range'][1]} operaciones" if b else "sin datos")
@@ -149,7 +192,7 @@ def page(state: dict) -> str:
     for name, c in state["configurations"].items():
         for t in sorted(c["trades"], key=lambda t: t["entry_time"] or t["entry_day"], reverse=True)[:20]:
             opinions = "; ".join(f"{o['specialist']}: {o['verdict']}" for o in t["opinions"]) or "sin especialistas"
-            result = f"{t['pnl_eur']:+.2f} €" if t["pnl_eur"] is not None else "abierta"
+            result = f"{t['pnl_eur']:+.2f} €" + (" (abierta)" if t["in_progress"] else "")
             trades.append(f"<tr><td>{e(name)}</td><td>{e(t['entry_time'] or t['entry_day'])}</td><td>{e(t['symbol'])}</td>"
                           f"<td>{e(t['side'])}</td><td>{t['notional_eur']:.2f} €</td><td>{e(str(t['size_reason']))}</td>"
                           f"<td>{e(opinions)}</td><td>{e(str(t['exit_reason'] or ''))}</td><td>{result}</td></tr>")

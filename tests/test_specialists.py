@@ -190,3 +190,21 @@ def test_in_a_bull_market_no_new_shorts_and_with_the_full_rule_no_new_longs_in_a
     assert market_regime_opinion(ctx(1, "2024-03-09"), "no shorts in bull", macro).verdict == "agree"
     assert market_regime_opinion(ctx(1, "2024-03-09"), "follow the regime", macro).verdict == "veto"
     assert market_regime_opinion(ctx(-1, "2024-03-09"), "follow the regime", macro).verdict == "agree"
+
+
+def test_a_veto_is_recorded_once_when_it_starts_with_its_reasons():
+    from investment_bot.specialists import Opinion
+
+    bars = [Bar(f"2024-01-{i + 1:02d}", 100 + i, 101 + i, 99 + i, 100.5 + i) for i in range(25)]
+    history = MarketHistory("PF_SOLUSD", bars, {}, {b.day: "test" for b in bars})
+    always_long = lambda closes, horizons: 1 if len(closes) > 3 else 0  # noqa: E731
+    veto = lambda ctx: [Opinion("market_regime", {"btc_regime": "bear"}, 0.0, "veto")]  # noqa: E731
+
+    result = simulate({"PF_SOLUSD": history}, TrendParams(horizons=(1,), atr_period=2), RiskRules(), KrakenCosts(), 100.0,
+                      signal=always_long, review=veto)
+
+    assert result.trades == []
+    assert len(result.vetoes) == 1
+    v = result.vetoes[0]
+    assert (v.day, v.symbol, v.side) == ("2024-01-04", "PF_SOLUSD", 1)  # the first day the signal wants a long
+    assert v.opinions[0].values == {"btc_regime": "bear"}

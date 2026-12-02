@@ -1,6 +1,8 @@
 """The simulation service (story 3): one run every hour on live data, without real money."""
 
 import json
+
+import pytest
 import math
 
 from investment_bot.live_data import LiveMarket
@@ -144,3 +146,33 @@ def test_configurations_can_look_for_the_pullback_on_one_hour_or_four_hour_candl
     hours = {name: {t["entry_time"][11:13] for t in c["trades"]} for name, c in state["configurations"].items()}
     assert hours["4h"] <= {"00", "04", "08", "12", "16", "20"}
     assert hours["1h"] - {"00", "04", "08", "12", "16", "20"}
+
+
+def test_the_state_keeps_what_the_web_app_shows(tmp_path):
+    phone = Phone()
+    config = {**CONFIG, "configurations": [{**CONFIG["configurations"][0], "name": "B",
+                                            "specialists": {"market_regime": "follow the regime"}}]}
+    falling = market("PF_XBTUSD", drift=-0.004)  # BTC below its 200-day average: a bear market vetoes longs
+    run_once(config, lambda: {"PF_XBTUSD": falling, "PF_SOLUSD": market("PF_SOLUSD")}, _now(), tmp_path, phone.send)
+
+    state = json.loads((tmp_path / "state.json").read_text())
+    b = state["configurations"]["B"]
+    assert b["equity_curve"][0][0] >= START and b["equity_curve"][-1][1] == pytest.approx(b["equity_eur"])
+    assert any(v["symbol"] == "PF_SOLUSD" and v["side"] == "long" and v["opinions"][0]["verdict"] == "veto"
+               for v in b["vetoes"])
+    assert set(state["prices"]) == {"PF_XBTUSD", "PF_SOLUSD"}
+    chart = json.loads((tmp_path / "market" / "PF_SOLUSD.json").read_text())
+    assert set(chart["candles"]) == {"1d", "4h", "1h"}
+    assert len(chart["candles"]["4h"]) == len(chart["value_zone"]["4h"])
+    assert chart["btc_regime"]
+
+
+def test_a_position_still_open_at_the_last_run_is_shown_as_in_progress(tmp_path):
+    phone = Phone()
+
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD")}, phone)
+
+    trades = json.loads((tmp_path / "state.json").read_text())["configurations"]["A"]["trades"]
+    in_progress = [t for t in trades if t["in_progress"]]
+    assert in_progress and all(t["exit_day"] is None and t["exit_reason"] is None for t in in_progress)
+    assert all(t["pnl_eur"] is not None for t in in_progress)  # its current result
