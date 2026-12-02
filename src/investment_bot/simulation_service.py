@@ -311,15 +311,31 @@ def main() -> None:
 
     if not (state_dir / "expectations.json").exists():
         prepare_expectations(config, Path("."), state_dir / "expectations.json")
+    from investment_bot.control import poll_telegram
+
+    def get_updates(offset):
+        query = urllib.parse.urlencode({"timeout": 0, **({"offset": offset} if offset is not None else {})})
+        with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/getUpdates?{query}", timeout=30) as r:
+            return json.loads(r.read()).get("result", [])
+
+    names = [c["name"] for c in config["configurations"]]
     start_s = int(datetime.strptime(config["start_day"], "%Y-%m-%d").replace(tzinfo=UTC).timestamp())
+    next_run = 0.0
     while True:
-        now = int(time.time())
-        try:
-            run_once(config, lambda: fetch_all(config["markets"], _get_json_over_http, now, start_s), now, state_dir,
-                     send, ping)
-        except Exception as error:  # report and keep going; the heartbeat stops if this repeats
-            send(f"Error en la ejecución del bot: {error!r}")
-        time.sleep(3600 - time.time() % 3600 + 120)  # two minutes after the next hourly close
+        if time.time() >= next_run:
+            now = int(time.time())
+            try:
+                run_once(config, lambda: fetch_all(config["markets"], _get_json_over_http, now, start_s), now,
+                         state_dir, send, ping)
+            except Exception as error:  # report and keep going; the heartbeat stops if this repeats
+                send(f"Error en la ejecución del bot: {error!r}")
+            next_run = time.time() - time.time() % 3600 + 3600 + 120  # two minutes after the next hourly close
+        if token and chat:  # story 5: Ivan's /parar and /reactivar, read every 30 seconds
+            try:
+                poll_telegram(get_updates, send, chat, names, state_dir, int(time.time()))
+            except Exception as error:
+                print(f"Telegram: {error!r}", flush=True)
+        time.sleep(30)
 
 
 if __name__ == "__main__":
