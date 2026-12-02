@@ -1,0 +1,38 @@
+{
+  "source": "Binance public data archive (binance-usdm) before Kraken; Kraken Futures public API",
+  "downloaded_until_utc": "2026-12-02T18:26:17Z",
+  "files": {
+    "PF_XBTUSD_1h.csv.gz": {
+      "rows": 60667,
+      "sha256": "1a3d4cce11adc02c9c9947c7f81318f8506cb9e04588f8100269a6261287b5a9"
+    },
+    "PF_SOLUSD_1h.csv.gz": {
+      "rows": 54420,
+      "sha256": "8c8951410808a009fb720d693b6647aca1e6f778764888161a5f7cce126dd300"
+    },
+    "PF_LINKUSD_1h.csv.gz": {
+      "rows": 60275,
+      "sha256": "119c58ce32265cf9015dc0d7ce10dec5624231bca682e033fec83c098bd39d83"
+    },
+    "PF_NEARUSD_1h.csv.gz": {
+      "rows": 53627,
+      "sha256": "04494bc684370e79cefda6026680adfd68de5c2219eb815b5b400462da0167ed"
+    },
+    "PF_XRPUSD_1h.csv.gz": {
+      "rows": 60467,
+      "sha256": "9000abd0484781a7dfa4b6a73585b50d85b6b89b10c02c4ec790dc8dce39e4e6"
+    },
+    "PF_XLMUSD_1h.csv.gz": {
+      "rows": 60083,
+      "sha256": "4e6608a90caedbeafc8fdbb9e6697c7e3179a1d227491305dfc1f70d14c61435"
+    },
+    "PF_AAVEUSD_1h.csv.gz": {
+      "rows": 53724,
+      "sha256": "a857a2c10e82611111d778125174fb317e94f698db31d8a89ef845efb10634d8"
+    },
+    "PF_PAXGUSD_1h.csv.gz": {
+      "rows": 28899,
+      "sha256": "aa058fd8ab716ff36ad359489a38142acdd76b6152701eb4eb1bfb310e3a951e"
+    }
+  }
+}
