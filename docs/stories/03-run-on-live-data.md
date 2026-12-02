@@ -1,6 +1,6 @@
 # Story 3 — Run the strategy in simulation on live data
 
-**Status:** built (2026-12-02); waiting for the server to start. Not yet done: the Kraken minimum order flag (rule 2), which needs Kraken's contract specifications fetched from the server. How to deploy: `docs/deploy.md`.
+**Status:** built (2026-12-02); waiting for the server to start. The Kraken minimum order flag (rule 2) uses Kraken's contract specifications, downloaded with the market history (`data/kraken_raw/instruments.json`): a size below one step of the contract's size precision (0.0001 BTC, 0.01 SOL, 1 XRP…) is marked on the trade and in the app. How to deploy: `docs/deploy.md`.
 
 As Ivan, I want the strategy to trade on live market data without real money, and to compare its results with the backtest, so that I know whether the backtest was realistic. If market data stops arriving or goes stale, no new position is opened and I am told.
 

@@ -91,8 +91,22 @@ def resume_configuration(state_dir: Path, name: str) -> None:
     _write_stops(state_dir, stops)
 
 
+def load_instruments(path: Path = Path("data/kraken_raw/instruments.json")) -> dict:
+    """Kraken's contract specifications by symbol, as downloaded with the market history."""
+    if not Path(path).exists():
+        return {}
+    return {i["symbol"]: i for i in json.loads(Path(path).read_text()).get("instruments", [])}
+
+
+def below_minimum(quantity: float, spec: dict | None) -> bool | None:
+    """True when Kraken would not accept the size: less than one step of the contract's size precision."""
+    if not spec or "contractValueTradePrecision" not in spec:
+        return None
+    return quantity < 10 ** -spec["contractValueTradePrecision"]
+
+
 def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int, state_dir: Path, send: Send,
-             ping: Callable[[], None] | None = None) -> dict:
+             ping: Callable[[], None] | None = None, instruments: dict | None = None) -> dict:
     state_dir = Path(state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
     path = state_dir / "state.json"
@@ -118,7 +132,8 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
         configurations[c["name"]] = {
             "equity_eur": values[-1], "return": values[-1] / config["capital_eur"] - 1,
             "max_drawdown": max_drawdown([config["capital_eur"]] + values),
-            "trades": [_trade(t) for t in result.trades if t.entry_day >= config["start_day"]],
+            "trades": [{**_trade(t), "below_kraken_minimum": below_minimum(t.quantity, (instruments or {}).get(t.symbol))}
+                       for t in result.trades if t.entry_day >= config["start_day"]],
             "vetoes": [{"day": v.day, "symbol": v.symbol, "side": "long" if v.side > 0 else "short",
                         "opinions": _opinions(v.opinions)} for v in result.vetoes],
             "equity_curve": [[d, e] for d, e in equity],
@@ -319,6 +334,7 @@ def main() -> None:
             return json.loads(r.read()).get("result", [])
 
     names = [c["name"] for c in config["configurations"]]
+    instruments = load_instruments()
     start_s = int(datetime.strptime(config["start_day"], "%Y-%m-%d").replace(tzinfo=UTC).timestamp())
     next_run = 0.0
     while True:
@@ -326,7 +342,7 @@ def main() -> None:
             now = int(time.time())
             try:
                 run_once(config, lambda: fetch_all(config["markets"], _get_json_over_http, now, start_s), now,
-                         state_dir, send, ping)
+                         state_dir, send, ping, instruments)
             except Exception as error:  # report and keep going; the heartbeat stops if this repeats
                 send(f"Error en la ejecución del bot: {error!r}")
             next_run = time.time() - time.time() % 3600 + 3600 + 120  # two minutes after the next hourly close

@@ -28,6 +28,7 @@ export default function Decisions({ items, onSeeChart }) {
               {d.opinions.map((o, k) => (<Fragment key={k}><dt>Especialista</dt><dd>{opinion(o, d.side)}</dd></Fragment>))}
               <dt>Tamaño fijado por</dt><dd>{sizeReason(d.size_reason)}</dd>
               <dt>Entrada · stop</dt><dd className="mono">{price(d.entry_price)} · {price(d.stop)}</dd>
+              {d.below_kraken_minimum && (<Fragment><dt>Mínimo de Kraken</dt><dd className="down">Por debajo: con dinero real no se podría colocar</dd></Fragment>)}
               {d.counterfactual && (<Fragment><dt>Sin especialistas</dt><dd>{d.counterfactual.took_it ? `También entra (${eur(d.counterfactual.notional_eur)})` : 'No entra'}</dd></Fragment>)}
             </dl>
           )}

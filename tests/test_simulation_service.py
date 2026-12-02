@@ -224,3 +224,19 @@ def test_ivan_can_stop_and_resume_a_configuration(tmp_path):
     resume_configuration(tmp_path, "A")
     run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD")}, phone)
     assert json.loads((tmp_path / "state.json").read_text())["configurations"]["A"]["stopped"] is None
+
+
+def test_a_trade_smaller_than_krakens_minimum_order_is_flagged(tmp_path):
+    phone = Phone()
+    specs = {"PF_XBTUSD": {"contractValueTradePrecision": 4}}  # BTC trades in steps of 0.0001
+    config = {**CONFIG, "capital_eur": 1000}
+
+    run_once(config, lambda: {"PF_XBTUSD": market("PF_XBTUSD")}, _now(), tmp_path, phone.send, instruments=specs)
+    small = {**specs, "PF_XBTUSD": {"contractValueTradePrecision": -6}}  # a step of a million units: nothing fits
+    run_once(config, lambda: {"PF_XBTUSD": market("PF_XBTUSD")}, _now(), tmp_path / "other", phone.send,
+             instruments=small)
+
+    fits = json.loads((tmp_path / "state.json").read_text())["configurations"]["A"]["trades"]
+    too_small = json.loads((tmp_path / "other" / "state.json").read_text())["configurations"]["A"]["trades"]
+    assert fits and not any(t["below_kraken_minimum"] for t in fits)
+    assert too_small and all(t["below_kraken_minimum"] for t in too_small)
