@@ -33,3 +33,14 @@ def test_keeps_kraken_open_interest_answers_raw_until_their_format_is_known(tmp_
 
     assert json.loads((tmp_path / "PF_XBTUSD_open_interest_raw.json").read_text()) == answers["PF_XBTUSD"]
     assert "HTTP 404" in (tmp_path / "PF_SOLUSD_open_interest_error.txt").read_text()
+
+
+def test_keeps_kraken_contract_specifications_for_the_universe(tmp_path):
+    from investment_bot.macro_history import download_instruments_raw
+
+    answer = {"result": "success", "instruments": [{"symbol": "PF_XBTUSD", "contractValueTradePrecision": 4},
+                                                   {"symbol": "PF_DOGEUSD", "contractValueTradePrecision": 0}]}
+    download_instruments_raw([Market("PF_XBTUSD", "2022-03-22")], tmp_path, lambda url, params: answer)
+
+    kept = json.loads((tmp_path / "instruments.json").read_text())
+    assert [i["symbol"] for i in kept["instruments"]] == ["PF_XBTUSD"]

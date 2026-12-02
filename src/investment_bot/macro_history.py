@@ -52,6 +52,19 @@ def _get_text_over_http(url: str) -> str | None:
         return response.read().decode()
 
 
+INSTRUMENTS_URL = BASE_URL + "/derivatives/api/v3/instruments"
+
+
+def download_instruments_raw(markets: list[Market], out_dir: Path, get_json) -> None:
+    """Kraken's contract specifications for the universe (minimum order and size steps), kept as Kraken sends them."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    symbols = {m.symbol for m in markets}
+    answer = get_json(INSTRUMENTS_URL, {})
+    kept = [i for i in answer.get("instruments", []) if i.get("symbol") in symbols]
+    (out_dir / "instruments.json").write_text(json.dumps({"instruments": kept}, indent=1) + "\n")
+
+
 def main() -> None:
     import time
 
@@ -60,6 +73,7 @@ def main() -> None:
     download_macro(Path("data/macro"), _get_text_over_http)
     download_open_interest_raw(load_universe(Path("config/universe.json")), Path("data/kraken_raw"),
                                _get_json_over_http, int(time.time()))
+    download_instruments_raw(load_universe(Path("config/universe.json")), Path("data/kraken_raw"), _get_json_over_http)
 
 
 if __name__ == "__main__":
