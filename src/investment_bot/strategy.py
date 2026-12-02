@@ -1,0 +1,74 @@
+"""Baseline strategy of the design document: multi-horizon trend following.
+
+Long when prices have risen over every horizon, short when they have fallen
+over every horizon, out when the horizons disagree. Exits and sizing follow
+the design's trend layer and risk rules.
+"""
+
+import math
+import statistics
+from dataclasses import dataclass
+from itertools import product
+
+
+@dataclass(frozen=True)
+class TrendParams:
+    horizons: tuple[int, ...] = (21, 63, 252)  # 1, 3 and 12 months of trading days
+    stop_atr: float = 3.0  # initial stop distance, in ATRs
+    trail_atr: float = 3.0  # trailing stop distance, in ATRs
+    atr_period: int = 20
+    time_exit_days: int = 20  # close if it has not gained one ATR after this many days
+
+
+@dataclass(frozen=True)
+class RiskRules:
+    risk_per_trade: float = 0.01  # at most 1% of capital lost if the stop is hit
+    max_leverage: float = 2.0  # EU retail cap on crypto derivatives
+    # Annual volatility target of the whole portfolio, fixed in advance (not tuned) from the 10% live
+    # loss limit: a trend portfolio's drawdowns commonly reach about twice its annual volatility.
+    volatility_target: float = 0.05
+    volatility_window: int = 60  # trading days used to measure the portfolio's recent volatility
+
+
+def variants() -> list[TrendParams]:
+    """The 12 variants tried; all of them count as trials in the Deflated Sharpe and the PBO."""
+    return [
+        TrendParams(horizons=h, stop_atr=s, trail_atr=t)
+        for h, s, t in product([(21, 63, 252), (10, 42, 126)], [2.0, 3.0, 4.0], [3.0, 4.0])
+    ]
+
+
+def direction(closes: list[float], horizons: tuple[int, ...]) -> int:
+    if len(closes) <= max(horizons):
+        return 0
+    last = closes[-1]
+    signs = {1 if last > closes[-1 - h] else -1 if last < closes[-1 - h] else 0 for h in horizons}
+    return signs.pop() if len(signs) == 1 else 0
+
+
+def average_true_range(highs: list[float], lows: list[float], closes: list[float], period: int) -> float | None:
+    if len(closes) <= period:
+        return None
+    ranges = [
+        max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1]))
+        for i in range(len(closes) - period, len(closes))
+    ]
+    return sum(ranges) / period
+
+
+def position_size(equity: float, entry: float, stop: float, rules: RiskRules) -> float:
+    """Units to trade so that hitting the stop loses at most the risk per trade, within the leverage cap."""
+    by_risk = equity * rules.risk_per_trade / abs(entry - stop)
+    by_leverage = equity * rules.max_leverage / entry
+    return min(by_risk, by_leverage)
+
+
+def volatility_scale(equity: list[float], rules: RiskRules) -> float:
+    """Factor applied to new positions so the portfolio's recent volatility does not exceed its target."""
+    recent = equity[-(rules.volatility_window + 1):]
+    returns = [recent[i] / recent[i - 1] - 1 for i in range(1, len(recent)) if recent[i - 1] > 0]
+    if len(returns) < 20:
+        return 1.0
+    realised = statistics.pstdev(returns)
+    target = rules.volatility_target / math.sqrt(252)
+    return 1.0 if realised <= target else target / realised

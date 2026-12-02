@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** implementar el resto de la historia 1 con TDD outside-in: el test de aceptación sale de los escenarios de la historia (costes de Kraken, validación cruzada, Deflated Sharpe y PBO, caída máxima del 10%, informe reproducible). Datos listos en `data/kraken` y `data/binance`; fuente de funding por mercado decidida en `docs/analysis/funding-sources.md`.
+- **Siguiente paso:** Ivan decide qué hacer con el resultado de la historia 1 (la estrategia base no pasa): ajustar la estrategia en desarrollo (cada ajuste cuenta como intento nuevo en Deflated Sharpe y PBO), añadir el carry que pide el documento de diseño, o replantear. La historia 2 no tiene sentido hasta que una estrategia pase.
 
 ## Proceso acordado
 
@@ -57,3 +57,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Decidido: el funding anterior a noviembre de 2025 se reconstruye a partir de la prima mark/spot y se contrasta con el año de funding real |
 | 2026-12-02 | Ivan permite datos de cualquier fuente; Kraken sigue siendo el venue cuyos costes se simulan. Cada fila guarda su origen |
 | 2026-12-02 | Histórico ampliado desde 2020 con el archivo público de Binance, y precios mark y spot de Kraken. Comparación de fuentes de funding: Binance para 7 mercados, reconstrucción mark/spot para PAXG |
+| 2026-12-02 | Historia 1 implementada con TDD (motor propio, decidido por Ivan; Nautilus en la historia 2). Informe en `reports/story-1-validation.md`: la estrategia base no pasa (caída máxima 21,7%, PBO 20,6%, Deflated Sharpe 94,3%) |

@@ -1,0 +1,228 @@
+{
+  "portfolio": {
+    "verdict": "does not pass",
+    "reasons": [
+      "drawdown above the 10% live loss limit",
+      "overfitting is likely (PBO above 20%)"
+    ],
+    "net_profit_unseen": 0.886482,
+    "net_profit_tuning": 0.728531,
+    "max_drawdown_unseen": 0.217357,
+    "deflated_sharpe": 0.943418,
+    "pbo": 0.206349,
+    "trades": 1263,
+    "trades_per_month": 15.21875,
+    "costs": {
+      "fees": 7.485502,
+      "slippage": 14.971004,
+      "funding": 13.474547,
+      "liquidations": 1
+    },
+    "period": "2020-01-01 to 2026-12-01",
+    "representative_variant": {
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "atr_period": 20,
+      "time_exit_days": 20
+    }
+  },
+  "markets": {
+    "PF_XBTUSD": {
+      "net_profit": 0.133956,
+      "trades": 190,
+      "trades_per_month": 2.28944,
+      "costs": {
+        "fees": 1.316963,
+        "slippage": 2.633927,
+        "funding": 2.639688,
+        "liquidations": 0
+      },
+      "period": "2020-01-01 to 2026-12-01",
+      "price_sources": {
+        "binance-usdm": "2020-01-01 to 2022-03-22",
+        "kraken": "2022-03-23 to 2026-12-01"
+      },
+      "funding_sources": {
+        "binance-usdm": "2020-01-01 to 2025-11-25",
+        "kraken": "2025-11-26 to 2026-12-01"
+      }
+    },
+    "PF_SOLUSD": {
+      "net_profit": 0.276252,
+      "trades": 143,
+      "trades_per_month": 1.918273,
+      "costs": {
+        "fees": 0.605235,
+        "slippage": 1.21047,
+        "funding": 2.603466,
+        "liquidations": 0
+      },
+      "period": "2020-09-14 to 2026-12-01",
+      "price_sources": {
+        "binance-usdm": "2020-09-14 to 2022-03-22",
+        "kraken": "2022-03-23 to 2026-12-01"
+      },
+      "funding_sources": {
+        "binance-usdm": "2020-09-14 to 2025-11-25",
+        "kraken": "2025-11-26 to 2026-12-01"
+      }
+    },
+    "PF_LINKUSD": {
+      "net_profit": 0.068229,
+      "trades": 187,
+      "trades_per_month": 2.267654,
+      "costs": {
+        "fees": 0.731243,
+        "slippage": 1.462487,
+        "funding": 1.187068,
+        "liquidations": 0
+      },
+      "period": "2020-01-17 to 2026-12-01",
+      "price_sources": {
+        "binance-usdm": "2020-01-17 to 2022-03-22",
+        "kraken": "2022-03-23 to 2026-12-01"
+      },
+      "funding_sources": {
+        "binance-usdm": "2020-01-17 to 2025-11-25",
+        "kraken": "2025-11-26 to 2026-12-01"
+      }
+    },
+    "PF_NEARUSD": {
+      "net_profit": 0.049821,
+      "trades": 149,
+      "trades_per_month": 2.026447,
+      "costs": {
+        "fees": 0.543503,
+        "slippage": 1.087007,
+        "funding": 1.008222,
+        "liquidations": 0
+      },
+      "period": "2020-10-15 to 2026-12-01",
+      "price_sources": {
+        "binance-usdm": "2020-10-15 to 2022-06-12",
+        "kraken": "2022-06-13 to 2026-12-01"
+      },
+      "funding_sources": {
+        "binance-usdm": "2020-10-15 to 2025-11-25",
+        "kraken": "2025-11-26 to 2026-12-01"
+      }
+    },
+    "PF_XRPUSD": {
+      "net_profit": 0.158039,
+      "trades": 191,
+      "trades_per_month": 2.306054,
+      "costs": {
+        "fees": 0.959554,
+        "slippage": 1.919109,
+        "funding": 1.854463,
+        "liquidations": 1
+      },
+      "period": "2020-01-06 to 2026-12-01",
+      "price_sources": {
+        "binance-usdm": "2020-01-06 to 2022-03-22",
+        "kraken": "2022-03-23 to 2026-12-01"
+      },
+      "funding_sources": {
+        "binance-usdm": "2020-01-06 to 2025-11-25",
+        "kraken": "2025-11-26 to 2026-12-01"
+      }
+    },
+    "PF_XLMUSD": {
+      "net_profit": 0.407788,
+      "trades": 170,
+      "trades_per_month": 2.063971,
+      "costs": {
+        "fees": 0.940086,
+        "slippage": 1.880173,
+        "funding": 2.227475,
+        "liquidations": 0
+      },
+      "period": "2020-01-20 to 2026-12-01",
+      "price_sources": {
+        "binance-usdm": "2020-01-20 to 2022-07-05",
+        "kraken": "2022-07-06 to 2026-12-01"
+      },
+      "funding_sources": {
+        "binance-usdm": "2020-01-20 to 2025-11-25",
+        "kraken": "2025-11-26 to 2026-12-01"
+      }
+    },
+    "PF_AAVEUSD": {
+      "net_profit": -0.030444,
+      "trades": 151,
+      "trades_per_month": 2.054565,
+      "costs": {
+        "fees": 0.550505,
+        "slippage": 1.101009,
+        "funding": 0.671957,
+        "liquidations": 0
+      },
+      "period": "2020-10-16 to 2026-12-01",
+      "price_sources": {
+        "binance-usdm": "2020-10-16 to 2022-06-26",
+        "kraken": "2022-06-27 to 2026-12-01"
+      },
+      "funding_sources": {
+        "binance-usdm": "2020-10-16 to 2025-11-25",
+        "kraken": "2025-11-26 to 2026-12-01"
+      }
+    },
+    "PF_PAXGUSD": {
+      "net_profit": 0.002371,
+      "trades": 82,
+      "trades_per_month": 2.074709,
+      "costs": {
+        "fees": 1.838411,
+        "slippage": 3.676822,
+        "funding": 1.282208,
+        "liquidations": 0
+      },
+      "period": "2023-08-16 to 2026-12-01",
+      "price_sources": {
+        "kraken": "2023-08-16 to 2026-12-01"
+      },
+      "funding_sources": {
+        "kraken mark/spot reconstruction": "2023-08-16 to 2025-11-25",
+        "kraken": "2025-11-26 to 2026-12-01"
+      }
+    }
+  },
+  "settings": {
+    "initial_equity": 100.0,
+    "costs": {
+      "taker_fee": 0.0005,
+      "slippage": 0.001
+    },
+    "risk_rules": {
+      "risk_per_trade": 0.01,
+      "max_leverage": 2.0,
+      "volatility_target": 0.05,
+      "volatility_window": 60
+    },
+    "variants_tried": 12,
+    "cross_validation": {
+      "groups": 6,
+      "test_groups": 2,
+      "purge_days": 20,
+      "embargo_days": 5
+    },
+    "pbo_blocks": 10,
+    "thresholds": {
+      "max_drawdown": 0.1,
+      "min_deflated_sharpe": 0.95,
+      "max_pbo": 0.2
+    }
+  },
+  "provenance": {
+    "data_manifests_sha256": {
+      "data/binance/manifest.json": "1a6f5abc3b95822e3a272903b95aef0b205628c7a9c02cb3c80a4cf9eca40812",
+      "data/kraken/manifest.json": "3880fd25442cb6e7e8dd75490d0b2a2dbc0a276ddf6bd034cfd7dd61b2afdf8a"
+    },
+    "code_sha256": "49de497fe4f0f0548a1123492d0d9a3d8bd6d678ea30cec7788ac5b2f7d7ad1a"
+  }
+}

@@ -1,6 +1,6 @@
 # Story 1 — Validate a strategy on history, net of costs
 
-**Status:** refined, ready to implement.
+**Status:** implemented. Result: the baseline strategy **does not pass** (see `reports/story-1-validation.md`).
 
 As Ivan, I want to see whether the baseline strategy would have made a net profit on Kraken perpetual futures for BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG (gold), judged on data that was not used to tune it, so that I decide whether it deserves a simulation.
 
@@ -77,4 +77,20 @@ Ivan accepted the recommendations on 2026-12-01.
 - **Kraken costs:** taker fee 0.05% per side, Kraken's lowest-volume tier for EEA derivatives clients. Slippage: 0.10% per fill for every market, a conservative assumption to be checked against real fills in story 2.
 - **Liquidation:** positions use at most 2:1 leverage (the EU retail cap). A liquidated position is closed losing its whole margin, a conservative stand-in for Kraken's liquidation fee, whose EEA figure is not published per contract.
 - **Time exit:** a position that has not gained at least one ATR after 20 trading days is closed ("the thesis is not progressing").
+- **Volatility target:** new positions shrink when the portfolio's volatility over the last 60 trading days exceeds 5% a year. The 5% is fixed in advance from the 10% live loss limit (a trend portfolio's drawdowns commonly reach about twice its annual volatility); it is not tuned. It was missing from the first run and was added because rule 3b requires it.
 - **Variants tried:** 12, every combination of two sets of trend horizons (1, 3 and 12 months; 2 weeks, 2 months and 6 months), three stop distances (2, 3 and 4 ATR) and two trailing distances (3 and 4 ATR). All 12 count as trials in the Deflated Sharpe and the PBO.
+
+## Result (2026-12-02)
+
+Report: `reports/story-1-validation.md` (and `.json`). Reproduce with `PYTHONPATH=src python -m investment_bot.report`.
+
+**Verdict: does not pass.** On unseen data the portfolio makes a net profit of 88.6% over 2020–2026, but its worst drawdown on unseen data is 21.7% (limit 10%) and the probability of overfitting is 20.6% (limit 20%). The Deflated Sharpe confidence is 94.3%, just under the 95% required.
+
+Findings to keep in mind:
+
+- **The first run had no volatility target** (drawdown 38.7%, PBO 40.5%). Adding it, as rule 3b requires, roughly halved the drawdown. Further changes made after seeing results would be new trials and must be counted in the Deflated Sharpe and the PBO.
+- **Trades per month:** about 15 for the whole portfolio (about 2 per market). A few weeks live with EUR 100 will not tell edge from luck, as the riskiest assumption of the story map warned.
+- **Minimum order sizes:** with EUR 100, a large share of the trades would be smaller than Kraken's minimum order (for example 73 of 190 in BTC and 72 of 149 in NEAR). This matters for story 5 (live with EUR 100).
+- **One liquidation:** an XRP short in January 2021 whose stop was farther away than the liquidation level after a volatility spike. The model treats each position as isolated margin at 2:1, which is conservative; Kraken's multi-collateral wallet is cross-margined.
+- **Per-market figures** are given for information only (decision 5); the Deflated Sharpe and PBO are computed for the portfolio.
+- **Difference with the design document:** its validation section describes the baseline as trend following *with carry* and volatility targeting. Story 1 was refined without carry; carry is not implemented.
