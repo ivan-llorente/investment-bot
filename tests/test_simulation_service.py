@@ -175,3 +175,18 @@ def test_a_position_still_open_at_the_last_run_is_shown_as_in_progress(tmp_path)
     in_progress = [t for t in trades if t["in_progress"]]
     assert in_progress and all(t["exit_day"] is None and t["exit_reason"] is None for t in in_progress)
     assert all(t["pnl_eur"] is not None for t in in_progress)  # its current result
+
+
+def test_trades_are_told_once_and_the_summary_once_a_day(tmp_path):
+    phone = Phone()
+    early = market("PF_XBTUSD", days=425)  # ends the day before the start: nothing to tell yet
+    later = market("PF_XBTUSD", days=500)
+
+    run_once(CONFIG, lambda: {"PF_XBTUSD": early}, _now(425) + 8 * 3600, tmp_path, phone.send)
+    run_once(CONFIG, lambda: {"PF_XBTUSD": later}, _now(500) + 8 * 3600, tmp_path, phone.send)
+    run_once(CONFIG, lambda: {"PF_XBTUSD": later}, _now(500) + 9 * 3600, tmp_path, phone.send)
+
+    entries = [m for m in phone.messages if " · entrada " in m]
+    assert entries and len(entries) == len(set(entries))
+    summaries = [m for m in phone.messages if m.startswith("Resumen del")]
+    assert len(summaries) == 2  # one per day: the first run and the first run of the later day

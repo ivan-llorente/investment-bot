@@ -1,6 +1,6 @@
 # Story 4 — Be told what the bot does
 
-**Status:** refined, waiting for Ivan's review (2026-12-02).
+**Status:** built (2026-12-02) with Claude's proposed answers below; Ivan can change them in `config/simulation.json` (`alerts`).
 
 As Ivan, I want an alert for every entry, exit and stop, and a regular sign of life, so that I know what happens without watching and a silent bot never looks like a quiet market.
 
@@ -29,8 +29,12 @@ The design document describes a normal day: a summary in the morning, alerts for
 
 - **Scenario: several trades at once.** Given five configurations enter at the same 4-hour close, when the service runs, then Ivan receives one message that lists them, not five separate ones.
 
-## Questions for Ivan
+## Answers in use (Claude's proposal, 2026-12-02)
 
-1. **Which messages do you want during the day?** Every entry and exit of every configuration (about 25 a week with five configurations: some 50 trades a month, each with an entry and an exit), or only those of the configuration you would trade with real money (A), with the rest in the daily summary?
-2. **What time should the daily summary arrive?** 08:00 Madrid time is the proposal.
-3. **Do you want vetoes during the day, or only in the daily summary?**
+Ivan asked to go on without answering, so the proposals stand until he changes them:
+
+1. **During the day,** only configuration A, the candidate for real money: about 5 messages a week instead of 25. The others are in the summary.
+2. **The daily summary** arrives at 08:00 Madrid time, on the first run after that hour.
+3. **Vetoes** go in the daily summary, not during the day.
+
+Built in `src/investment_bot/alerts.py`. The service compares each run with the previous one, so an entry, exit or stop is told once even after a restart. A veto is told in the next morning's summary.

@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Callable
 
+from investment_bot.alerts import MADRID, daily_summary, trade_events
 from investment_bot.live_data import LiveMarket, stale_markets
 from investment_bot.simulation import KrakenCosts, MarketHistory, Trade, simulate
 from investment_bot.specialists import MacroData, btc_market_regime, review_with
@@ -92,6 +93,13 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
             "counterfactual": c.get("counterfactual"),
         }
 
+    # Story 4: the new entries, exits and stops of the configurations told during the day, in one message.
+    alerts = config.get("alerts", {"during_the_day": [c["name"] for c in config["configurations"][:1]],
+                                   "daily_summary_hour": 8})
+    told = trade_events(previous, {"configurations": configurations}, alerts) if previous else None
+    if told:
+        send(told)
+
     # Rule 5: a trade recorded in an earlier run must come out the same on replay.
     for name, c in configurations.items():
         now_by_key = {_key(t): t for t in c["trades"]}
@@ -139,6 +147,12 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
         "configurations": configurations, "quotes": quotes,
         "prices": {sym: m.hourly[-1].close for sym, m in live.items() if m.hourly},
     }
+    summary = daily_summary(state, now, alerts, previous.get("summary_sent"))
+    if summary:
+        send(summary)
+        state["summary_sent"] = datetime.fromtimestamp(now, MADRID).date().isoformat()
+    else:
+        state["summary_sent"] = previous.get("summary_sent")
     _write_market_charts(state_dir / "market", live, macro)
     path.write_text(json.dumps(state, indent=1, default=str) + "\n")
     if ping:

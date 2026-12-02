@@ -2,18 +2,93 @@
   "mode": "simulation",
   "start_day": "2026-12-04",
   "capital_eur": 1000,
-  "markets": ["PF_XBTUSD", "PF_SOLUSD", "PF_LINKUSD", "PF_NEARUSD", "PF_XRPUSD", "PF_XLMUSD", "PF_AAVEUSD", "PF_PAXGUSD"],
+  "markets": [
+    "PF_XBTUSD",
+    "PF_SOLUSD",
+    "PF_LINKUSD",
+    "PF_NEARUSD",
+    "PF_XRPUSD",
+    "PF_XLMUSD",
+    "PF_AAVEUSD",
+    "PF_PAXGUSD"
+  ],
   "configurations": [
-    {"name": "A: pullback 4h + open interest", "trigger_hours": 4,
-     "horizons": [10, 42, 126], "stop_atr": 2.0, "trail_atr": 4.0, "specialists": {"oi_lookback": 5}},
-    {"name": "B: A + BTC bull/bear regime", "trigger_hours": 4,
-     "horizons": [10, 42, 126], "stop_atr": 2.0, "trail_atr": 4.0,
-     "specialists": {"oi_lookback": 5, "market_regime": "follow the regime"}},
-    {"name": "C: pullback 1h + open interest", "trigger_hours": 1,
-     "horizons": [10, 42, 126], "stop_atr": 4.0, "trail_atr": 4.0, "specialists": {"oi_lookback": 5}},
-    {"name": "A without specialists", "trigger_hours": 4,
-     "horizons": [10, 42, 126], "stop_atr": 2.0, "trail_atr": 4.0, "specialists": {}},
-    {"name": "C without specialists", "trigger_hours": 1,
-     "horizons": [10, 42, 126], "stop_atr": 4.0, "trail_atr": 4.0, "specialists": {}}
-  ]
+    {
+      "name": "A: pullback 4h + open interest",
+      "trigger_hours": 4,
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "specialists": {
+        "oi_lookback": 5
+      },
+      "counterfactual": "A without specialists"
+    },
+    {
+      "name": "B: A + BTC bull/bear regime",
+      "trigger_hours": 4,
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "specialists": {
+        "oi_lookback": 5,
+        "market_regime": "follow the regime"
+      },
+      "counterfactual": "A without specialists"
+    },
+    {
+      "name": "C: pullback 1h + open interest",
+      "trigger_hours": 1,
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "specialists": {
+        "oi_lookback": 5
+      },
+      "counterfactual": "C without specialists"
+    },
+    {
+      "name": "A without specialists",
+      "trigger_hours": 4,
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "specialists": {}
+    },
+    {
+      "name": "C without specialists",
+      "trigger_hours": 1,
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 4.0,
+      "trail_atr": 4.0,
+      "specialists": {}
+    }
+  ],
+  "alerts": {
+    "during_the_day": [
+      "A: pullback 4h + open interest"
+    ],
+    "vetoes_during_the_day": false,
+    "daily_summary_hour": 8
+  }
 }
