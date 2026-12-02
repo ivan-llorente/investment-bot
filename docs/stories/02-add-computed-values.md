@@ -54,6 +54,9 @@ Report: `reports/story-2-computed-values.md` (and `.json`). Reproduce with `PYTH
 | + funding | 25.7% | 26.3% | 68.5% | 65.5% | 5.4 |
 | + open interest | 29.9% | 25.3% | 71.6% | 61.9% | 5.4 |
 | + cross-market | 30.3% | 25.3% | 69.3% | 62.3% | 5.4 |
+| Baseline + funding only | 115.4% | 22.4% | 91.7% | 19.8% | 15.1 |
+| Baseline + open interest only | 160.7% | 18.5% | 97.8% | 6.7% | 15.3 |
+| Baseline + cross-market only | 86.6% | 19.8% | 85.9% | 21.8% | 15.2 |
 
 So far the regime filter removes many of the trades that carried the profit, and the funding veto adds little on top. These rows stay as they are; the next families are added on top and measured the same way.
 
@@ -66,3 +69,13 @@ Open interest and cross-market recover about 4 points of profit and 1 point of d
 **Data fix found on the way.** The download stores the candle of the download day, which has not closed yet. Including it moved the baseline from 88.6% to 68.1% with a single extra day, because the cross-validation groups shift. The loader now leaves out every candle from the day of `downloaded_until_utc` onwards. Two things follow: the earlier figures stand (they came from a run where that candle happened not to matter), and the median-path profit is sensitive to the group boundaries, so differences of a few points between steps are not meaningful.
 
 **What the progression does not answer yet.** Each family is stacked on top of the regime filter, which by itself removed two thirds of the profit. Whether funding, open interest or cross-market help on top of the baseline alone has not been measured; doing so adds trials and lowers the Deflated Sharpe of everything measured afterwards.
+
+**Drawdown diagnosis and each family alone (2026-12-02).** See `docs/analysis/drawdown-diagnosis.md`. The baseline's worst drawdown is a slow bleed in the sideways crypto market of March to November 2024, spread across all seven correlated crypto markets. Stops work as planned, and the losses come from trades entered on trends that then faded.
+
+Measured alone on top of the baseline (three extra rows, 444 trials counted in total):
+
+- **Open interest** is the first computed value that improves the baseline on the formal measures. The Deflated Sharpe is 97.8% even with 420 trials counted, PBO is 6.7%, and the drawdown falls from 21.7% to 18.5%. Only the drawdown still fails. Checked variant by variant since its data starts (2023-03-07), it lowers the drawdown in all 24 combinations, by 1 to 2.5 points. Profit is higher in only 7 of the 24, mostly the fast horizons with the 5-day comparison. So the drawdown improvement is robust, and the profit headline of 160.7% depends on which variant the cross-validation chooses.
+- **Funding** adds profit (115.4%) without lowering the drawdown.
+- **Cross-market** changes little.
+
+The stacked progression was hiding these effects: the regime filter underneath removes the trades that carried the profit.

@@ -349,6 +349,10 @@ STEPS = [
     ("+ funding", _FUNDING),
     ("+ open interest", _OPEN_INTEREST),
     ("+ cross-market", _CROSS_MARKET),
+    # Each family alone on the baseline, to see whether it helps without the regime filter underneath.
+    ("baseline + funding only", [{"z_threshold": z} for z in (2.0, 2.5)]),
+    ("baseline + open interest only", [{"oi_lookback": n} for n in (5, 10)]),
+    ("baseline + cross-market only", [{"vix_threshold": v} for v in (1.0, 1.05)]),
 ]
 
 
