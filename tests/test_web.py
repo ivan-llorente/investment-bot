@@ -1,0 +1,82 @@
+"""The web app's API (story 8): summary first, every decision explained, charts with the trades, nothing that acts."""
+
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from investment_bot.simulation_service import run_once
+from investment_bot.web import create_app
+from tests.test_simulation_service import CONFIG, START, Phone, _now, market
+
+CONFIGS = {**CONFIG, "configurations": [
+    {**CONFIG["configurations"][0], "name": "A", "counterfactual": "A without specialists",
+     "specialists": {"market_regime": "follow the regime"}},
+    {**CONFIG["configurations"][0], "name": "A without specialists"},
+]}
+
+
+@pytest.fixture
+def client(tmp_path):
+    markets = {"PF_XBTUSD": market("PF_XBTUSD"), "PF_SOLUSD": market("PF_SOLUSD", stale=True)}
+    run_once(CONFIGS, lambda: markets, _now(), tmp_path, Phone().send)
+    return TestClient(create_app(tmp_path))
+
+
+def test_the_summary_opens_on_the_balance_the_gain_and_the_trades_in_progress(client):
+    s = client.get("/api/summary").json()
+
+    assert s["mode"] == "simulation" and s["configuration"] == "A"
+    assert s["configurations"] == ["A", "A without specialists"]
+    assert s["balance_eur"] == pytest.approx(s["capital_eur"] + s["gain_eur"])
+    assert s["gain_pct"] == pytest.approx(s["gain_eur"] / s["capital_eur"])
+    assert s["loss_limit"] == 0.20
+    assert all(t["in_progress"] for t in s["in_progress"])
+    assert s["stale_markets"] == ["PF_SOLUSD"]  # the first thing to see when something is wrong
+
+
+def test_the_summary_of_another_configuration(client):
+    assert client.get("/api/summary", params={"configuration": "A without specialists"}).json()["configuration"] == \
+        "A without specialists"
+
+
+def test_every_decision_comes_with_its_reasons_and_the_counterfactual(client):
+    decisions = client.get("/api/decisions", params={"configuration": "A"}).json()
+
+    entries = [d for d in decisions if d["kind"] == "entry"]
+    assert entries
+    e = entries[0]
+    for key in ("time", "symbol", "side", "opinions", "size_reason", "entry_price", "stop", "horizons", "counterfactual"):
+        assert key in e
+    times = [d["time"] for d in decisions]
+    assert times == sorted(times, reverse=True)
+
+
+def test_decisions_can_be_filtered_by_market(client):
+    only_btc = client.get("/api/decisions", params={"configuration": "A", "market": "PF_XBTUSD"}).json()
+
+    assert only_btc and {d["symbol"] for d in only_btc} == {"PF_XBTUSD"}
+
+
+def test_a_market_chart_carries_the_candles_the_value_zone_the_regime_and_the_trades(client):
+    chart = client.get("/api/market/PF_XBTUSD", params={"timeframe": "4h", "configuration": "A"}).json()
+
+    assert chart["timeframe"] == "4h" and chart["candles"] and len(chart["value_zone"]) == len(chart["candles"])
+    assert "btc_regime" in chart
+    assert all(t["symbol"] == "PF_XBTUSD" for t in chart["trades"])
+
+
+def test_the_app_cannot_change_anything(client):
+    routes = [r for r in client.app.routes if getattr(r, "methods", None)]
+    assert all(r.methods <= {"GET", "HEAD"} for r in routes)
+    assert client.post("/api/summary").status_code == 405
+
+
+def test_the_app_tells_the_page_when_the_state_changes(tmp_path):
+    from investment_bot.web import state_version
+
+    (tmp_path / "state.json").write_text(json.dumps({"x": 1}))
+    first = state_version(tmp_path)
+    (tmp_path / "state.json").write_text(json.dumps({"x": 2, "longer": True}))
+
+    assert state_version(tmp_path) != first

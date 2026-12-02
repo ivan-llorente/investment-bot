@@ -89,6 +89,8 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
             "vetoes": [{"day": v.day, "symbol": v.symbol, "side": "long" if v.side > 0 else "short",
                         "opinions": _opinions(v.opinions)} for v in result.vetoes],
             "equity_curve": [[d, e] for d, e in equity],
+            "horizons": c["horizons"], "trigger_hours": c.get("trigger_hours", 1), "specialists": c["specialists"],
+            "counterfactual": c.get("counterfactual"),
         }
 
     # Rule 5: a trade recorded in an earlier run must come out the same on replay.
