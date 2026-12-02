@@ -1,6 +1,6 @@
 # Story 8 — Follow the bot in a web app
 
-**Status:** refined, waiting for Ivan's review (2026-12-02).
+**Status:** built (2026-12-02), waiting for the server with story 3. The API is in `src/investment_bot/web.py`, the app in `web/`; both run in the same container as the service (`compose.yaml`).
 
 As Ivan, I want a web app on my phone that shows the bot's state, every decision with its reasons, and the markets with the trades marked on their charts, so that I understand what the bot does and why without reading files or asking Claude.
 
@@ -48,3 +48,10 @@ As Ivan, I want a web app on my phone that shows the bot's state, every decision
 - **The app opens on a summary of the operation:** the account balance, the gain or loss in euros and percent, and the trades in progress with their current result. The comparison with the backtest and the details are one tap away.
 - **The market charts open on 4 hours,** with daily and 1 hour one tap away.
 - **A mockup of the three screens comes first,** for Ivan to correct the layout before any code exists: https://claude.ai/artifact/1y14FPGFqhq4WLnRidShLS (sample data).
+
+## How it was built
+
+- **The service's state carries what the app shows:** vetoes (recorded on the day they start), the equity curve, the latest price of each market, positions still open with their current result, and for each market the candles of each timeframe with the value zone and the BTC regime. A configuration can name its counterfactual (for example "A without specialists"), and each decision says whether that one took the same trade.
+- **The API is read only:** every route is a GET (a test checks it), it holds no key, and it tells the page through server-sent events when the service has written a new state.
+- **The app follows the mockup:** it opens on the summary (balance, gain in euros and percent, today, drawdown against the 20% limit, trades in progress, last closed), with a stale market shown before anything else. The other screens are the decisions timeline, which can be filtered by market and can hide vetoes, and the market chart, drawn without a chart library.
+- **Not yet checked on a real phone:** the layout follows the mockup. It is checked the first time Ivan opens it from the server.

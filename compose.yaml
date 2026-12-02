@@ -7,11 +7,12 @@ services:
     env_file: .env
     volumes:
       - ./state:/state
-  page:
-    # The results page, only for Ivan's devices: expose it with `tailscale serve 8080` on the server.
-    image: nginx:alpine
+  web:
+    # The web app, only for Ivan's devices: expose it with `tailscale serve --bg 8080` on the server.
+    build: .
+    command: ["python", "-m", "investment_bot.web"]
     restart: unless-stopped
     volumes:
-      - ./state:/usr/share/nginx/html:ro
+      - ./state:/state:ro
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8080:8080"

@@ -74,7 +74,6 @@ def test_a_run_simulates_only_from_the_start_day_and_says_it_is_a_simulation(tmp
     trades = state["configurations"]["A"]["trades"]
     assert trades and all(t["entry_day"] >= START for t in trades)
     assert all("opinions" in t and "size_reason" in t for t in trades)
-    assert "SIMULATION" in (tmp_path / "index.html").read_text()
 
 
 def test_a_stale_market_is_reported_once_and_its_return_too(tmp_path):

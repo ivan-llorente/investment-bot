@@ -7,7 +7,6 @@ that comes out differently is reported, because it means the data behind it chan
 order ever reaches Kraken, and the service holds no key that could send one.
 """
 
-import html
 import json
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -142,7 +141,6 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
     }
     _write_market_charts(state_dir / "market", live, macro)
     path.write_text(json.dumps(state, indent=1, default=str) + "\n")
-    (state_dir / "index.html").write_text(page(state))
     if ping:
         ping()
     return state
@@ -175,43 +173,6 @@ def _write_market_charts(folder: Path, live: dict[str, LiveMarket], macro: Macro
         first = chart["candles"]["1d"][0][0][:10] if chart["candles"]["1d"] else ""
         chart["btc_regime"] = {d: r for d, r in macro.btc_regime.items() if d >= first}
         (folder / f"{symbol}.json").write_text(json.dumps(chart))
-
-
-def page(state: dict) -> str:
-    """The results page Ivan opens from his phone."""
-    e = html.escape
-    rows = []
-    for name, c in state["configurations"].items():
-        closed = [t for t in c["trades"] if not t["in_progress"]]
-        b = c.get("backtest")
-        expected = (f"{b['return_range'][0]:+.1%} a {b['return_range'][1]:+.1%}; caída peor {b['worst_drawdown']:.1%}; "
-                    f"{b['trades_range'][0]}–{b['trades_range'][1]} operaciones" if b else "sin datos")
-        flag = " ⚠️ diverge" if b and b["diverges"] else ""
-        rows.append(f"<tr><td>{e(name)}</td><td>{c['equity_eur']:.2f} €</td><td>{c['return']:+.1%}</td>"
-                    f"<td>{c['max_drawdown']:.1%}</td><td>{len(c['trades'])}</td>"
-                    f"<td>{len(c['trades']) - len(closed)}</td><td>{e(expected)}{flag}</td></tr>")
-    trades = []
-    for name, c in state["configurations"].items():
-        for t in sorted(c["trades"], key=lambda t: t["entry_time"] or t["entry_day"], reverse=True)[:20]:
-            opinions = "; ".join(f"{o['specialist']}: {o['verdict']}" for o in t["opinions"]) or "sin especialistas"
-            result = f"{t['pnl_eur']:+.2f} €" + (" (abierta)" if t["in_progress"] else "")
-            trades.append(f"<tr><td>{e(name)}</td><td>{e(t['entry_time'] or t['entry_day'])}</td><td>{e(t['symbol'])}</td>"
-                          f"<td>{e(t['side'])}</td><td>{t['notional_eur']:.2f} €</td><td>{e(str(t['size_reason']))}</td>"
-                          f"<td>{e(opinions)}</td><td>{e(str(t['exit_reason'] or ''))}</td><td>{result}</td></tr>")
-    stale = ", ".join(state["stale_notified"]) or "ninguno"
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Bot de trading · simulación</title>
-<style>body{{font-family:system-ui,sans-serif;margin:16px;color:#222}}table{{border-collapse:collapse;width:100%;font-size:13px}}
-td,th{{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}}.mode{{background:#fde68a;padding:4px 8px;border-radius:6px}}</style>
-</head><body><h1>Bot de trading <span class="mode">{e(state['mode']).upper()}</span></h1>
-<p>Última ejecución: {e(state['last_run_utc'])} · Desde {e(state['start_day'])} · Capital simulado {state['capital_eur']} €</p>
-<p>Mercados sin datos: {e(stale)}</p>
-<h2>Configuraciones</h2><table><tr><th>Config.</th><th>Capital</th><th>Rentab.</th><th>Caída máx.</th><th>Operaciones</th><th>Abiertas</th><th>Backtest en periodos iguales</th></tr>
-{''.join(rows)}</table>
-<h2>Últimas operaciones</h2><table><tr><th>Config.</th><th>Entrada</th><th>Mercado</th><th>Lado</th><th>Tamaño</th>
-<th>Tamaño fijado por</th><th>Especialistas</th><th>Salida</th><th>Resultado</th></tr>{''.join(trades)}</table>
-</body></html>
-"""
 
 
 def compare_with_backtest(days: int, live_drawdown: float, live_trades: int, backtest_equity: list[float],

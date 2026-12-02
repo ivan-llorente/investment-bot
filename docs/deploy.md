@@ -1,16 +1,16 @@
 # Running the service on the server
 
-The service of story 3 runs the strategy in simulation mode on Kraken's live public data, once an hour. It needs no Kraken account and holds no key that can trade. These are the steps Ivan does once; everything else is in the repo.
+The service of story 3 runs the strategy in simulation mode on Kraken's live public data, once an hour. It needs no Kraken account and holds no key that can trade. The web app of story 8 runs next to it, reads its state and changes nothing. These are the steps Ivan does once; everything else is in the repo.
 
 ## 1. The server
 
 - A small VPS (1 vCPU, 2 GB of memory is enough) with Ubuntu, in the region of Kraken's engine, as the design document says. Check first that the provider's IP ranges are not blocked by Kraken.
 - Install Docker and Git: `curl -fsSL https://get.docker.com | sh` and `apt install -y git`.
 
-## 2. Tailscale (the results page only opens from Ivan's devices)
+## 2. Tailscale (the web app only opens from Ivan's devices)
 
 - Install Tailscale on the server (`curl -fsSL https://tailscale.com/install.sh | sh`, then `tailscale up`) and on the phone, signing in with the same account.
-- Expose the page inside the private network only: `tailscale serve --bg 8080`. The page is then at the server's Tailscale name, from the phone.
+- Expose the web app inside the private network only: `tailscale serve --bg 8080`. It is then at the server's Tailscale name, from the phone.
 
 ## 3. Telegram (messages to the phone)
 

@@ -1,0 +1,34 @@
+// What each specialist said, in plain Spanish, from the values it recorded.
+const QUADRANTS = {
+  'new longs': 'nuevos largos', 'short squeeze': 'cierre de cortos', 'new shorts': 'nuevos cortos',
+  'long liquidation': 'cierre de largos', unknown: 'sin datos',
+}
+const REGIME = { bull: 'alcista', bear: 'bajista', unknown: 'desconocido' }
+const VERDICT = { agree: 'de acuerdo', reduce: 'reduce el tamaño', veto: 'veto' }
+
+export function opinion(o, side) {
+  const v = o.values || {}
+  switch (o.specialist) {
+    case 'market_regime':
+      if (o.verdict === 'veto') {
+        return `Régimen de BTC ${REGIME[v.btc_regime]}: no se abren ${side === 'short' ? 'cortos' : 'largos'}`
+      }
+      return `Régimen de BTC ${REGIME[v.btc_regime] || ''}: de acuerdo`
+    case 'open_interest':
+      return `Open interest: ${QUADRANTS[v.quadrant] || v.quadrant} (${v.lookback} días), ${o.verdict === 'reduce' ? 'tamaño a la mitad' : VERDICT[o.verdict]}`
+    case 'funding':
+      return `Funding: z-score ${Number(v.funding_zscore).toFixed(1)} (límite ${v.threshold}), ${VERDICT[o.verdict]}`
+    case 'regime':
+      return `Eficiencia de la tendencia ${Number(v.efficiency_ratio).toFixed(2)} (mínimo ${v.threshold}), ${VERDICT[o.verdict]}`
+    case 'cross_market':
+      return `VIX/VIX3M ${v.vix_ratio == null ? 'sin dato' : Number(v.vix_ratio).toFixed(2)} (límite ${v.threshold}), ${VERDICT[o.verdict]}`
+    default:
+      return `${o.specialist}: ${VERDICT[o.verdict] || o.verdict}`
+  }
+}
+
+const SIZE = {
+  'risk per trade': 'Riesgo por operación (1%)', 'leverage cap': 'Tope de apalancamiento (2×)',
+  'volatility target': 'Volatilidad objetivo (10%)', 'BTC exposure limit': 'Límite de exposición a BTC',
+}
+export const sizeReason = (r) => SIZE[r] || r || '—'
