@@ -19,8 +19,13 @@ Each step adds a family of computed values as a specialist that can only reduce 
 | baseline + pullback trigger (ATR stop) | 12 | 672 | 48.4% | 8.8% | 88.2% | 14.7% | 9.7 | inconclusive: the profit could be luck (Deflated Sharpe confidence below 95%) |
 | baseline + pullback trigger (ATR stop) + open interest | 24 | 696 | 52.1% | 8.1% | 88.1% | 8.7% | 10.0 | inconclusive: the profit could be luck (Deflated Sharpe confidence below 95%) |
 | baseline + breakout trigger (ATR stop) | 12 | 708 | 4.7% | 11.8% | 17.0% | 94.0% | 3.3 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
+| pullback + open interest + BTC bull/bear regime | 48 | 756 | 48.4% | 8.9% | 83.7% | 2.0% | 8.1 | inconclusive: the profit could be luck (Deflated Sharpe confidence below 95%) |
+| pullback + volume + open interest | 24 | 780 | 9.9% | 9.0% | 20.3% | 92.5% | 4.8 | does not pass: overfitting is likely (PBO above 20%) |
+| pullback + rsi + open interest | 24 | 804 | 3.1% | 9.2% | 12.6% | 79.0% | 1.1 | does not pass: overfitting is likely (PBO above 20%) |
+| pullback + one-hour turn + open interest | 24 | 828 | 2.4% | 22.8% | 8.1% | 56.7% | 6.5 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
+| pullback + 2 of 3 confirmations + open interest | 24 | 852 | 2.8% | 15.1% | 8.8% | 71.4% | 3.4 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
 
-Code: `8965fac2574fdf1539521b9049b7fa529f8e493780350da65c52313c6ecb7a30`
+Code: `e9716145ce81f8e7f7588c78c03fd593a22e18b51031df164969bcf94de31ed2`
 Data `data/binance/manifest.json`: `9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f`
 Data `data/intraday/manifest.json`: `1f41d95e859b47495b9a65cb32f162728487f8ea81d05af044caa084034aea2e`
 Data `data/kraken/manifest.json`: `34d7367d9de1805c8a0594593bf6cd5f7b851c9ec40531050437e54191b16712`

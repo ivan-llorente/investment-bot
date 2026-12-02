@@ -165,3 +165,28 @@ def test_cross_market_values_use_the_last_value_known_at_the_decision():
     opinion = cross_market_opinion(oi_context(1, [100] * 6, [None] * 6), vix_threshold=1.0, macro=macro)
     assert opinion.values["vix_ratio"] == 0.9  # 11 March is after the 10 March decision
     assert opinion.verdict == "agree"
+
+
+def test_btc_market_regime_is_bull_above_its_200_day_average_and_bear_below():
+    from investment_bot.specialists import btc_market_regime
+
+    days = [f"d{i:03d}" for i in range(201)]
+    rising = btc_market_regime(days, [100 + i for i in range(201)])
+    falling = btc_market_regime(days, [300 - i for i in range(201)])
+
+    assert rising["d200"] == 1 and falling["d200"] == -1
+    assert "d198" not in rising  # not enough history yet
+
+
+def test_in_a_bull_market_no_new_shorts_and_with_the_full_rule_no_new_longs_in_a_bear_market():
+    from investment_bot.specialists import MacroData, ReviewContext, market_regime_opinion
+
+    macro = MacroData(vix_ratio={}, btc_equity_correlation={}, btc_regime={"2024-03-08": 1, "2024-03-09": -1})
+
+    def ctx(wanted, day):
+        return ReviewContext("PF_SOLUSD", wanted, [1], [1], [1], [0.0], day)
+
+    assert market_regime_opinion(ctx(-1, "2024-03-08"), "no shorts in bull", macro).verdict == "veto"
+    assert market_regime_opinion(ctx(1, "2024-03-09"), "no shorts in bull", macro).verdict == "agree"
+    assert market_regime_opinion(ctx(1, "2024-03-09"), "follow the regime", macro).verdict == "veto"
+    assert market_regime_opinion(ctx(-1, "2024-03-09"), "follow the regime", macro).verdict == "agree"

@@ -6,7 +6,7 @@ from candles up to and including the one that has just closed, so an entry on it
 """
 
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 
 
 @dataclass(frozen=True)
@@ -16,6 +16,7 @@ class Candle:
     high: float
     low: float
     close: float
+    volume: float = 0.0
 
     @property
     def day(self) -> str:
@@ -29,6 +30,8 @@ class IntradayBar:
     short_trigger: bool
     swing_low: float  # lowest low of the recent candles: the structure a long's stop goes behind
     swing_high: float
+    # name -> (confirms a long, confirms a short), computed when the candle closes
+    confirmations: dict[str, tuple[bool, bool]] = field(default_factory=dict)
 
 
 EMA_PERIOD = 20  # value zone: the 20-candle exponential moving average
@@ -44,7 +47,7 @@ def resample(hourly: list[Candle], hours: int) -> list[Candle]:
     for c in hourly:
         block = int(c.time[11:13]) // hours * hours
         groups.setdefault(f"{c.time[:11]}{block:02d}:00:00Z", []).append(c)
-    return [Candle(t, g[0].open, max(x.high for x in g), min(x.low for x in g), g[-1].close)
+    return [Candle(t, g[0].open, max(x.high for x in g), min(x.low for x in g), g[-1].close, sum(x.volume for x in g))
             for t, g in sorted(groups.items())]
 
 
@@ -83,3 +86,59 @@ def breakout(candles: list[Candle]) -> list[IntradayBar]:
 
 
 TRIGGERS = {"pullback": pullback, "breakout": breakout}
+
+RSI_PERIOD = 14
+RSI_LOW, RSI_HIGH = 40, 60  # in a trend, pullbacks usually stop around 40 (uptrend) or 60 (downtrend)
+VOLUME_PERIOD = 20
+HOURS_FOR_TURN = 3
+
+
+def rsi(closes: list[float], period: int = RSI_PERIOD) -> list[float | None]:
+    """Wilder's relative strength index, None until there is enough history."""
+    out: list[float | None] = [None] * len(closes)
+    gain = loss = 0.0
+    for i in range(1, len(closes)):
+        change = closes[i] - closes[i - 1]
+        up, down = max(change, 0.0), max(-change, 0.0)
+        if i <= period:
+            gain, loss = gain + up / period, loss + down / period
+        else:
+            gain, loss = (gain * (period - 1) + up) / period, (loss * (period - 1) + down) / period
+        if i >= period:
+            out[i] = 100.0 if loss == 0 else 100 - 100 / (1 + gain / loss)
+    return out
+
+
+def confirm(bars: list[IntradayBar], candles: list[Candle], hourly: list[Candle] | None) -> list[IntradayBar]:
+    """Record on each bar whether volume, RSI and the 1-hour structure confirm a long or a short."""
+    values = rsi([c.close for c in candles])
+    hour_index = {}
+    if hourly:
+        for k, h in enumerate(hourly):
+            block = int(h.time[11:13]) // 4 * 4
+            hour_index[f"{h.time[:11]}{block:02d}:00:00Z"] = k  # last hourly candle of each 4-hour block
+    out = []
+    for i, (bar, c) in enumerate(zip(bars, candles)):
+        found = {}
+        previous = candles[max(0, i - VOLUME_PERIOD):i]
+        if len(previous) == VOLUME_PERIOD:
+            loud = c.volume > statistics.fmean(x.volume for x in previous)
+            found["volume"] = (loud, loud)
+        if i >= 2 and None not in values[i - 2:i + 1]:
+            recent = values[i - 2:i + 1]
+            found["rsi"] = (min(recent) <= RSI_LOW and recent[-1] > recent[-2],
+                            max(recent) >= RSI_HIGH and recent[-1] < recent[-2])
+        k = hour_index.get(c.time)
+        if k is not None and k >= HOURS_FOR_TURN:
+            last, before = hourly[k], hourly[k - HOURS_FOR_TURN:k]
+            found["one_hour"] = (last.close > max(x.high for x in before), last.close < min(x.low for x in before))
+        out.append(replace(bar, confirmations=found))
+    return out
+
+
+def require(bars: list[IntradayBar], names: list[str], at_least: int) -> list[IntradayBar]:
+    """Keep a trigger only when at least `at_least` of the named confirmations agree with its direction."""
+    def count(bar, side):
+        return sum(1 for n in names if bar.confirmations.get(n, (False, False))[side])
+    return [replace(b, long_trigger=b.long_trigger and count(b, 0) >= at_least,
+                    short_trigger=b.short_trigger and count(b, 1) >= at_least) for b in bars]

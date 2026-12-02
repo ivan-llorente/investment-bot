@@ -19,6 +19,19 @@ def test_the_report_shows_one_row_per_step_with_trials_accumulated(tmp_path):
             assert key in step
 
 
+def test_every_variant_tried_is_kept_with_its_settings_and_results(tmp_path):
+    root = synthetic_data(tmp_path)
+    markets = load_markets(root, funding_from_reconstruction={"PF_BBBUSD"})
+
+    trials = run_progression(markets, root=root, steps_to_run=STEPS[:3])["trials"]
+
+    assert [t["trial"] for t in trials] == list(range(1, 85))
+    assert trials[12]["step"] == "+ regime" and trials[12]["settings"] == {"er_threshold": 0.25}
+    for key in ("horizons", "stop_atr", "trail_atr", "full_history_return", "full_history_max_drawdown", "daily_sharpe",
+                "trades", "times_chosen_by_cross_validation"):
+        assert key in trials[0]
+
+
 def test_the_progression_is_reproducible(tmp_path):
     root = synthetic_data(tmp_path)
     first = run_progression(load_markets(root, funding_from_reconstruction={"PF_BBBUSD"}), root=root, steps_to_run=STEPS[:3])
@@ -34,8 +47,13 @@ def test_the_full_progression_adds_open_interest_and_cross_market_families():
                                            "baseline + entry trigger", "baseline + entry trigger + open interest",
                                            "baseline + pullback trigger (ATR stop)",
                                            "baseline + pullback trigger (ATR stop) + open interest",
-                                           "baseline + breakout trigger (ATR stop)"]
-    assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48, 48, 96, 12, 24, 12]
+                                           "baseline + breakout trigger (ATR stop)",
+                                           "pullback + open interest + BTC bull/bear regime",
+                                           "pullback + volume + open interest", "pullback + rsi + open interest",
+                                           "pullback + one-hour turn + open interest",
+                                           "pullback + 2 of 3 confirmations + open interest"]
+    assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48, 48, 96, 12, 24, 12,
+                                                             48, 24, 24, 24, 24]
 
 
 def test_hourly_candles_become_four_hour_trigger_bars_by_day_leaving_out_the_unclosed_day(tmp_path):
@@ -58,4 +76,4 @@ def test_hourly_candles_become_four_hour_trigger_bars_by_day_leaving_out_the_unc
     by_day = intraday["pullback"]["PF_AAAUSD"]
     assert list(by_day) == ["2023-06-18"]
     assert [b.candle.time[11:13] for b in by_day["2023-06-18"]] == ["00", "04", "08", "12", "16", "20"]
-    assert set(intraday) == {"pullback", "breakout"}
+    assert {"pullback", "breakout", "pullback + 2 of 3 confirmations"} <= set(intraday)

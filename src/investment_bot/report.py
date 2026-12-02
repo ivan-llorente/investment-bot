@@ -133,7 +133,11 @@ def load_macro(root: Path, markets: dict[str, MarketHistory]) -> MacroData | Non
         a = [btc[window[k]] / btc[window[k - 1]] - 1 for k in range(1, len(window))]
         b = [spx[window[k]] / spx[window[k - 1]] - 1 for k in range(1, len(window))]
         correlation[common[i]] = round(statistics.correlation(a, b), 6)
-    return MacroData(ratio, correlation)
+    from investment_bot.specialists import btc_market_regime
+
+    btc_bars = markets["PF_XBTUSD"].bars if "PF_XBTUSD" in markets else []
+    regime = btc_market_regime([b.day for b in btc_bars], [b.close for b in btc_bars])
+    return MacroData(ratio, correlation, regime)
 
 
 def _bar(day: str, r: dict) -> Bar:
@@ -216,6 +220,13 @@ def _evaluate(markets: dict[str, MarketHistory], configs: list, prior_trial_shar
         "last_day": last_day,
         "representative": representative,
         "trial_sharpes": trial_sharpes,
+        "variant_results": [
+            {"full_history_return": _r(run.equity[-1][1] / run.equity[0][1] - 1),
+             "full_history_max_drawdown": _r(max_drawdown([e for _, e in run.equity])),
+             "daily_sharpe": _r(sharpe(r)), "trades": len(run.trades),
+             "times_chosen_by_cross_validation": chosen.count(k)}
+            for k, (run, r) in enumerate(zip(runs, returns))
+        ],
     }
 
 
@@ -366,6 +377,12 @@ STEPS = [
     ("baseline + pullback trigger (ATR stop)", [{"trigger": "pullback"}]),
     ("baseline + pullback trigger (ATR stop) + open interest", [{"trigger": "pullback", "oi_lookback": n} for n in (5, 10)]),
     ("baseline + breakout trigger (ATR stop)", [{"trigger": "breakout"}]),
+    # On top of the best so far (pullback with the ATR stop and open interest), one addition at a time.
+    ("pullback + open interest + BTC bull/bear regime",
+     [{"trigger": "pullback", "oi_lookback": n, "market_regime": r} for n in (5, 10)
+      for r in ("no shorts in bull", "follow the regime")]),
+    *[(f"{name} + open interest", [{"trigger": name, "oi_lookback": n} for n in (5, 10)])
+      for name in ("pullback + volume", "pullback + rsi", "pullback + one-hour turn", "pullback + 2 of 3 confirmations")],
 ]
 
 
@@ -393,7 +410,7 @@ def load_intraday(root: Path, markets: dict[str, MarketHistory]) -> dict | None:
     """Trigger name -> symbol -> day -> 4-hour bars with the trigger's flags, from closed hourly candles only."""
     import gzip
 
-    from investment_bot.triggers import TRIGGERS, Candle, resample
+    from investment_bot.triggers import TRIGGERS, Candle, confirm, require, resample
 
     root = Path(root)
     manifest = root / "data/intraday/manifest.json"
@@ -406,24 +423,40 @@ def load_intraday(root: Path, markets: dict[str, MarketHistory]) -> dict | None:
         if not path.exists():
             continue
         with gzip.open(path, "rt", newline="") as f:
-            hourly = [Candle(r["time_utc"], float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"]))
-                      for r in csv.DictReader(f) if r["time_utc"][:10] < closed_before]
-        candles[symbol] = resample(hourly, 4)
+            hourly = [Candle(r["time_utc"], float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"]),
+                             float(r["volume"] or 0)) for r in csv.DictReader(f) if r["time_utc"][:10] < closed_before]
+        candles[symbol] = (hourly, resample(hourly, 4))
+    built = {name: {} for name in list(TRIGGERS) + list(CONFIRMED)}
+    for symbol, (hourly, four) in candles.items():
+        for name, build in TRIGGERS.items():
+            built[name][symbol] = build(four)
+        pullbacks = confirm(built["pullback"][symbol], four, hourly)
+        for name, (names, at_least) in CONFIRMED.items():
+            built[name][symbol] = require(pullbacks, names, at_least)
     out = {}
-    for name, build in TRIGGERS.items():
+    for name, per_symbol in built.items():
         out[name] = {}
-        for symbol, four in candles.items():
+        for symbol, bars in per_symbol.items():
             by_day = defaultdict(list)
-            for bar in build(four):
+            for bar in bars:
                 by_day[bar.candle.day].append(bar)
             out[name][symbol] = dict(by_day)
     return out
 
 
+# The pullback trigger with confirmations: (confirmations considered, how many must agree)
+CONFIRMED = {
+    "pullback + volume": (["volume"], 1),
+    "pullback + rsi": (["rsi"], 1),
+    "pullback + one-hour turn": (["one_hour"], 1),
+    "pullback + 2 of 3 confirmations": (["volume", "rsi", "one_hour"], 2),
+}
+
+
 def run_progression(markets: dict[str, MarketHistory], root: Path, steps_to_run=None, macro: MacroData | None = None,
                     intraday: dict | None = None) -> dict:
     """Story 2: add the computed values one family at a time and measure each step with story 1's validation."""
-    steps, trial_sharpes = [], []
+    steps, trial_sharpes, ledger = [], [], []
     for name, settings in steps_to_run or STEPS:
         configs = [(p, review_with(**_specialists(s), macro=macro), _rules(s), _entry(s, intraday))
                    for s in settings for p in variants()]
@@ -446,7 +479,21 @@ def run_progression(markets: dict[str, MarketHistory], root: Path, steps_to_run=
             "costs": _cost_breakdown(e["trades"]),
             "period": f"{e['first_day']} to {e['last_day']}",
         })
-    return {"steps": steps, "provenance": _provenance(root)}
+        for (p, _, _, _), setting, result in zip(configs, [s for s in settings for _ in variants()], e["variant_results"]):
+            ledger.append({"trial": len(ledger) + 1, "step": name, "horizons": list(p.horizons), "stop_atr": p.stop_atr,
+                           "trail_atr": p.trail_atr, "time_exit_days": p.time_exit_days, "settings": setting, **result})
+    return {"steps": steps, "trials": ledger, "provenance": _provenance(root)}
+
+
+def _write_ledger(path: Path, trials: list[dict]) -> None:
+    """Every variant tried, one row each, so any of them can be found and re-run later."""
+    header = ["trial", "step", "settings", "horizons", "stop_atr", "trail_atr", "time_exit_days", "full_history_return",
+              "full_history_max_drawdown", "daily_sharpe", "trades", "times_chosen_by_cross_validation"]
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=header)
+        w.writeheader()
+        for t in trials:
+            w.writerow({**t, "settings": json.dumps(t["settings"], sort_keys=True), "horizons": "/".join(map(str, t["horizons"]))})
 
 
 def progression_markdown(report: dict) -> str:
@@ -483,6 +530,7 @@ def main() -> None:
     progression = run_progression(markets, root, macro=load_macro(root, markets), intraday=load_intraday(root, markets))
     (out / "story-2-computed-values.json").write_text(json.dumps(progression, indent=2) + "\n")
     (out / "story-2-computed-values.md").write_text(progression_markdown(progression))
+    _write_ledger(out / "story-2-trials.csv", progression["trials"])
     print(progression_markdown(progression))
 
 

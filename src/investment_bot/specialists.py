@@ -104,9 +104,11 @@ def open_interest_opinion(ctx: ReviewContext, lookback: int) -> Opinion:
 class MacroData:
     vix_ratio: dict[str, float]  # day -> VIX / VIX3M at the US close
     btc_equity_correlation: dict[str, float]  # day -> 60-day correlation of BTC and S&P 500 daily returns
+    btc_regime: dict[str, float] = field(default_factory=dict)  # day -> 1 bull, -1 bear (BTC vs its 200-day average)
 
     def __post_init__(self):
-        object.__setattr__(self, "_days", {id(s): sorted(s) for s in (self.vix_ratio, self.btc_equity_correlation)})
+        object.__setattr__(self, "_days", {id(s): sorted(s) for s in
+                                           (self.vix_ratio, self.btc_equity_correlation, self.btc_regime)})
 
     def last_known(self, series: dict[str, float], day: str) -> float | None:
         days = self._days[id(series)]
@@ -124,15 +126,43 @@ def cross_market_opinion(ctx: ReviewContext, vix_threshold: float, macro: MacroD
     return Opinion("cross_market", values, 1.0, "agree")
 
 
+REGIME_DAYS = 200
+
+
+def btc_market_regime(days: list[str], closes: list[float]) -> dict[str, float]:
+    """Bull (1) when BTC closes above its 200-day average, bear (-1) below; known at each day's close."""
+    out, total = {}, 0.0
+    for i, c in enumerate(closes):
+        total += c
+        if i >= REGIME_DAYS:
+            total -= closes[i - REGIME_DAYS]
+        if i >= REGIME_DAYS - 1:
+            out[days[i]] = 1 if c > total / REGIME_DAYS else -1
+    return out
+
+
+def market_regime_opinion(ctx: ReviewContext, rule: str, macro: MacroData) -> Opinion:
+    """Bull or bear market for the whole portfolio, read from BTC.
+
+    "no shorts in bull": shorts only when BTC is in a bear market. "follow the regime": also no longs in a bear market.
+    """
+    regime = macro.last_known(macro.btc_regime, ctx.day)
+    values = {"btc_regime": {1: "bull", -1: "bear"}.get(regime, "unknown"), "rule": rule}
+    against = regime is not None and ((ctx.wanted < 0 and regime > 0) or
+                                      (rule == "follow the regime" and ctx.wanted > 0 and regime < 0))
+    return Opinion("market_regime", values, 0.0 if against else 1.0, "veto" if against else "agree")
+
+
 def review_with(
     er_threshold: float | None = None,
     z_threshold: float | None = None,
     oi_lookback: int | None = None,
     vix_threshold: float | None = None,
+    market_regime: str | None = None,
     macro: MacroData | None = None,
 ) -> Review | None:
     """The specialists active in a step of story 2."""
-    if all(x is None for x in (er_threshold, z_threshold, oi_lookback, vix_threshold)):
+    if all(x is None for x in (er_threshold, z_threshold, oi_lookback, vix_threshold, market_regime)):
         return None
 
     def review(ctx: ReviewContext) -> list[Opinion]:
@@ -145,6 +175,8 @@ def review_with(
             opinions.append(open_interest_opinion(ctx, oi_lookback))
         if vix_threshold is not None and macro is not None:
             opinions.append(cross_market_opinion(ctx, vix_threshold, macro))
+        if market_regime is not None and macro is not None:
+            opinions.append(market_regime_opinion(ctx, market_regime, macro))
         return opinions
 
     return review

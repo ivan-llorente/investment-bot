@@ -50,3 +50,28 @@ def test_no_breakout_when_volatility_was_not_compressed():
     big_break = Candle("2024-01-06T20:00:00Z", 100, 120, 100, 119)
 
     assert not breakout(candles(swings) + [big_break])[-1].long_trigger
+
+
+def test_confirmations_volume_rsi_and_a_one_hour_higher_high_are_recorded_on_each_pullback():
+    from investment_bot.triggers import confirm, rsi
+
+    assert rsi([100 + i for i in range(30)])[-1] == 100.0
+    assert rsi([100 - i for i in range(30)])[-1] == 0.0
+
+    quiet = [Candle(hour(i), 100, 101, 99, 100, volume=10) for i in range(25)]
+    loud = Candle(hour(25), 100, 101, 99, 100, volume=50)
+    bars = confirm(pullback(quiet + [loud]), quiet + [loud], hourly=None)
+    assert bars[-1].confirmations["volume"] == (True, True)
+    assert "one_hour" not in bars[-1].confirmations
+
+
+def test_a_trigger_can_require_a_number_of_confirmations():
+    from investment_bot.triggers import IntradayBar, require
+
+    c = Candle(hour(0), 1, 1, 1, 1)
+    bar = IntradayBar(c, True, False, 1, 1, {"volume": (True, False), "rsi": (False, False), "one_hour": (True, True)})
+
+    assert require([bar], ["volume"], 1)[0].long_trigger
+    assert not require([bar], ["rsi"], 1)[0].long_trigger
+    assert require([bar], ["volume", "rsi", "one_hour"], 2)[0].long_trigger
+    assert not require([bar], ["volume", "rsi", "one_hour"], 2)[0].short_trigger

@@ -113,3 +113,24 @@ The structural stop goes behind the lowest low (or highest high) of the last six
 | Baseline + pullback trigger (ATR stop) + open interest | 52.1% | 8.1% | 88.1% | 8.7% | 10.0 |
 
 With the target actually met, the baseline alone earns almost nothing. The pullback trigger is what makes the difference: for the first time, a configuration has its drawdown under 10% and passes the PBO. Its verdict is "inconclusive": the Deflated Sharpe (88%) is below 95% after 696 trials, and these rows were chosen after seeing earlier steps. The full table is in the report.
+
+**BTC bull/bear regime and confirmations on the pullback (2026-12-02).** These were added one at a time on top of the best combination so far (pullback trigger with the ATR stop and open interest).
+
+- **Bull/bear regime:** BTC above its 200-day average is a bull market, below it a bear market. It is applied to the whole portfolio with two rules: no new shorts in a bull market, or also no new longs in a bear market.
+- **Volume:** the pullback candle's volume is above the average of the last 20 candles.
+- **RSI:** the 14-candle RSI on 4-hour candles was at or below 40 in the last three candles and is now rising (at or above 60 and falling for shorts).
+- **One-hour turn:** the last hourly close of the pullback candle is above the high of the three hourly candles before it.
+- **2 of 3:** at least two of those three confirmations.
+
+| Step | Net profit unseen | Max drawdown unseen | Deflated Sharpe | PBO | Trades per month |
+| --- | --- | --- | --- | --- | --- |
+| Pullback + open interest + BTC bull/bear regime | 48.4% | 8.9% | 83.7% | 2.0% | 8.1 |
+| Pullback + volume + open interest | 9.9% | 9.0% | 20.3% | 92.5% | 4.8 |
+| Pullback + RSI + open interest | 3.1% | 9.2% | 12.6% | 79.0% | 1.1 |
+| Pullback + one-hour turn + open interest | 2.4% | 22.8% | 8.1% | 56.7% | 6.5 |
+| Pullback + 2 of 3 confirmations + open interest | 2.8% | 15.1% | 8.8% | 71.4% | 3.4 |
+
+- **The bull/bear regime** keeps the drawdown (8.9%) and gives the lowest PBO measured (2.0%). It earns a little less than the combination without it (48.4% against 52.1%). Its verdict is also "inconclusive".
+- **Every confirmation makes the result worse.** They remove most of the trades, and with them the few long trends that carry the profit. The RSI leaves about one trade a month.
+
+**Every variant tried is kept.** `reports/story-2-trials.csv` (and the `trials` list in `reports/story-2-computed-values.json`) has one row per variant, 852 in total. Each row gives its step, specialist and trigger settings, horizons, stops, full-history return, drawdown and daily Sharpe, and how often the cross-validation chose it, so any of them can be found and run again.
