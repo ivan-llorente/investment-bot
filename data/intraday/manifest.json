@@ -1,38 +1,38 @@
 {
   "source": "Binance public data archive (binance-usdm) before Kraken; Kraken Futures public API",
-  "downloaded_until_utc": "2026-12-02T22:25:34Z",
+  "downloaded_until_utc": "2026-12-02T22:45:39Z",
   "files": {
     "PF_XBTUSD_1h.csv.gz": {
       "rows": 60671,
-      "sha256": "dab73d1ca6d1453e85d520888c2e24392452aea099719cb49cec091d42eef0c5"
+      "sha256": "5654462d0900d1ff0ff0170e5338a3ae8e85be47b782acf9252b294e0f8b7788"
     },
     "PF_SOLUSD_1h.csv.gz": {
       "rows": 54424,
-      "sha256": "2573f0358f1143606dcce1bf42bdd53f6831509b90c68d2adada1cbcb2e04f16"
+      "sha256": "f9df31cc4656c545130e2d9b2db31d0610a08b1560cdc5928399c48e32ac6727"
     },
     "PF_LINKUSD_1h.csv.gz": {
       "rows": 60279,
-      "sha256": "d5cefe842930617625eb3cf077ede2f7736d79634a363dd890b03b7d98632e97"
+      "sha256": "aebc45642655a4080a49021627300a4a071a283d14374e3d26ad3dc111ea7502"
     },
     "PF_NEARUSD_1h.csv.gz": {
       "rows": 53631,
-      "sha256": "81728c4f9eb57783f382232e321a5d2c9f10a12c8dd5c06e3ed80a4595435953"
+      "sha256": "3c5db20f65f9b96530e5747e83149b3599a24f4401dca2c22e4d68b89a8f212d"
     },
     "PF_XRPUSD_1h.csv.gz": {
       "rows": 60471,
-      "sha256": "b08eafbc629d6aeecff71b0410982c22dc2fc5f3587299aae9b29fb9019dd59b"
+      "sha256": "498b5d231234cdbf717ee8e2b4d40c89253944c7d21100f708a274ad502f15ad"
     },
     "PF_XLMUSD_1h.csv.gz": {
       "rows": 60087,
-      "sha256": "d3d6da6ee1aa0bf1f18da3adcf2e5bc90dbcaef32a721be89aad1fbf4c9832da"
+      "sha256": "b24ef0ee3368a1a6718f777475c40d61e7a8c35d927878d153fd96ba0b044279"
     },
     "PF_AAVEUSD_1h.csv.gz": {
       "rows": 53728,
-      "sha256": "d147763887fb9012830db5939e4790e737824fa306a827f0c2e434cd609664f8"
+      "sha256": "16f077a4a8302adec9aa62d30bda37d8039af8355317e284a8e7c5c4d1cdf2b8"
     },
     "PF_PAXGUSD_1h.csv.gz": {
       "rows": 28903,
-      "sha256": "e7eb6430554d41cb8f44ca75fedd05385489b8c514aa76830d53ce335f746915"
+      "sha256": "8a08d18cd6c5d7b3c1ef9b1e4931092a344c12869be9cd31e099661592af5e91"
     }
   }
 }
