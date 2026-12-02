@@ -47,4 +47,4 @@ As Ivan, I want a web app on my phone that shows the bot's state, every decision
 
 - **The app opens on a summary of the operation:** the account balance, the gain or loss in euros and percent, and the trades in progress with their current result. The comparison with the backtest and the details are one tap away.
 - **The market charts open on 4 hours,** with daily and 1 hour one tap away.
-- **A mockup of the three screens comes first,** for Ivan to correct the layout before any code exists.
+- **A mockup of the three screens comes first,** for Ivan to correct the layout before any code exists: https://claude.ai/artifact/1y14FPGFqhq4WLnRidShLS (sample data).
