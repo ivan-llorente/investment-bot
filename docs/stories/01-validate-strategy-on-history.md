@@ -69,3 +69,12 @@ Ivan accepted the recommendations on 2026-12-01.
 - **Traceability:** every row keeps its source, and the report shows which periods use Kraken data and which use another venue's.
 
 **Result (2026-12-02):** see `docs/analysis/funding-sources.md`. Binance's funding is used for BTC, SOL, LINK, NEAR, XRP, XLM and AAVE, and the mark/spot reconstruction for PAXG. History now starts in 2020 for most markets (Binance's archive), covering the 2020–2021 bull market, the 2022 bear market and the 2024 bull market.
+
+## Implementation decisions (2026-12-02)
+
+- **Engine (Ivan's choice):** the strategy's rules (signal, exits, sizing, costs) are plain domain code. Story 1 runs them with a simple, fast daily simulator, because the cross-validation runs the strategy many times. In story 2, NautilusTrader runs the same domain code on live data, and its results must match this backtest. This departs slightly from the letter of the design document, which has Nautilus running the backtest too.
+- **Execution assumptions:** signals are computed on the daily close and executed at the next day's open as taker orders. A stop is filled at its level when the day's range reaches it, or at the open if the price gaps through it.
+- **Kraken costs:** taker fee 0.05% per side, Kraken's lowest-volume tier for EEA derivatives clients. Slippage: 0.10% per fill for every market, a conservative assumption to be checked against real fills in story 2.
+- **Liquidation:** positions use at most 2:1 leverage (the EU retail cap). A liquidated position is closed losing its whole margin, a conservative stand-in for Kraken's liquidation fee, whose EEA figure is not published per contract.
+- **Time exit:** a position that has not gained at least one ATR after 20 trading days is closed ("the thesis is not progressing").
+- **Variants tried:** 12, every combination of two sets of trend horizons (1, 3 and 12 months; 2 weeks, 2 months and 6 months), three stop distances (2, 3 and 4 ATR) and two trailing distances (3 and 4 ATR). All 12 count as trials in the Deflated Sharpe and the PBO.
