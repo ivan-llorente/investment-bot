@@ -224,9 +224,10 @@
   "provenance": {
     "data_manifests_sha256": {
       "data/binance/manifest.json": "9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f",
+      "data/intraday/manifest.json": "f4d2f46b80f6707563ba41c81ccb5eee72f3791a29bc69291464afcc6fd9a109",
       "data/kraken/manifest.json": "534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb",
       "data/macro/manifest.json": "d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774"
     },
-    "code_sha256": "29d121cb5675f35972c565afb5118cf681a61989a4c63c7bbf5d686f58ba3352"
+    "code_sha256": "64857e6131e2bb6330433cb850f432b3b8fd13741817b355acc88ece7a938b88"
   }
 }

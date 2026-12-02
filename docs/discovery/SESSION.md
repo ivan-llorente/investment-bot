@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** Ivan decide, a partir del diagnóstico de la caída (`docs/analysis/drawdown-diagnosis.md`) y de cada familia medida sola (historia 2): implementar el límite de exposición a BTC del documento de diseño (que falta en la estrategia base), añadir el carry, ampliar el universo fuera de cripto, o combinar open interest con otras familias. Open interest es el primer valor calculado que pasa Deflated Sharpe y PBO; solo falla la caída máxima (18,5%).
+- **Siguiente paso:** Ivan decide si se corrige la volatilidad objetivo de la estrategia base. La regla de la historia 1 fija un 5% anual, pero la volatilidad real es del 14,6–17%, porque el ajuste solo reduce las posiciones nuevas y llega tarde. Con la volatilidad en su objetivo, la caída esperada rondaría el 7–9%. Corregirlo cambia la base de la historia 1 y cuenta como intento nuevo. Después: decidir qué familias y disparadores se quedan (open interest y retroceso con stop por ATR son los mejores).
 
 ## Proceso acordado
 
@@ -62,3 +62,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Historia 2, pasos 3 y 4: open interest (Kraken, desde 2023-03) y cross-market (VIX/VIX3M y S&P 500). Recuperan unos 4 puntos sobre el paso de funding; ninguno pasa. Corregido: se descartaba la vela del día de descarga, que aún no ha cerrado |
 | 2026-12-02 | Diagnóstico de la caída máxima: sangrado lento en el lateral de cripto de 2024, repartido entre los siete mercados correlacionados; los stops funcionan. Falta el límite de exposición a BTC del documento de diseño. Cada familia medida sola sobre la base: open interest pasa Deflated Sharpe (97,8%) y PBO (6,7%) y baja la caída a 18,5% |
 | 2026-12-02 | Límite de exposición a BTC (del documento de diseño) implementado y medido: apenas ayuda (caída mínima 17,7% junto a open interest). La exposición neta de la base ya es baja; la caída viene de entrar en tendencias que se apagan |
+| 2026-12-02 | Disparador de entrada en velas de 4 horas (retroceso a la zona de valor y ruptura tras compresión) y stop por estructura, del documento de diseño. El retroceso con stop por ATR baja la caída en las 12 variantes; el stop por estructura la sube. Ninguna combinación baja del 10% sin ver la historia. Hallazgo: la volatilidad real de la base es tres veces la objetivo del 5% |

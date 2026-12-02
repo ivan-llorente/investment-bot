@@ -59,6 +59,11 @@ Report: `reports/story-2-computed-values.md` (and `.json`). Reproduce with `PYTH
 | Baseline + cross-market only | 86.6% | 19.8% | 85.9% | 21.8% | 15.2 |
 | Baseline + BTC exposure limit | 77.0% | 21.2% | 82.6% | 13.1% | 15.0 |
 | Baseline + open interest + BTC exposure limit | 117.9% | 17.7% | 93.3% | 11.9% | 15.1 |
+| Baseline + entry trigger | 77.0% | 27.0% | 61.5% | 24.2% | 11.8 |
+| Baseline + entry trigger + open interest | 137.9% | 27.2% | 74.7% | 16.7% | 11.8 |
+| Baseline + pullback trigger (ATR stop) | 74.4% | 20.3% | 62.3% | 10.7% | 11.8 |
+| Baseline + pullback trigger (ATR stop) + open interest | 134.5% | 17.9% | 81.2% | 4.8% | 11.8 |
+| Baseline + breakout trigger (ATR stop) | 21.4% | 15.8% | 29.0% | 62.3% | 3.9 |
 
 So far the regime filter removes many of the trades that carried the profit, and the funding veto adds little on top. These rows stay as they are; the next families are added on top and measured the same way.
 
@@ -83,3 +88,17 @@ Measured alone on top of the baseline (three extra rows, 444 trials counted in t
 The stacked progression was hiding these effects: the regime filter underneath removes the trades that carried the profit.
 
 **Limit on exposure to BTC (2026-12-02).** This is the design document's portfolio risk control, which was missing from the baseline. It is measured as the sum of every open position's notional times its 60-day beta to BTC, using only closes before the decision day, and capped at 0.15 or 0.30 times equity. Neither figure is in the design document. Both were chosen so the limit actually binds: the baseline's net crypto exposure has a median of 0.08 times equity and a 90th percentile of about 0.3. With 516 trials counted, it barely helps. Alone, it lowers profit and leaves the drawdown at 21.2%. With open interest, it gives the lowest drawdown so far (17.7%), but the Deflated Sharpe falls below 95%. This fits the diagnosis: the drawdown does not come from concentrated exposure but from many small losses on trends that fade.
+
+**Entry trigger and structural stop (2026-12-02).** These are the design document's entry and exit rules, missing from the baseline since story 1. The daily setup (the horizons agree and the filters allow it) only arms the trade. A trigger on 4-hour candles picks the moment, and the trade enters at the next 4-hour open. The design document names two triggers:
+
+- **Pullback to the value zone:** the candle dips to its 20-candle exponential average and closes back on the trend's side.
+- **Breakout after volatility compression:** the close breaks the high or low of the last 20 candles, right after a candle whose 20-candle volatility was in the lowest fifth of the last 20 days.
+
+The structural stop goes behind the lowest low (or highest high) of the last six 4-hour candles, never closer than half a daily ATR. None of these figures is in the design document; they are the usual definitions. The 4-hour candles are built from hourly candles: Binance's archive before Kraken's first hourly candle, Kraken after, with the source on every row in `data/intraday`. Binance's archive is missing two short periods in 2022 (2022-02-26 to 2022-02-28 and 2022-04-01 to 2022-04-02) for some markets; on those days nothing can enter.
+
+- **The structural stop increases risk.** With the pullback trigger, its median distance is 3.8% instead of 12.1%. Positions are about three times larger for the same 1% risk, and 54% of trades end at the stop (16% with the ATR stop). Over the full history it raises the drawdown in all 12 variants.
+- **The pullback trigger with the ATR stop** lowers the full-history drawdown in all 12 variants (median 19.3% to 15.6%) at similar profit (median 91% to 86%). On unseen data, with open interest, the drawdown is 17.9% and the PBO 4.8%. The Deflated Sharpe (81.2%) suffers from the 696 trials counted by then.
+- **The breakout trigger** has the lowest drawdown (full-history median 12.3%), but it trades a quarter as often and earns much less.
+- The last three rows were chosen after seeing the first two, so they are recorded as such and counted as trials.
+
+**What all the steps show (2026-12-02).** No filter, limit or trigger brings the drawdown on unseen data under 10%. The reason found is in the baseline's sizing. The volatility target is 5% a year, but the baseline's realised volatility is 14.6% to 17%, about three times the target. Its drawdown is 1.4 to 1.7 times its realised volatility, which is what the design document's rule of thumb expects. So the strategy behaves as designed, but the target is not being met. The current volatility scale only shrinks new positions, and only after the portfolio's own last 60 days have already been volatile. Ivan decides whether to fix it (see SESSION.md).

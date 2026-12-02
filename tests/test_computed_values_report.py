@@ -31,8 +31,11 @@ def test_the_full_progression_adds_open_interest_and_cross_market_families():
                                            "baseline + funding only", "baseline + open interest only",
                                            "baseline + cross-market only", "baseline + BTC exposure limit",
                                            "baseline + open interest + BTC exposure limit",
-                                           "baseline + entry trigger", "baseline + entry trigger + open interest"]
-    assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48, 48, 96]
+                                           "baseline + entry trigger", "baseline + entry trigger + open interest",
+                                           "baseline + pullback trigger (ATR stop)",
+                                           "baseline + pullback trigger (ATR stop) + open interest",
+                                           "baseline + breakout trigger (ATR stop)"]
+    assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48, 48, 96, 12, 24, 12]
 
 
 def test_hourly_candles_become_four_hour_trigger_bars_by_day_leaving_out_the_unclosed_day(tmp_path):

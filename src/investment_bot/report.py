@@ -362,6 +362,10 @@ STEPS = [
     # The design document's entry: the daily setup arms, a trigger on 4-hour candles picks the moment.
     ("baseline + entry trigger", _TRIGGERS),
     ("baseline + entry trigger + open interest", [{**t, "oi_lookback": n} for t in _TRIGGERS for n in (5, 10)]),
+    # Chosen after seeing the two steps above (structural stops raise the drawdown): each trigger with the ATR stop.
+    ("baseline + pullback trigger (ATR stop)", [{"trigger": "pullback"}]),
+    ("baseline + pullback trigger (ATR stop) + open interest", [{"trigger": "pullback", "oi_lookback": n} for n in (5, 10)]),
+    ("baseline + breakout trigger (ATR stop)", [{"trigger": "breakout"}]),
 ]
 
 

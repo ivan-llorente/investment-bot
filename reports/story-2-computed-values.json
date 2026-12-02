@@ -454,14 +454,212 @@
         "liquidations": 1
       },
       "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "baseline + entry trigger",
+      "variants": 48,
+      "trials_so_far": 564,
+      "specialist_settings": [
+        {
+          "trigger": "pullback",
+          "structural_stop": false
+        },
+        {
+          "trigger": "pullback",
+          "structural_stop": true
+        },
+        {
+          "trigger": "breakout",
+          "structural_stop": false
+        },
+        {
+          "trigger": "breakout",
+          "structural_stop": true
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit",
+        "overfitting is likely (PBO above 20%)"
+      ],
+      "net_profit_unseen": 0.770447,
+      "net_profit_tuning": 1.36441,
+      "max_drawdown_unseen": 0.270157,
+      "deflated_sharpe": 0.614658,
+      "pbo": 0.242063,
+      "trades": 978,
+      "trades_per_month": 11.78459,
+      "costs": {
+        "fees": 11.611162,
+        "slippage": 23.222323,
+        "funding": 17.149498,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "baseline + entry trigger + open interest",
+      "variants": 96,
+      "trials_so_far": 660,
+      "specialist_settings": [
+        {
+          "trigger": "pullback",
+          "structural_stop": false,
+          "oi_lookback": 5
+        },
+        {
+          "trigger": "pullback",
+          "structural_stop": false,
+          "oi_lookback": 10
+        },
+        {
+          "trigger": "pullback",
+          "structural_stop": true,
+          "oi_lookback": 5
+        },
+        {
+          "trigger": "pullback",
+          "structural_stop": true,
+          "oi_lookback": 10
+        },
+        {
+          "trigger": "breakout",
+          "structural_stop": false,
+          "oi_lookback": 5
+        },
+        {
+          "trigger": "breakout",
+          "structural_stop": false,
+          "oi_lookback": 10
+        },
+        {
+          "trigger": "breakout",
+          "structural_stop": true,
+          "oi_lookback": 5
+        },
+        {
+          "trigger": "breakout",
+          "structural_stop": true,
+          "oi_lookback": 10
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit"
+      ],
+      "net_profit_unseen": 1.378794,
+      "net_profit_tuning": 1.200569,
+      "max_drawdown_unseen": 0.271983,
+      "deflated_sharpe": 0.747477,
+      "pbo": 0.166667,
+      "trades": 978,
+      "trades_per_month": 11.78459,
+      "costs": {
+        "fees": 11.249235,
+        "slippage": 22.498469,
+        "funding": 15.326216,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "baseline + pullback trigger (ATR stop)",
+      "variants": 12,
+      "trials_so_far": 672,
+      "specialist_settings": [
+        {
+          "trigger": "pullback"
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit"
+      ],
+      "net_profit_unseen": 0.744271,
+      "net_profit_tuning": 0.870642,
+      "max_drawdown_unseen": 0.203432,
+      "deflated_sharpe": 0.622853,
+      "pbo": 0.107143,
+      "trades": 978,
+      "trades_per_month": 11.78459,
+      "costs": {
+        "fees": 11.611162,
+        "slippage": 23.222323,
+        "funding": 17.149498,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "baseline + pullback trigger (ATR stop) + open interest",
+      "variants": 24,
+      "trials_so_far": 696,
+      "specialist_settings": [
+        {
+          "trigger": "pullback",
+          "oi_lookback": 5
+        },
+        {
+          "trigger": "pullback",
+          "oi_lookback": 10
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit"
+      ],
+      "net_profit_unseen": 1.345372,
+      "net_profit_tuning": 0.949789,
+      "max_drawdown_unseen": 0.179427,
+      "deflated_sharpe": 0.812378,
+      "pbo": 0.047619,
+      "trades": 978,
+      "trades_per_month": 11.78459,
+      "costs": {
+        "fees": 11.249235,
+        "slippage": 22.498469,
+        "funding": 15.326216,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "baseline + breakout trigger (ATR stop)",
+      "variants": 12,
+      "trials_so_far": 708,
+      "specialist_settings": [
+        {
+          "trigger": "breakout"
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit",
+        "overfitting is likely (PBO above 20%)"
+      ],
+      "net_profit_unseen": 0.214255,
+      "net_profit_tuning": 0.288148,
+      "max_drawdown_unseen": 0.158131,
+      "deflated_sharpe": 0.290273,
+      "pbo": 0.623016,
+      "trades": 326,
+      "trades_per_month": 3.928197,
+      "costs": {
+        "fees": 3.793626,
+        "slippage": 7.587253,
+        "funding": 8.291143,
+        "liquidations": 0
+      },
+      "period": "2020-01-01 to 2026-12-01"
     }
   ],
   "provenance": {
     "data_manifests_sha256": {
       "data/binance/manifest.json": "9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f",
+      "data/intraday/manifest.json": "f4d2f46b80f6707563ba41c81ccb5eee72f3791a29bc69291464afcc6fd9a109",
       "data/kraken/manifest.json": "534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb",
       "data/macro/manifest.json": "d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774"
     },
-    "code_sha256": "29d121cb5675f35972c565afb5118cf681a61989a4c63c7bbf5d686f58ba3352"
+    "code_sha256": "64857e6131e2bb6330433cb850f432b3b8fd13741817b355acc88ece7a938b88"
   }
 }
