@@ -3,64 +3,64 @@
   "months": "2019-09 to 2026-11",
   "files": {
     "BTCUSDT_1d.csv": {
-      "rows": 2496,
-      "sha256": "6bfec1fde02edcb0a45934fabeb85e947ad99565486e52b8ad5a3cc59279e42e"
+      "rows": 2526,
+      "sha256": "313a5689c2a4f014da0fef277d98591839e56d834bc16fda8f35f2131aaef859"
     },
     "BTCUSDT_funding.csv": {
       "rows": 7578,
       "sha256": "912b699cb20d52eebff4be6932e387bbe2c32f9a37d9b26f69a083be799dada6"
     },
     "SOLUSDT_1d.csv": {
-      "rows": 2234,
-      "sha256": "6ef84e8e5bdf7f742a3105d00e8817d7d0a31e6ab485cb46f9230e562d814877"
+      "rows": 2264,
+      "sha256": "58fa8a1c2bac02cf044fba15bbbdf370a4c5eb89eef2a5f6c3e623dfd4cfa860"
     },
     "SOLUSDT_funding.csv": {
       "rows": 6883,
       "sha256": "196089a192faf855bdba83e33f25d96c2551833947689713afd95d2b8897fc13"
     },
     "LINKUSDT_1d.csv": {
-      "rows": 2480,
-      "sha256": "449e6903f67993701d0a10350bf2e13115731104b37a60d99deda0eff143a0f6"
+      "rows": 2510,
+      "sha256": "0704d33cc679c8da692e39c24ddf8f6ff0d006118a7a4b7d64c7d0a091cf64ad"
     },
     "LINKUSDT_funding.csv": {
       "rows": 7529,
       "sha256": "7f039913b24d8613061b302621297791c8347fd0fd6f1d7f3644ac31e0cf358f"
     },
     "NEARUSDT_1d.csv": {
-      "rows": 2203,
-      "sha256": "1caf764779d2527c6aeb1760e6decddd2f8d94d1d614a457e40962f45e37cafe"
+      "rows": 2233,
+      "sha256": "4038d9cb2e965f765bf816dab294615378e549c2074be0cedbaa89860e30e0ae"
     },
     "NEARUSDT_funding.csv": {
       "rows": 6715,
       "sha256": "8c9cd1b8c0ee8b17906da16a5e7e60400ec9a7a43e5992ceb6455ab471940e7d"
     },
     "XRPUSDT_1d.csv": {
-      "rows": 2486,
-      "sha256": "db96246707f7b3f671a54b8a0e646a0c3feb108aead8ab2815fc8cea82c7e2be"
+      "rows": 2516,
+      "sha256": "dbe4718e124596ebc4fc1928709c8febebae1f43cb5c886fd585af4c354cc7f1"
     },
     "XRPUSDT_funding.csv": {
       "rows": 7562,
       "sha256": "9d731c1c4a78eb2c639a5d6a29d5cfceec9767f833925eeb7b35d46114514814"
     },
     "XLMUSDT_1d.csv": {
-      "rows": 2472,
-      "sha256": "be4c201ac96feb8925d737d0c63eedca3e25b734dad5834ffee9fa7b4156331e"
+      "rows": 2502,
+      "sha256": "61327fd2362d139ddcd5d1e7504c89dbedd8d4979e6a35174aa1210c72caf871"
     },
     "XLMUSDT_funding.csv": {
       "rows": 7522,
       "sha256": "8229f55fddf279a80f3b5ab10472be0df9486f2db6cdd4a2ba8d241f67c90976"
     },
     "AAVEUSDT_1d.csv": {
-      "rows": 2207,
-      "sha256": "d2f8dff085a4d73221c71f8ca738f8142cc7af90b3d0f8ace0744fe82cf93018"
+      "rows": 2237,
+      "sha256": "0bff61536850479acf1b86ab468e1cf4a737b211942b2f26d66788b66e0321b0"
     },
     "AAVEUSDT_funding.csv": {
       "rows": 6710,
       "sha256": "644a3a591f9cdb7ef154f4eaeaaae684a92b89eaa6b42929f1dd033732209d3e"
     },
     "PAXGUSDT_1d.csv": {
-      "rows": 584,
-      "sha256": "18f49009a72e71060b1129f22a600c2a64d50a4fce33badc53840e33c08bd60e"
+      "rows": 614,
+      "sha256": "b5ec0e950cdab9f77b637d28c6f858b3dafde9d8346581b6a916cd67188dbc4b"
     },
     "PAXGUSDT_funding.csv": {
       "rows": 3681,

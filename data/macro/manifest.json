@@ -1,0 +1,20 @@
+{
+  "source": "Cboe and FRED",
+  "files": {
+    "vix.csv": {
+      "rows": 9328,
+      "sha256": "486c8969771583342d9c28a0b31ea9711504277d1dde01c507b6344636768123",
+      "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+    },
+    "vix3m.csv": {
+      "rows": 4327,
+      "sha256": "e90b248c73e235e18f6e10f3ea4ec19b55f0c623d0644940aa79343814e57392",
+      "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX3M_History.csv"
+    },
+    "sp500.csv": {
+      "rows": 2608,
+      "sha256": "b3f93f1861f9440198e64868adedc78f2cbc0a8f3ef97211bfbf79ce61ae8b2c",
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
+    }
+  }
+}
