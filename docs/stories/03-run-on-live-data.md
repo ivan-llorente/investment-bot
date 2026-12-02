@@ -25,7 +25,7 @@ Next to them runs the same strategy without any computed value (the pullback tri
 - **Scenario: an entry is filled at the next open.** Given a pullback trigger on the candle that closes at 12:00, when the bot enters, then the simulated fill is the price at 12:00 on Kraken plus the slippage assumption, and the taker fee is charged.
 - **Scenario: funding is the funding Kraken really charged.** Given a long position held while Kraken's hourly funding is positive, when the position is closed, then the simulated result subtracts the funding Kraken actually published for those hours, not an estimate.
 - **Scenario: the slippage assumption is checked.** Given an entry at 12:00, when it is simulated, then the record also keeps Kraken's best bid and ask at that moment, so that the 0.10% slippage assumption can be compared with the real spread.
-- **Scenario: an order below Kraken's minimum is flagged.** Given a simulated capital of EUR 100 and a position of EUR 2.20 in BTC, when the entry is simulated, then the trade is recorded and marked "below Kraken's minimum order", so that the problem for live trading is measured, not hidden.
+- **Scenario: an order below Kraken's minimum is flagged.** Given a simulated capital of EUR 1,000 and a position in a market whose size is below Kraken's minimum order, when the entry is simulated, then the trade is recorded and marked "below Kraken's minimum order", so that the problem for live trading is measured, not hidden.
 
 ### Rule 3 — Without fresh data, no new position is opened, and Ivan is told
 
