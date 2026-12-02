@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** Ivan decide si se corrige la volatilidad objetivo de la estrategia base. La regla de la historia 1 fija un 5% anual, pero la volatilidad real es del 14,6–17%, porque el ajuste solo reduce las posiciones nuevas y llega tarde. Con la volatilidad en su objetivo, la caída esperada rondaría el 7–9%. Corregirlo cambia la base de la historia 1 y cuenta como intento nuevo. Después: decidir qué familias y disparadores se quedan (open interest y retroceso con stop por ATR son los mejores).
+- **Siguiente paso:** con la volatilidad objetivo corregida, la entrada por retroceso (con stop por ATR) y open interest dan una caída del 8,1% y un PBO del 8,7%, con veredicto «no concluyente» (Deflated Sharpe del 88% con 696 intentos). Ivan decide qué valores calculados siguen: régimen alcista/bajista, volumen, RSI en varias temporalidades, volatilidad implícita de cripto (DVOL).
 
 ## Proceso acordado
 
@@ -63,3 +63,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Diagnóstico de la caída máxima: sangrado lento en el lateral de cripto de 2024, repartido entre los siete mercados correlacionados; los stops funcionan. Falta el límite de exposición a BTC del documento de diseño. Cada familia medida sola sobre la base: open interest pasa Deflated Sharpe (97,8%) y PBO (6,7%) y baja la caída a 18,5% |
 | 2026-12-02 | Límite de exposición a BTC (del documento de diseño) implementado y medido: apenas ayuda (caída mínima 17,7% junto a open interest). La exposición neta de la base ya es baja; la caída viene de entrar en tendencias que se apagan |
 | 2026-12-02 | Disparador de entrada en velas de 4 horas (retroceso a la zona de valor y ruptura tras compresión) y stop por estructura, del documento de diseño. El retroceso con stop por ATR baja la caída en las 12 variantes; el stop por estructura la sube. Ninguna combinación baja del 10% sin ver la historia. Hallazgo: la volatilidad real de la base es tres veces la objetivo del 5% |
+| 2026-12-02 | Volatilidad objetivo corregida (aprobado por Ivan): el tamaño se calcula con la volatilidad prevista de la cartera. La volatilidad real baja al 5,6–7,2%. La base sola ya casi no gana; con la entrada por retroceso y open interest, la caída baja al 8,1% y el PBO al 8,7%. Veredicto: no concluyente |

@@ -8,36 +8,36 @@ Figures on unseen data come from combinatorial purged cross-validation (median o
 
 | Measure | Value | Limit |
 | --- | --- | --- |
-| Net profit on unseen data | 88.7% | above 0 |
-| Net profit on tuning data (mean) | 72.9% | for comparison |
-| Maximum drawdown on unseen data | 21.7% | at most 10.0% |
-| Deflated Sharpe confidence | 94.3% | at least 95.0% |
-| Probability of backtest overfitting | 20.6% | at most 20.0% |
-| Trades | 1263 | |
-| Trades per month | 15.2 | |
-| Costs paid (EUR, from EUR 100) | fees 7.49, slippage 14.97, funding 13.47, liquidations 1 | |
+| Net profit on unseen data | 4.7% | above 0 |
+| Net profit on tuning data (mean) | 21.2% | for comparison |
+| Maximum drawdown on unseen data | 16.6% | at most 10.0% |
+| Deflated Sharpe confidence | 40.1% | at least 95.0% |
+| Probability of backtest overfitting | 55.2% | at most 20.0% |
+| Trades | 945 | |
+| Trades per month | 11.4 | |
+| Costs paid (EUR, from EUR 100) | fees 4.76, slippage 9.52, funding 5.09, liquidations 1 | |
 | Period | 2020-01-01 to 2026-12-01 | |
 
 ## Markets (for information only)
 
 | Market | Net profit | Trades | Trades per month | Fees + slippage + funding (EUR) | Period | Price sources | Funding sources |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PF_XBTUSD | 13.4% | 190 | 2.3 | 6.59 | 2020-01-01 to 2026-12-01 | binance-usdm: 2020-01-01 to 2022-03-22; kraken: 2022-03-23 to 2026-12-02 | binance-usdm: 2020-01-01 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
-| PF_SOLUSD | 27.6% | 143 | 1.9 | 4.42 | 2020-09-14 to 2026-12-01 | binance-usdm: 2020-09-14 to 2022-03-22; kraken: 2022-03-23 to 2026-12-02 | binance-usdm: 2020-09-14 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
-| PF_LINKUSD | 6.8% | 187 | 2.3 | 3.38 | 2020-01-17 to 2026-12-01 | binance-usdm: 2020-01-17 to 2022-03-22; kraken: 2022-03-23 to 2026-12-02 | binance-usdm: 2020-01-17 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
-| PF_NEARUSD | 5.0% | 149 | 2.0 | 2.64 | 2020-10-15 to 2026-12-01 | binance-usdm: 2020-10-15 to 2022-06-12; kraken: 2022-06-13 to 2026-12-02 | binance-usdm: 2020-10-15 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
-| PF_XRPUSD | 15.8% | 191 | 2.3 | 4.73 | 2020-01-06 to 2026-12-01 | binance-usdm: 2020-01-06 to 2022-03-22; kraken: 2022-03-23 to 2026-12-02 | binance-usdm: 2020-01-06 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
-| PF_XLMUSD | 40.8% | 170 | 2.1 | 5.05 | 2020-01-20 to 2026-12-01 | binance-usdm: 2020-01-20 to 2022-07-05; kraken: 2022-07-06 to 2026-12-02 | binance-usdm: 2020-01-20 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
-| PF_AAVEUSD | -3.1% | 151 | 2.1 | 2.32 | 2020-10-16 to 2026-12-01 | binance-usdm: 2020-10-16 to 2022-06-26; kraken: 2022-06-27 to 2026-12-02 | binance-usdm: 2020-10-16 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
-| PF_PAXGUSD | 0.2% | 82 | 2.1 | 6.80 | 2023-08-16 to 2026-12-01 | kraken: 2023-08-16 to 2026-12-02 | kraken mark/spot reconstruction: 2023-08-16 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
+| PF_XBTUSD | 14.6% | 156 | 1.9 | 5.22 | 2020-01-01 to 2026-12-01 | binance-usdm: 2020-01-01 to 2022-03-22; kraken: 2022-03-23 to 2026-12-02 | binance-usdm: 2020-01-01 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
+| PF_SOLUSD | 25.8% | 119 | 1.6 | 2.89 | 2020-09-14 to 2026-12-01 | binance-usdm: 2020-09-14 to 2022-03-22; kraken: 2022-03-23 to 2026-12-02 | binance-usdm: 2020-09-14 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
+| PF_LINKUSD | 0.0% | 140 | 1.7 | 1.75 | 2020-01-17 to 2026-12-01 | binance-usdm: 2020-01-17 to 2022-03-22; kraken: 2022-03-23 to 2026-12-02 | binance-usdm: 2020-01-17 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
+| PF_NEARUSD | 1.7% | 112 | 1.5 | 1.72 | 2020-10-15 to 2026-12-01 | binance-usdm: 2020-10-15 to 2022-06-12; kraken: 2022-06-13 to 2026-12-02 | binance-usdm: 2020-10-15 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
+| PF_XRPUSD | -9.1% | 128 | 1.5 | 1.64 | 2020-01-06 to 2026-12-01 | binance-usdm: 2020-01-06 to 2022-03-22; kraken: 2022-03-23 to 2026-12-02 | binance-usdm: 2020-01-06 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
+| PF_XLMUSD | -3.2% | 113 | 1.4 | 1.57 | 2020-01-20 to 2026-12-01 | binance-usdm: 2020-01-20 to 2022-07-05; kraken: 2022-07-06 to 2026-12-02 | binance-usdm: 2020-01-20 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
+| PF_AAVEUSD | -7.3% | 103 | 1.4 | 0.99 | 2020-10-16 to 2026-12-01 | binance-usdm: 2020-10-16 to 2022-06-26; kraken: 2022-06-27 to 2026-12-02 | binance-usdm: 2020-10-16 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
+| PF_PAXGUSD | 7.2% | 74 | 1.9 | 3.59 | 2023-08-16 to 2026-12-01 | kraken: 2023-08-16 to 2026-12-02 | kraken mark/spot reconstruction: 2023-08-16 to 2025-11-25; kraken: 2025-11-26 to 2026-12-02 |
 
 ## What produced this report
 
-- Variants tried: 12; representative variant: `{"horizons": [10, 42, 126], "stop_atr": 4.0, "trail_atr": 4.0, "atr_period": 20, "time_exit_days": 20}`
+- Variants tried: 12; representative variant: `{"horizons": [10, 42, 126], "stop_atr": 3.0, "trail_atr": 4.0, "atr_period": 20, "time_exit_days": 20}`
 - Costs: `{"taker_fee": 0.0005, "slippage": 0.001}`; risk rules: `{"risk_per_trade": 0.01, "max_leverage": 2.0, "volatility_target": 0.05, "volatility_window": 60, "btc_exposure_limit": null, "beta_window": 60, "btc_symbol": "PF_XBTUSD"}`
 - Cross-validation: `{"groups": 6, "test_groups": 2, "purge_days": 20, "embargo_days": 5}`; PBO blocks: 10
-- Code: `64857e6131e2bb6330433cb850f432b3b8fd13741817b355acc88ece7a938b88`
+- Code: `8965fac2574fdf1539521b9049b7fa529f8e493780350da65c52313c6ecb7a30`
 - Data `data/binance/manifest.json`: `9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f`
-- Data `data/intraday/manifest.json`: `f4d2f46b80f6707563ba41c81ccb5eee72f3791a29bc69291464afcc6fd9a109`
-- Data `data/kraken/manifest.json`: `534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb`
-- Data `data/macro/manifest.json`: `d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774`
+- Data `data/intraday/manifest.json`: `1f41d95e859b47495b9a65cb32f162728487f8ea81d05af044caa084034aea2e`
+- Data `data/kraken/manifest.json`: `34d7367d9de1805c8a0594593bf6cd5f7b851c9ec40531050437e54191b16712`
+- Data `data/macro/manifest.json`: `95b7efcde8819dc966356477258a5524f52a35c6bd542a2391745ad895a16a62`

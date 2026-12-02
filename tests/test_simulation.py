@@ -245,3 +245,21 @@ def test_on_the_entry_day_only_the_candles_after_the_entry_can_hit_the_stop():
                       intraday=triggered(bars, {8: (2, lows)}))
 
     assert result.trades[0].exit_reason != "stop" or result.trades[0].exit_day != day(8)
+
+
+def test_entries_are_sized_so_the_forecast_volatility_of_the_portfolio_stays_on_its_annual_target():
+    bars, price = [], 100.0
+    for i in range(50):
+        o = price
+        price = price * (1.02 if i % 2 else 1 / 1.02)
+        bars.append(Bar(day(i), o, max(o, price), min(o, price), price))
+    late = type("Late", (), {"__call__": lambda self, closes, horizons: 1 if len(closes) > 30 else 0})()
+    wide = TrendParams(horizons=(1,), stop_atr=50.0, trail_atr=50.0, atr_period=2, time_exit_days=1000)
+
+    generous = RiskRules(risk_per_trade=0.5)  # so that only the volatility target limits the size
+
+    result = simulate({"TEST": market(bars)}, wide, generous, NO_COSTS, 100.0, signal=late)
+
+    trade = result.trades[0]
+    daily_vol = 0.0198  # returns of +2% and -1.96%
+    assert trade.quantity * trade.entry_price / 100.0 * daily_vol == pytest.approx(0.05 / 365 ** 0.5, rel=0.05)

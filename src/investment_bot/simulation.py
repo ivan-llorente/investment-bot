@@ -20,7 +20,7 @@ from investment_bot.strategy import (
     average_true_range,
     direction,
     position_size,
-    volatility_scale,
+    volatility_room,
 )
 
 
@@ -133,12 +133,12 @@ def simulate(
         closed.append(trade)
         del open_trades[trade.symbol]
 
-    def returns_before(symbol: str, today: str) -> dict[str, float]:
+    def returns_before(symbol: str, today: str, window: int | None = None) -> dict[str, float]:
         """Daily returns by day, closed before today (markets are processed one after another each day)."""
         h = history[symbol]
         days_, closes = h["day"], h["close"]
         end = len(days_) - (1 if days_ and days_[-1] == today else 0)
-        start = max(1, end - rules.beta_window)
+        start = max(1, end - (window or rules.beta_window))
         return {days_[i]: closes[i] / closes[i - 1] - 1 for i in range(start, end)}
 
     def beta_to_btc(symbol: str, today: str) -> float:
@@ -164,6 +164,22 @@ def simulate(
         direction_ = 1 if per_unit > 0 else -1
         return max(0.0, (rules.btc_exposure_limit * equity - direction_ * net) / abs(per_unit))
 
+    def vol_room(symbol: str, side: int, price: float, today: str) -> float:
+        """Room left by the portfolio's volatility target, forecast from the last days' returns."""
+        held = [s_ for s_ in open_trades if s_ != symbol]
+        series = {s_: returns_before(s_, today, rules.volatility_window) for s_ in held + [symbol]}
+        common = sorted(set.intersection(*(set(r) for r in series.values())))
+        if len(common) < 20:
+            return math.inf
+        aligned = {s_: [r[d] for d in common] for s_, r in series.items()}
+
+        def price_before(s_: str) -> float:
+            h = history[s_]
+            return h["close"][-2] if h["day"] and h["day"][-1] == today else h["close"][-1]
+
+        existing = {s_: open_trades[s_].side * open_trades[s_].quantity * price_before(s_) / equity for s_ in held}
+        return volatility_room(existing, aligned, symbol, side * price / equity, rules)
+
     armed: dict[str, tuple] = {}  # symbol -> (side, atr, opinions): daily setup waiting for its trigger
 
     def open_position(symbol, side, atr, opinions, price, day, time, swing):
@@ -173,8 +189,7 @@ def simulate(
             stop = min(swing, price - 0.5 * atr) if side > 0 else max(swing, price + 0.5 * atr)
         gross = sum(t.quantity * t.entry_price for t in open_trades.values())
         room = max(0.0, equity * rules.max_leverage - gross) / price
-        scale = volatility_scale([e for _, e in equity_curve], rules)
-        qty = min(position_size(equity, price, stop, rules) * scale * multiplier, room)
+        qty = min(position_size(equity, price, stop, rules) * multiplier, room, vol_room(symbol, side, price, day))
         if rules.btc_exposure_limit is not None:
             qty = min(qty, btc_room(symbol, side, price, day))
         if qty <= 0:

@@ -81,12 +81,29 @@ def position_size(equity: float, entry: float, stop: float, rules: RiskRules) ->
     return min(by_risk, by_leverage)
 
 
-def volatility_scale(equity: list[float], rules: RiskRules) -> float:
-    """Factor applied to new positions so the portfolio's recent volatility does not exceed its target."""
-    recent = equity[-(rules.volatility_window + 1):]
-    returns = [recent[i] / recent[i - 1] - 1 for i in range(1, len(recent)) if recent[i - 1] > 0]
-    if len(returns) < 20:
-        return 1.0
-    realised = statistics.pstdev(returns)
-    target = rules.volatility_target / math.sqrt(252)
-    return 1.0 if realised <= target else target / realised
+def volatility_room(existing: dict[str, float], returns: dict[str, list[float]], candidate: str,
+                    weight_per_unit: float, rules: RiskRules) -> float:
+    """Largest quantity of a new position that keeps the portfolio's forecast volatility within its target.
+
+    `existing` holds each open position's signed notional as a fraction of equity, `returns` each market's
+    recent daily returns aligned by day, and `weight_per_unit` the signed fraction of equity one unit of the
+    new position adds. The forecast is the portfolio's volatility over those recent returns; crypto trades
+    every day, so the annual target is spread over 365 days.
+    """
+    def cov(a: str, b: str) -> float:
+        x, y = returns[a], returns[b]
+        mx, my = statistics.fmean(x), statistics.fmean(y)
+        return statistics.fmean((p - mx) * (q - my) for p, q in zip(x, y))
+
+    target = (rules.volatility_target / math.sqrt(365)) ** 2
+    held = list(existing)
+    now = sum(existing[a] * existing[b] * cov(a, b) for a in held for b in held)
+    a = weight_per_unit ** 2 * cov(candidate, candidate)
+    b = 2 * weight_per_unit * sum(existing[h] * cov(h, candidate) for h in held)
+    c = now - target
+    if a <= 0:
+        return math.inf if b <= 0 and c <= 0 else 0.0
+    disc = b * b - 4 * a * c
+    if disc < 0:
+        return 0.0
+    return max(0.0, (-b + math.sqrt(disc)) / (2 * a))

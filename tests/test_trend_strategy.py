@@ -47,15 +47,35 @@ def test_twelve_variants_are_tried():
     assert TrendParams() in all_variants
 
 
-def test_new_positions_shrink_when_the_portfolio_has_been_more_volatile_than_its_target():
-    from investment_bot.strategy import volatility_scale
+SWINGS = [0.02 if i % 2 else -0.02 for i in range(60)]  # daily volatility of 2%
+DAILY_TARGET = 0.05 / 365 ** 0.5
 
-    calm = [100.0 * (1.0001 ** i) for i in range(61)]
-    swings = [100.0 * (1.02 if i % 2 else 0.98) for i in range(61)]
-    rules = RiskRules()
 
-    assert volatility_scale(calm, rules) == 1.0
-    assert volatility_scale(swings, rules) < 0.2
+def test_a_new_position_is_capped_so_the_forecast_volatility_of_the_portfolio_stays_on_target():
+    from investment_bot.strategy import volatility_room
+
+    units = volatility_room({}, {"A": SWINGS}, "A", weight_per_unit=0.01, rules=RiskRules())
+
+    assert units * 0.01 * 0.02 == pytest.approx(DAILY_TARGET)
+
+
+def test_no_room_when_a_position_that_moves_the_same_way_already_uses_the_target():
+    from investment_bot.strategy import volatility_room
+
+    held = DAILY_TARGET / 0.02
+    units = volatility_room({"B": held}, {"A": SWINGS, "B": SWINGS}, "A", weight_per_unit=0.01, rules=RiskRules())
+
+    assert units == pytest.approx(0.0, abs=1e-6)
+
+
+def test_a_position_that_offsets_the_portfolio_gets_more_room():
+    from investment_bot.strategy import volatility_room
+
+    held = DAILY_TARGET / 0.02
+    opposite = [-r for r in SWINGS]
+    units = volatility_room({"B": held}, {"A": SWINGS, "B": opposite}, "A", weight_per_unit=0.01, rules=RiskRules())
+
+    assert units * 0.01 == pytest.approx(2 * held)
 
 
 def test_the_volatility_target_follows_from_the_live_loss_limit():

@@ -5,17 +5,17 @@
       "drawdown above the 10% live loss limit",
       "overfitting is likely (PBO above 20%)"
     ],
-    "net_profit_unseen": 0.886537,
-    "net_profit_tuning": 0.728546,
-    "max_drawdown_unseen": 0.217357,
-    "deflated_sharpe": 0.943488,
-    "pbo": 0.206349,
-    "trades": 1263,
-    "trades_per_month": 15.21875,
+    "net_profit_unseen": 0.047309,
+    "net_profit_tuning": 0.212429,
+    "max_drawdown_unseen": 0.165876,
+    "deflated_sharpe": 0.400594,
+    "pbo": 0.551587,
+    "trades": 945,
+    "trades_per_month": 11.386951,
     "costs": {
-      "fees": 7.485503,
-      "slippage": 14.971005,
-      "funding": 13.474552,
+      "fees": 4.759075,
+      "slippage": 9.518151,
+      "funding": 5.094848,
       "liquidations": 1
     },
     "period": "2020-01-01 to 2026-12-01",
@@ -25,7 +25,7 @@
         42,
         126
       ],
-      "stop_atr": 4.0,
+      "stop_atr": 3.0,
       "trail_atr": 4.0,
       "atr_period": 20,
       "time_exit_days": 20
@@ -33,13 +33,13 @@
   },
   "markets": {
     "PF_XBTUSD": {
-      "net_profit": 0.133956,
-      "trades": 190,
-      "trades_per_month": 2.28944,
+      "net_profit": 0.145855,
+      "trades": 156,
+      "trades_per_month": 1.879751,
       "costs": {
-        "fees": 1.316963,
-        "slippage": 2.633927,
-        "funding": 2.639688,
+        "fees": 1.004007,
+        "slippage": 2.008014,
+        "funding": 2.203235,
         "liquidations": 0
       },
       "period": "2020-01-01 to 2026-12-01",
@@ -53,13 +53,13 @@
       }
     },
     "PF_SOLUSD": {
-      "net_profit": 0.276252,
-      "trades": 143,
-      "trades_per_month": 1.918273,
+      "net_profit": 0.257897,
+      "trades": 119,
+      "trades_per_month": 1.596325,
       "costs": {
-        "fees": 0.605235,
-        "slippage": 1.21047,
-        "funding": 2.603466,
+        "fees": 0.341703,
+        "slippage": 0.683406,
+        "funding": 1.863206,
         "liquidations": 0
       },
       "period": "2020-09-14 to 2026-12-01",
@@ -73,13 +73,13 @@
       }
     },
     "PF_LINKUSD": {
-      "net_profit": 0.068229,
-      "trades": 187,
-      "trades_per_month": 2.267654,
+      "net_profit": 0.000417,
+      "trades": 140,
+      "trades_per_month": 1.697709,
       "costs": {
-        "fees": 0.731243,
-        "slippage": 1.462487,
-        "funding": 1.187068,
+        "fees": 0.467582,
+        "slippage": 0.935164,
+        "funding": 0.345861,
         "liquidations": 0
       },
       "period": "2020-01-17 to 2026-12-01",
@@ -93,13 +93,13 @@
       }
     },
     "PF_NEARUSD": {
-      "net_profit": 0.049821,
-      "trades": 149,
-      "trades_per_month": 2.026447,
+      "net_profit": 0.016706,
+      "trades": 112,
+      "trades_per_month": 1.523235,
       "costs": {
-        "fees": 0.543503,
-        "slippage": 1.087007,
-        "funding": 1.008222,
+        "fees": 0.350354,
+        "slippage": 0.700708,
+        "funding": 0.670471,
         "liquidations": 0
       },
       "period": "2020-10-15 to 2026-12-01",
@@ -113,13 +113,13 @@
       }
     },
     "PF_XRPUSD": {
-      "net_profit": 0.158039,
-      "trades": 191,
-      "trades_per_month": 2.306054,
+      "net_profit": -0.091122,
+      "trades": 128,
+      "trades_per_month": 1.545418,
       "costs": {
-        "fees": 0.959554,
-        "slippage": 1.919109,
-        "funding": 1.854463,
+        "fees": 0.448152,
+        "slippage": 0.896303,
+        "funding": 0.297585,
         "liquidations": 1
       },
       "period": "2020-01-06 to 2026-12-01",
@@ -133,13 +133,13 @@
       }
     },
     "PF_XLMUSD": {
-      "net_profit": 0.408149,
-      "trades": 170,
-      "trades_per_month": 2.063971,
+      "net_profit": -0.032211,
+      "trades": 113,
+      "trades_per_month": 1.371934,
       "costs": {
-        "fees": 0.940068,
-        "slippage": 1.880137,
-        "funding": 2.227485,
+        "fees": 0.44966,
+        "slippage": 0.899319,
+        "funding": 0.218849,
         "liquidations": 0
       },
       "period": "2020-01-20 to 2026-12-01",
@@ -153,13 +153,13 @@
       }
     },
     "PF_AAVEUSD": {
-      "net_profit": -0.03082,
-      "trades": 151,
-      "trades_per_month": 2.054565,
+      "net_profit": -0.07268,
+      "trades": 103,
+      "trades_per_month": 1.401458,
       "costs": {
-        "fees": 0.550523,
-        "slippage": 1.101047,
-        "funding": 0.671951,
+        "fees": 0.287492,
+        "slippage": 0.574983,
+        "funding": 0.132021,
         "liquidations": 0
       },
       "period": "2020-10-16 to 2026-12-01",
@@ -173,13 +173,13 @@
       }
     },
     "PF_PAXGUSD": {
-      "net_profit": 0.002371,
-      "trades": 82,
-      "trades_per_month": 2.074709,
+      "net_profit": 0.071998,
+      "trades": 74,
+      "trades_per_month": 1.872298,
       "costs": {
-        "fees": 1.838411,
-        "slippage": 3.676822,
-        "funding": 1.282208,
+        "fees": 1.410126,
+        "slippage": 2.820252,
+        "funding": -0.63638,
         "liquidations": 0
       },
       "period": "2023-08-16 to 2026-12-01",
@@ -224,10 +224,10 @@
   "provenance": {
     "data_manifests_sha256": {
       "data/binance/manifest.json": "9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f",
-      "data/intraday/manifest.json": "f4d2f46b80f6707563ba41c81ccb5eee72f3791a29bc69291464afcc6fd9a109",
-      "data/kraken/manifest.json": "534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb",
-      "data/macro/manifest.json": "d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774"
+      "data/intraday/manifest.json": "1f41d95e859b47495b9a65cb32f162728487f8ea81d05af044caa084034aea2e",
+      "data/kraken/manifest.json": "34d7367d9de1805c8a0594593bf6cd5f7b851c9ec40531050437e54191b16712",
+      "data/macro/manifest.json": "95b7efcde8819dc966356477258a5524f52a35c6bd542a2391745ad895a16a62"
     },
-    "code_sha256": "64857e6131e2bb6330433cb850f432b3b8fd13741817b355acc88ece7a938b88"
+    "code_sha256": "8965fac2574fdf1539521b9049b7fa529f8e493780350da65c52313c6ecb7a30"
   }
 }

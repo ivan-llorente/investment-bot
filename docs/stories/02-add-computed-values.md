@@ -102,3 +102,14 @@ The structural stop goes behind the lowest low (or highest high) of the last six
 - The last three rows were chosen after seeing the first two, so they are recorded as such and counted as trials.
 
 **What all the steps show (2026-12-02).** No filter, limit or trigger brings the drawdown on unseen data under 10%. The reason found is in the baseline's sizing. The volatility target is 5% a year, but the baseline's realised volatility is 14.6% to 17%, about three times the target. Its drawdown is 1.4 to 1.7 times its realised volatility, which is what the design document's rule of thumb expects. So the strategy behaves as designed, but the target is not being met. The current volatility scale only shrinks new positions, and only after the portfolio's own last 60 days have already been volatile. Ivan decides whether to fix it (see SESSION.md).
+
+**Volatility target fixed (2026-12-02, approved by Ivan).** Each new position is now sized so that the portfolio's forecast volatility stays within 5% a year. The forecast uses the covariance of the last 60 days of daily returns of the open positions plus the new one, spread over 365 days because crypto trades every day. Before, only new positions shrank, and only after the portfolio had already been volatile. Realised volatility falls from 14.6–17% to 5.6–7.2%. This changes the baseline of story 1, so every row was measured again (`reports/story-2-computed-values.md`; trials are counted as before).
+
+| Step | Net profit unseen | Max drawdown unseen | Deflated Sharpe | PBO | Trades per month |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | 4.7% | 16.6% | 40.1% | 55.2% | 11.4 |
+| Baseline + open interest only | 26.5% | 9.5% | 71.0% | 33.3% | 12.4 |
+| Baseline + pullback trigger (ATR stop) | 48.4% | 8.8% | 88.2% | 14.7% | 9.7 |
+| Baseline + pullback trigger (ATR stop) + open interest | 52.1% | 8.1% | 88.1% | 8.7% | 10.0 |
+
+With the target actually met, the baseline alone earns almost nothing. The pullback trigger is what makes the difference: for the first time, a configuration has its drawdown under 10% and passes the PBO. Its verdict is "inconclusive": the Deflated Sharpe (88%) is below 95% after 696 trials, and these rows were chosen after seeing earlier steps. The full table is in the report.
