@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** Ivan prepara el servidor, Tailscale, Telegram y el aviso de inactividad (guía: https://claude.ai/artifact/M5zzcXZjYYYP2omqfwyyNR) para arrancar la simulación con la web. Preguntas abiertas para Ivan: historia 5 (cómo parar desde el móvil: botón con passkey o comando de Telegram; política de la parada automática), historia 6 (capital real y criterios para pasar a dinero real), historia 7 (periodos y formato para la declaración). La historia 4 funciona con las respuestas propuestas por Claude.
+- **Siguiente paso:** Ivan prepara el servidor, Tailscale, Telegram, el aviso de inactividad y su passkey (guía: https://claude.ai/artifact/M5zzcXZjYYYP2omqfwyyNR). Al arrancar: fijar el día de inicio y comprobar contra Kraken real la primera ejecución. Pendiente de Ivan: criterios para pasar a dinero real (historia 6) y periodos y formato para su gestor (historia 7, hay una propuesta construida).
 
 ## Proceso acordado
 
@@ -75,3 +75,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Boceto de la web de la historia 8 (resumen, decisiones, mercado) con datos de ejemplo: https://claude.ai/artifact/1y14FPGFqhq4WLnRidShLS. Pendiente de los cambios de Ivan |
 | 2026-12-02 | Historia 8 construida con TDD: el estado del servicio guarda lo que muestra la web, API de solo lectura (FastAPI) con actualizaciones en vivo, y app React para el móvil (resumen, decisiones, mercado) en el mismo contenedor. Sustituye a la página mínima. Pendiente del servidor |
 | 2026-12-02 | Historia 4 construida (avisos de entradas, salidas y stops de A; resumen diario a las 8:00 con vetos). Historia 5 en parte: parada automática por el límite de pérdida, parar y reactivar a mano, políticas cerrar o congelar, visible en la web. Historias 6 y 7 refinadas, en revisión |
+| 2026-12-02 | Parar desde el móvil por las dos vías (Telegram y web con passkey); la parada automática cierra. Resultados por periodo y libro para la declaración (casilla 1626, investigado). Cliente de Kraken para el dinero real, aún sin probar contra Kraken. Marca de operaciones por debajo del mínimo de Kraken con sus especificaciones |
