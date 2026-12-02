@@ -80,3 +80,28 @@ def test_the_app_tells_the_page_when_the_state_changes(tmp_path):
     (tmp_path / "state.json").write_text(json.dumps({"x": 2, "longer": True}))
 
     assert state_version(tmp_path) != first
+
+
+def test_the_results_of_a_period_are_net_of_every_cost(client):
+    s = client.get("/api/summary").json()
+    r = client.get("/api/results", params={"configuration": "A", "start": START, "end": "2099-12-31"}).json()
+
+    assert r["mode"] == "simulation"
+    assert r["result_eur"] == pytest.approx(s["balance_eur"] - s["capital_eur"], abs=0.01)
+    for key in ("result_pct", "max_drawdown", "trades", "won_share", "fees_eur", "slippage_eur", "funding_eur"):
+        assert key in r
+
+
+def test_a_period_with_no_trades_says_so(client):
+    r = client.get("/api/results", params={"configuration": "A", "start": "2001-01-01", "end": "2001-01-31"}).json()
+
+    assert r["trades"] == 0 and r["result_eur"] == 0
+
+
+def test_every_trade_can_be_downloaded_as_a_spreadsheet(client):
+    answer = client.get("/api/trades.csv", params={"configuration": "A"})
+
+    assert answer.headers["content-type"].startswith("text/csv")
+    lines = answer.text.strip().splitlines()
+    assert lines[0].startswith("modo;configuración;mercado;lado;entrada;salida")
+    assert all(line.startswith("simulación;A;") for line in lines[1:])

@@ -36,6 +36,10 @@ As Ivan, I want the strategy to trade with real money in a dedicated Kraken suba
 - **An API key on the subaccount** with permission to trade and to read, without permission to withdraw, restricted to the server's IP. It goes into the server's secrets.
 - **The capital** in the subaccount.
 
+## Ivan's answers (2026-12-02)
+
+- **Capital:** the simulation runs with EUR 1,000; the amount that goes live is decided from what it shows about Kraken's minimum orders.
+
 ## Questions for Ivan
 
 1. **How much capital goes live?** The plan said EUR 100, but with the 10% volatility target, many positions would be below Kraken's minimum order; the simulation with EUR 1,000 will say how many. Options: EUR 100 (the original bounded test, many trades skipped), or the smallest amount at which almost every trade can be placed (the simulation will give the figure).

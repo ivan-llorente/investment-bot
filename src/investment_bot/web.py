@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from investment_bot.validation import LIVE_LOSS_LIMIT
@@ -94,6 +94,48 @@ def create_app(state_dir: Path, static_dir: Path | None = None) -> FastAPI:
         return {"symbol": symbol, "timeframe": timeframe, "configuration": name,
                 "candles": chart["candles"][timeframe], "value_zone": chart["value_zone"][timeframe],
                 "btc_regime": chart["btc_regime"], "trades": [t for t in c["trades"] if t["symbol"] == symbol]}
+
+    @app.get("/api/results")
+    def results(configuration: str | None = None, start: str = "0000", end: str = "9999") -> dict:
+        """A period's result net of every cost: the equity from the day before `start` to `end`, and the trades closed."""
+        s = state()
+        name, c = pick(s, configuration)
+        curve = [(d, e) for d, e in c.get("equity_curve", [])]
+        before = [e for d, e in curve if d < start]
+        inside = [e for d, e in curve if start <= d <= end]
+        first = before[-1] if before else s["capital_eur"]
+        last = inside[-1] if inside else first
+        closed = [t for t in c["trades"] if not t["in_progress"] and start <= (t["exit_day"] or "") <= end]
+        from investment_bot.validation import max_drawdown
+        return {
+            "mode": s["mode"], "configuration": name, "start": start, "end": end,
+            "result_eur": last - first, "result_pct": last / first - 1 if first else 0.0,
+            "max_drawdown": max_drawdown([first] + inside) if inside else 0.0,
+            "trades": len(closed), "won_share": sum(t["pnl_eur"] > 0 for t in closed) / len(closed) if closed else 0.0,
+            "fees_eur": sum(t["fees_eur"] for t in closed), "slippage_eur": sum(t["slippage_eur"] for t in closed),
+            "funding_eur": sum(t["funding_eur"] for t in closed),
+        }
+
+    @app.get("/api/trades.csv")
+    def trades_csv(configuration: str | None = None, year: str | None = None) -> Response:
+        """Every closed trade, one row each, for the tax adviser (semicolons and decimal commas, as Spanish
+        spreadsheets expect). Kraken's own statements remain the official source."""
+        s = state()
+        name, c = pick(s, configuration)
+        mode = "simulación" if s["mode"] == "simulation" else "real"
+        rows = ["modo;configuración;mercado;lado;entrada;salida;precio entrada;precio salida;cantidad;"
+                "nominal (€);comisiones (€);deslizamiento (€);funding (€);resultado neto (€);motivo de salida"]
+        n = lambda x: f"{x:.6f}".rstrip("0").rstrip(".").replace(".", ",")  # noqa: E731
+        for t in c["trades"]:
+            if t["in_progress"] or (year and not (t["exit_day"] or "").startswith(year)):
+                continue
+            rows.append(";".join([mode, name, t["symbol"], "largo" if t["side"] == "long" else "corto",
+                                  t["entry_time"] or t["entry_day"], t["exit_day"], n(t["entry_price"]),
+                                  n(t["exit_price"]), n(t["quantity"]), n(t["notional_eur"]), n(t["fees_eur"]),
+                                  n(t["slippage_eur"]), n(t["funding_eur"]), n(t["pnl_eur"]), t["exit_reason"]]))
+        filename = f"operaciones-{name.split(':')[0].strip()}-{year or 'todas'}.csv"
+        return Response("\n".join(rows) + "\n", media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
     @app.get("/api/events")
     async def events() -> StreamingResponse:

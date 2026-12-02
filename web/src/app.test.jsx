@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import Summary from './Summary.jsx'
 import Decisions from './Decisions.jsx'
 import CandleChart from './CandleChart.jsx'
+import Results, { periodRange } from './Results.jsx'
 
 afterEach(cleanup)
 
@@ -56,5 +57,20 @@ describe('the market chart', () => {
     const { container } = render(<CandleChart candles={candles} valueZone={candles.map((c) => c[4])} trades={trades} regime={{}} />)
     expect(container.querySelectorAll('[data-marker="entry"]').length).toBe(1)
     expect(container.querySelectorAll('[data-marker="exit"]').length).toBe(1)
+  })
+})
+
+describe('the results', () => {
+  it('give a period its own dates', () => {
+    expect(periodRange('month', new Date('2026-12-15T10:00:00Z'))).toEqual(['2026-12-01', '2026-12-15'])
+    expect(periodRange('week', new Date('2026-12-15T10:00:00Z'))).toEqual(['2026-12-09', '2026-12-15'])
+  })
+
+  it('show the net result, the costs and the download', () => {
+    render(<Results data={{ mode: 'simulation', start: '2026-12-01', end: '2026-12-15', result_eur: -12.5, result_pct: -0.0125,
+      max_drawdown: 0.03, trades: 4, won_share: 0.25, fees_eur: 2, slippage_eur: 4, funding_eur: 1 }}
+      period="month" onPeriod={() => {}} range={['2026-12-01', '2026-12-15']} onRange={() => {}} configuration="A" />)
+    expect(screen.getByText('−12,50 €')).toBeTruthy()
+    expect(screen.getByText(/Descargar todas las operaciones/).getAttribute('href')).toBe('/api/trades.csv?configuration=A')
   })
 })

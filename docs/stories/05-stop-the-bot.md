@@ -1,6 +1,6 @@
 # Story 5 — Stop the bot at any moment
 
-**Status:** refined and partly built (2026-12-02). Built: the automatic stop on the loss limit, the stop and resume by hand from the server, the two policies, and the stop shown in the app and told by Telegram. Ivan's answer (2026-12-02): both ways to stop from the phone, the button with a passkey and the Telegram command.
+**Status:** refined and partly built (2026-12-02). Built: the automatic stop on the loss limit, the stop and resume by hand from the server, the two policies, and the stop shown in the app and told by Telegram. Ivan's answers (2026-12-02): both ways to stop from the phone, the button with a passkey and the Telegram command; the automatic stop closes the positions.
 
 As Ivan, I want to stop the bot with one action, cancelling its orders and closing or freezing its positions, and I want it to stop by itself on a maximum drawdown, a mismatch with the exchange's positions or a disconnection, so that I can act immediately when something goes wrong.
 

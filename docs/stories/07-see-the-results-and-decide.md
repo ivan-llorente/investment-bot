@@ -1,6 +1,6 @@
 # Story 7 — See the period's results and decide
 
-**Status:** refined, waiting for Ivan's review (2026-12-02).
+**Status:** partly built (2026-12-02): period results (week, month, year or free dates) net of costs, and the download of every closed trade as a spreadsheet, in the app's Results tab. Recording Ivan's decision needs the passkey of story 5, because it writes. The periods and the spreadsheet are Claude's proposal until Ivan answers.
 
 As Ivan, I want to see positions, every trade and the results of any period net of costs, so that I decide whether to continue, adjust or retire the strategy. Every trade is kept as the basis for the tax declaration.
 
