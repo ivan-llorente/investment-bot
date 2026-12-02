@@ -1,6 +1,6 @@
 # Story 6 — Trade live with real money, within limits
 
-**Status:** refined, waiting for Ivan's review (2026-12-02). It is built once story 3's simulation has met its criteria and Ivan has set up the Kraken account below; the order code is tested against Kraken itself, so it is not written blind.
+**Status:** refined (2026-12-02). Started: the Kraken Futures client (`src/investment_bot/kraken_client.py`), written from Kraken's documentation and tested against a stand-in. It signs the private calls, places market orders and the protective stop (reduce only, triggered on the mark price), moves the stop, cancels and reads positions. It has not been run against Kraken: the first use with Ivan's subaccount starts with the read-only calls, to confirm the signature, before any order. The rest (the real mode in the service, reconciliation, euros at each day's rate) comes once the simulation has met its criteria and the account exists.
 
 As Ivan, I want the strategy to trade with real money in a dedicated Kraken subaccount, within the design's risk limits, using API keys without withdrawal permission and restricted to the server's IP, and to stop and warn me if it reaches the loss limit, so that I measure real execution and costs with a bounded loss.
 
