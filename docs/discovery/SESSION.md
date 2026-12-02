@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** historia 2 en curso (`docs/stories/02-add-computed-values.md`). Las cuatro familias con datos (régimen, funding, open interest, cross-market) están medidas y ninguna pasa; todas quedan por debajo de la línea base. Ivan decide: medir cada familia sola sobre la línea base (más intentos, baja el Deflated Sharpe), diagnosticar de dónde sale la caída máxima, seguir con on-chain, o pasar al agente LLM sobre las opiniones.
+- **Siguiente paso:** Ivan decide, a partir del diagnóstico de la caída (`docs/analysis/drawdown-diagnosis.md`) y de cada familia medida sola (historia 2): implementar el límite de exposición a BTC del documento de diseño (que falta en la estrategia base), añadir el carry, ampliar el universo fuera de cripto, o combinar open interest con otras familias. Open interest es el primer valor calculado que pasa Deflated Sharpe y PBO; solo falla la caída máxima (18,5%).
 
 ## Proceso acordado
 
@@ -60,3 +60,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Historia 1 implementada con TDD (motor propio, decidido por Ivan; Nautilus en la historia 2). Informe en `reports/story-1-validation.md`: la estrategia base no pasa (caída máxima 21,7%, PBO 20,6%, Deflated Sharpe 94,3%) |
 | 2026-12-02 | Historia 2, pasos 1 y 2: régimen y funding como especialistas que solo reducen o vetan. Bajan el beneficio (88,7% → 25,7%) sin bajar la caída máxima |
 | 2026-12-02 | Historia 2, pasos 3 y 4: open interest (Kraken, desde 2023-03) y cross-market (VIX/VIX3M y S&P 500). Recuperan unos 4 puntos sobre el paso de funding; ninguno pasa. Corregido: se descartaba la vela del día de descarga, que aún no ha cerrado |
+| 2026-12-02 | Diagnóstico de la caída máxima: sangrado lento en el lateral de cripto de 2024, repartido entre los siete mercados correlacionados; los stops funcionan. Falta el límite de exposición a BTC del documento de diseño. Cada familia medida sola sobre la base: open interest pasa Deflated Sharpe (97,8%) y PBO (6,7%) y baja la caída a 18,5% |
