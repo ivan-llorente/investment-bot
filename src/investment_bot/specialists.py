@@ -5,9 +5,10 @@ opinion on a trade the baseline proposes. An opinion can only reduce the trade
 (a multiplier between 0 and 1) or veto it (multiplier 0); it never creates one.
 """
 
+import bisect
 import math
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 
@@ -19,6 +20,8 @@ class ReviewContext:
     lows: list[float]
     closes: list[float]
     funding: list[float]  # daily funding up to and including today
+    day: str = ""  # the decision day (close)
+    open_interest: list[float | None] = field(default_factory=list)  # daily open interest up to today, None if unknown
 
 
 @dataclass(frozen=True)
@@ -79,9 +82,57 @@ def funding_opinion(ctx: ReviewContext, z_threshold: float) -> Opinion:
     return Opinion("funding", values, 1.0, "agree")
 
 
-def review_with(er_threshold: float | None = None, z_threshold: float | None = None) -> Review | None:
+def open_interest_opinion(ctx: ReviewContext, lookback: int) -> Opinion:
+    """Open interest and price change quadrant: is the move driven by new positions or by positions closing?"""
+    oi = ctx.open_interest
+    if len(oi) <= lookback or oi[-1] is None or oi[-1 - lookback] is None or len(ctx.closes) <= lookback:
+        return Opinion("open_interest", {"quadrant": "unknown", "lookback": lookback}, 1.0, "agree")
+    price_up = ctx.closes[-1] > ctx.closes[-1 - lookback]
+    oi_up = oi[-1] > oi[-1 - lookback]
+    quadrant = {
+        (True, True): "new longs", (True, False): "short squeeze",
+        (False, True): "new shorts", (False, False): "long liquidation",
+    }[(price_up, oi_up)]
+    against_closing = (ctx.wanted > 0 and quadrant == "short squeeze") or (ctx.wanted < 0 and quadrant == "long liquidation")
+    values = {"quadrant": quadrant, "lookback": lookback}
+    if against_closing:
+        return Opinion("open_interest", values, 0.5, "reduce")
+    return Opinion("open_interest", values, 1.0, "agree")
+
+
+@dataclass(frozen=True)
+class MacroData:
+    vix_ratio: dict[str, float]  # day -> VIX / VIX3M at the US close
+    btc_equity_correlation: dict[str, float]  # day -> 60-day correlation of BTC and S&P 500 daily returns
+
+    def __post_init__(self):
+        object.__setattr__(self, "_days", {id(s): sorted(s) for s in (self.vix_ratio, self.btc_equity_correlation)})
+
+    def last_known(self, series: dict[str, float], day: str) -> float | None:
+        days = self._days[id(series)]
+        i = bisect.bisect_right(days, day)
+        return series[days[i - 1]] if i else None
+
+
+def cross_market_opinion(ctx: ReviewContext, vix_threshold: float, macro: MacroData) -> Opinion:
+    """Global risk switch: when the VIX curve is in backwardation (stress), no new longs."""
+    ratio = macro.last_known(macro.vix_ratio, ctx.day)
+    correlation = macro.last_known(macro.btc_equity_correlation, ctx.day)
+    values = {"vix_ratio": ratio, "threshold": vix_threshold, "btc_equity_correlation": correlation}
+    if ratio is not None and ratio > vix_threshold and ctx.wanted > 0:
+        return Opinion("cross_market", values, 0.0, "veto")
+    return Opinion("cross_market", values, 1.0, "agree")
+
+
+def review_with(
+    er_threshold: float | None = None,
+    z_threshold: float | None = None,
+    oi_lookback: int | None = None,
+    vix_threshold: float | None = None,
+    macro: MacroData | None = None,
+) -> Review | None:
     """The specialists active in a step of story 2."""
-    if er_threshold is None and z_threshold is None:
+    if all(x is None for x in (er_threshold, z_threshold, oi_lookback, vix_threshold)):
         return None
 
     def review(ctx: ReviewContext) -> list[Opinion]:
@@ -90,6 +141,10 @@ def review_with(er_threshold: float | None = None, z_threshold: float | None = N
             opinions.append(regime_opinion(ctx, er_threshold))
         if z_threshold is not None:
             opinions.append(funding_opinion(ctx, z_threshold))
+        if oi_lookback is not None:
+            opinions.append(open_interest_opinion(ctx, oi_lookback))
+        if vix_threshold is not None and macro is not None:
+            opinions.append(cross_market_opinion(ctx, vix_threshold, macro))
         return opinions
 
     return review

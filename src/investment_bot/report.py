@@ -13,7 +13,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from investment_bot.simulation import Bar, KrakenCosts, MarketHistory, simulate
-from investment_bot.specialists import review_with
+from investment_bot.specialists import MacroData, review_with
 from investment_bot.strategy import RiskRules, variants
 from investment_bot.validation import (
     MAX_PBO,
@@ -49,6 +49,9 @@ def load_markets(root: Path, funding_from_reconstruction: set[str]) -> dict[str,
     """
     root = Path(root)
     universe = json.loads((root / "config/universe.json").read_text())["markets"]
+    manifest = json.loads((root / "data/kraken/manifest.json").read_text())
+    # The candle of the download day is still open: using it would decide on a price that did not exist yet.
+    closed_before = manifest.get("downloaded_until_utc", "9999-12-31")[:10]
     markets = {}
     for m in universe:
         symbol, other, first = m["symbol"], m.get("history_symbol"), m["first_trading"]
@@ -88,9 +91,49 @@ def load_markets(root: Path, funding_from_reconstruction: set[str]) -> dict[str,
             elif day in substitute:
                 funding[day], funding_sources[day] = substitute[day], label
 
-        ordered = [bars[d] for d in sorted(bars)]
-        markets[symbol] = MarketHistory(symbol, ordered, funding, sources, funding_sources)
+        open_interest = {}
+        raw = root / f"data/kraken_raw/{symbol}_open_interest_raw.json"
+        if raw.exists():
+            result = json.loads(raw.read_text()).get("result", {})
+            for t, ohlc in zip(result.get("timestamp", []), result.get("data", [])):
+                open_interest[iso_day(t)] = float(ohlc[3])  # open interest at the close of the day
+
+        ordered = [bars[d] for d in sorted(bars) if d < closed_before]
+        markets[symbol] = MarketHistory(symbol, ordered, funding, sources, funding_sources, open_interest)
     return markets
+
+
+def iso_day(seconds: int) -> str:
+    from datetime import UTC, datetime
+
+    return datetime.fromtimestamp(int(seconds), UTC).strftime("%Y-%m-%d")
+
+
+def load_macro(root: Path, markets: dict[str, MarketHistory]) -> MacroData | None:
+    """VIX/VIX3M ratio from Cboe and the 60-day correlation of BTC with the S&P 500 (FRED), by US trading day."""
+    from datetime import datetime
+
+    root = Path(root)
+    if not (root / "data/macro/vix.csv").exists():
+        return None
+
+    def cboe(name):
+        return {datetime.strptime(r["DATE"], "%m/%d/%Y").strftime("%Y-%m-%d"): float(r["CLOSE"])
+                for r in _read(root / f"data/macro/{name}.csv")}
+
+    vix, vix3m = cboe("vix"), cboe("vix3m")
+    ratio = {d: vix[d] / vix3m[d] for d in vix if d in vix3m and vix3m[d]}
+    spx = {r["observation_date"]: float(r["SP500"]) for r in _read(root / "data/macro/sp500.csv")
+           if r.get("SP500") not in (None, "", ".")}
+    btc = {b.day: b.close for b in markets["PF_XBTUSD"].bars} if "PF_XBTUSD" in markets else {}
+    common = sorted(d for d in spx if d in btc)
+    correlation = {}
+    for i in range(61, len(common)):
+        window = common[i - 61:i + 1]
+        a = [btc[window[k]] / btc[window[k - 1]] - 1 for k in range(1, len(window))]
+        b = [spx[window[k]] / spx[window[k - 1]] - 1 for k in range(1, len(window))]
+        correlation[common[i]] = round(statistics.correlation(a, b), 6)
+    return MacroData(ratio, correlation)
 
 
 def _bar(day: str, r: dict) -> Bar:
@@ -296,18 +339,24 @@ def to_markdown(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+_REGIME = [{"er_threshold": er} for er in (0.25, 0.35)]
+_FUNDING = [{**r, "z_threshold": z} for r in _REGIME for z in (2.0, 2.5)]
+_OPEN_INTEREST = [{**f, "oi_lookback": n} for f in _FUNDING for n in (5, 10)]
+_CROSS_MARKET = [{**o, "vix_threshold": v} for o in _OPEN_INTEREST for v in (1.0, 1.05)]
 STEPS = [
     ("baseline", [{}]),
-    ("+ regime", [{"er_threshold": er} for er in (0.25, 0.35)]),
-    ("+ funding", [{"er_threshold": er, "z_threshold": z} for er in (0.25, 0.35) for z in (2.0, 2.5)]),
+    ("+ regime", _REGIME),
+    ("+ funding", _FUNDING),
+    ("+ open interest", _OPEN_INTEREST),
+    ("+ cross-market", _CROSS_MARKET),
 ]
 
 
-def run_progression(markets: dict[str, MarketHistory], root: Path) -> dict:
+def run_progression(markets: dict[str, MarketHistory], root: Path, steps_to_run=None, macro: MacroData | None = None) -> dict:
     """Story 2: add the computed values one family at a time and measure each step with story 1's validation."""
     steps, trial_sharpes = [], []
-    for name, settings in STEPS:
-        configs = [(p, review_with(**s)) for s in settings for p in variants()]
+    for name, settings in steps_to_run or STEPS:
+        configs = [(p, review_with(**s, macro=macro)) for s in settings for p in variants()]
         e = _evaluate(markets, configs, trial_sharpes)
         trial_sharpes = e["trial_sharpes"]
         steps.append({
@@ -361,7 +410,7 @@ def main() -> None:
     report = run_validation(markets, root)
     (out / "story-1-validation.json").write_text(json.dumps(report, indent=2) + "\n")
     (out / "story-1-validation.md").write_text(to_markdown(report))
-    progression = run_progression(markets, root)
+    progression = run_progression(markets, root, macro=load_macro(root, markets))
     (out / "story-2-computed-values.json").write_text(json.dumps(progression, indent=2) + "\n")
     (out / "story-2-computed-values.md").write_text(progression_markdown(progression))
     print(progression_markdown(progression))

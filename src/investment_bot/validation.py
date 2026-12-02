@@ -108,13 +108,24 @@ def probability_of_overfitting(variant_returns: list[list[float]], blocks: int) 
     """PBO by combinatorially symmetric cross-validation over `blocks` equal slices of history."""
     n = len(variant_returns[0])
     bounds = _bounds(n, blocks)
+    sums = [[(e - b, sum(r[b:e]), sum(x * x for x in r[b:e])) for b, e in bounds] for r in variant_returns]
+
+    def sharpe_of(variant: int, chosen_blocks) -> float:
+        count = sum(sums[variant][b][0] for b in chosen_blocks)
+        total = sum(sums[variant][b][1] for b in chosen_blocks)
+        squares = sum(sums[variant][b][2] for b in chosen_blocks)
+        if count < 2:
+            return 0.0
+        variance = (squares - total * total / count) / (count - 1)
+        return (total / count) / math.sqrt(variance) if variance > 1e-30 else 0.0
+
     logits = []
+    variants_ = range(len(variant_returns))
     for tuning_blocks in combinations(range(blocks), blocks // 2):
-        tuning = [i for b in tuning_blocks for i in range(*bounds[b])]
-        unseen = [i for b in range(blocks) if b not in tuning_blocks for i in range(*bounds[b])]
-        tuned = [sharpe([r[i] for i in tuning]) for r in variant_returns]
-        best = max(range(len(variant_returns)), key=lambda v: tuned[v])
-        outside = [sharpe([r[i] for i in unseen]) for r in variant_returns]
+        unseen_blocks = [b for b in range(blocks) if b not in tuning_blocks]
+        tuned = [sharpe_of(v, tuning_blocks) for v in variants_]
+        best = max(variants_, key=lambda v: tuned[v])
+        outside = [sharpe_of(v, unseen_blocks) for v in variants_]
         rank = sorted(outside).index(outside[best]) + 1
         relative = rank / (len(variant_returns) + 1)
         logits.append(math.log(relative / (1 - relative)))

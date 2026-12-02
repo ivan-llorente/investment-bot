@@ -91,3 +91,13 @@ def test_re_running_gives_the_same_report_and_records_what_produced_it(tmp_path)
     assert first == second
     assert len(first["provenance"]["data_manifests_sha256"]) == 2
     assert len(first["provenance"]["code_sha256"]) == 64
+
+
+def test_the_candle_of_the_download_day_is_left_out_because_that_day_has_not_closed(tmp_path):
+    root = synthetic_data(tmp_path)
+    (root / "data/kraken/manifest.json").write_text(
+        '{"source": "Kraken Futures public API", "downloaded_until_utc": "2023-06-19T14:19:26Z"}')
+
+    markets = load_markets(root, funding_from_reconstruction={"PF_BBBUSD"})
+
+    assert markets["PF_AAAUSD"].bars[-1].day == "2023-06-18"

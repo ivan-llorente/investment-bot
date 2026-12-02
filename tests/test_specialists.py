@@ -115,3 +115,53 @@ def test_no_specialist_creates_a_trade():
     result = simulate({"TEST": m}, params, RiskRules(), KrakenCosts(0.0, 0.0), 100.0,
                       signal=lambda c, h: 0, review=lambda ctx: [Opinion("regime", {}, 1.0, "agree")])
     assert result.trades == []
+
+
+# Open interest and cross-market families
+
+
+def oi_context(wanted, closes, oi):
+    return ReviewContext("PF_XBTUSD", wanted, [c + 1 for c in closes], [c - 1 for c in closes], closes,
+                         [0.0] * len(closes), "2024-03-10", oi)
+
+
+def test_new_longs_behind_a_rise_agree_with_a_long():
+    from investment_bot.specialists import open_interest_opinion
+
+    opinion = open_interest_opinion(oi_context(1, [100, 101, 102, 103, 104, 105], [10, 11, 12, 13, 14, 15]), lookback=5)
+    assert opinion.verdict == "agree"
+
+
+def test_a_rise_on_falling_open_interest_is_a_squeeze_and_halves_a_long():
+    from investment_bot.specialists import open_interest_opinion
+
+    opinion = open_interest_opinion(oi_context(1, [100, 101, 102, 103, 104, 105], [15, 14, 13, 12, 11, 10]), lookback=5)
+    assert opinion.multiplier == 0.5
+    assert opinion.values["quadrant"] == "short squeeze"
+
+
+def test_unknown_open_interest_gives_no_opinion_against():
+    from investment_bot.specialists import open_interest_opinion
+
+    opinion = open_interest_opinion(oi_context(1, [100, 101, 102, 103, 104, 105], [None] * 6), lookback=5)
+    assert opinion.multiplier == 1.0
+
+
+def test_stress_in_the_vix_curve_vetoes_new_longs_but_not_shorts():
+    from investment_bot.specialists import MacroData, cross_market_opinion
+
+    macro = MacroData(vix_ratio={"2024-03-08": 1.12}, btc_equity_correlation={"2024-03-08": 0.6})
+    long_ctx = oi_context(1, [100] * 6, [None] * 6)
+    short_ctx = oi_context(-1, [100] * 6, [None] * 6)
+
+    assert cross_market_opinion(long_ctx, vix_threshold=1.0, macro=macro).verdict == "veto"
+    assert cross_market_opinion(short_ctx, vix_threshold=1.0, macro=macro).multiplier == 1.0
+
+
+def test_cross_market_values_use_the_last_value_known_at_the_decision():
+    from investment_bot.specialists import MacroData, cross_market_opinion
+
+    macro = MacroData(vix_ratio={"2024-03-08": 0.9, "2024-03-11": 1.3}, btc_equity_correlation={})
+    opinion = cross_market_opinion(oi_context(1, [100] * 6, [None] * 6), vix_threshold=1.0, macro=macro)
+    assert opinion.values["vix_ratio"] == 0.9  # 11 March is after the 10 March decision
+    assert opinion.verdict == "agree"

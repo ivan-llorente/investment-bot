@@ -4,10 +4,13 @@ Each step adds a family of computed values as a specialist that can only reduce 
 
 | Step | Variants | Trials so far | Net profit unseen | Max drawdown unseen (limit 10%) | Deflated Sharpe (min 95%) | PBO (max 20%) | Trades per month | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| baseline | 12 | 12 | 88.6% | 21.7% | 94.3% | 20.6% | 15.2 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
+| baseline | 12 | 12 | 88.7% | 21.7% | 94.3% | 20.6% | 15.2 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
 | + regime | 24 | 36 | 26.0% | 26.3% | 67.4% | 65.9% | 8.5 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
 | + funding | 48 | 84 | 25.7% | 26.3% | 68.5% | 65.5% | 5.4 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
+| + open interest | 96 | 180 | 29.9% | 25.3% | 71.6% | 61.9% | 5.4 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
+| + cross-market | 192 | 372 | 30.3% | 25.3% | 69.3% | 62.3% | 5.4 | does not pass: drawdown above the 10% live loss limit; overfitting is likely (PBO above 20%) |
 
-Code: `9025c32dbe400be11a1f552cd451fa1b3ca9c554baf35ad40b8b69a6d4623e6d`
-Data `data/binance/manifest.json`: `1a6f5abc3b95822e3a272903b95aef0b205628c7a9c02cb3c80a4cf9eca40812`
-Data `data/kraken/manifest.json`: `3880fd25442cb6e7e8dd75490d0b2a2dbc0a276ddf6bd034cfd7dd61b2afdf8a`
+Code: `23f9293d9e4865b441a098ea43451df09617410b0b95485b9d582020ade10ef6`
+Data `data/binance/manifest.json`: `9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f`
+Data `data/kraken/manifest.json`: `534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb`
+Data `data/macro/manifest.json`: `d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774`

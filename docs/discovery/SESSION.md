@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** Ivan decide qué hacer con el resultado de la historia 1 (la estrategia base no pasa): ajustar la estrategia en desarrollo (cada ajuste cuenta como intento nuevo en Deflated Sharpe y PBO), añadir el carry que pide el documento de diseño, o replantear. La historia 2 no tiene sentido hasta que una estrategia pase.
+- **Siguiente paso:** historia 2 en curso (`docs/stories/02-add-computed-values.md`). Las cuatro familias con datos (régimen, funding, open interest, cross-market) están medidas y ninguna pasa; todas quedan por debajo de la línea base. Ivan decide: medir cada familia sola sobre la línea base (más intentos, baja el Deflated Sharpe), diagnosticar de dónde sale la caída máxima, seguir con on-chain, o pasar al agente LLM sobre las opiniones.
 
 ## Proceso acordado
 
@@ -58,3 +58,5 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Ivan permite datos de cualquier fuente; Kraken sigue siendo el venue cuyos costes se simulan. Cada fila guarda su origen |
 | 2026-12-02 | Histórico ampliado desde 2020 con el archivo público de Binance, y precios mark y spot de Kraken. Comparación de fuentes de funding: Binance para 7 mercados, reconstrucción mark/spot para PAXG |
 | 2026-12-02 | Historia 1 implementada con TDD (motor propio, decidido por Ivan; Nautilus en la historia 2). Informe en `reports/story-1-validation.md`: la estrategia base no pasa (caída máxima 21,7%, PBO 20,6%, Deflated Sharpe 94,3%) |
+| 2026-12-02 | Historia 2, pasos 1 y 2: régimen y funding como especialistas que solo reducen o vetan. Bajan el beneficio (88,7% → 25,7%) sin bajar la caída máxima |
+| 2026-12-02 | Historia 2, pasos 3 y 4: open interest (Kraken, desde 2023-03) y cross-market (VIX/VIX3M y S&P 500). Recuperan unos 4 puntos sobre el paso de funding; ninguno pasa. Corregido: se descartaba la vela del día de descarga, que aún no ha cerrado |

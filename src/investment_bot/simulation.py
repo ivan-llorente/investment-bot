@@ -38,6 +38,7 @@ class MarketHistory:
     funding: dict[str, float]  # day -> funding rate for the whole day; positive means longs pay
     sources: dict[str, str]  # day -> where the price came from
     funding_sources: dict[str, str] = field(default_factory=dict)  # day -> where the funding came from
+    open_interest: dict[str, float] = field(default_factory=dict)  # day -> open interest at the close
 
 
 @dataclass(frozen=True)
@@ -96,7 +97,7 @@ def simulate(
 ) -> SimulationResult:
     days = sorted({b.day for m in markets.values() for b in m.bars})
     bars = {s: {b.day: b for b in m.bars} for s, m in markets.items()}
-    history = {s: {"high": [], "low": [], "close": [], "funding": []} for s in markets}
+    history = {s: {"high": [], "low": [], "close": [], "funding": [], "oi": []} for s in markets}
     open_trades: dict[str, Trade] = {}
     pending: dict[str, tuple] = {}
     closed: list[Trade] = []
@@ -168,6 +169,7 @@ def simulate(
             h["low"].append(bar.low)
             h["close"].append(bar.close)
             h["funding"].append(markets[symbol].funding.get(day, 0.0))
+            h["oi"].append(markets[symbol].open_interest.get(day))
             atr = average_true_range(h["high"], h["low"], h["close"], params.atr_period)
             wanted = signal(h["close"], params.horizons)
 
@@ -186,7 +188,9 @@ def simulate(
             elif wanted != 0 and atr:
                 opinions = []
                 if review:
-                    opinions = review(ReviewContext(symbol, wanted, h["high"], h["low"], h["close"], h["funding"]))
+                    opinions = review(
+                        ReviewContext(symbol, wanted, h["high"], h["low"], h["close"], h["funding"], day, h["oi"])
+                    )
                 if all(o.multiplier > 0 for o in opinions):
                     pending[symbol] = ("enter", wanted, atr, opinions)
 

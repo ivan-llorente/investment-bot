@@ -12,17 +12,17 @@
         "drawdown above the 10% live loss limit",
         "overfitting is likely (PBO above 20%)"
       ],
-      "net_profit_unseen": 0.886482,
-      "net_profit_tuning": 0.728531,
+      "net_profit_unseen": 0.886537,
+      "net_profit_tuning": 0.728546,
       "max_drawdown_unseen": 0.217357,
-      "deflated_sharpe": 0.943418,
+      "deflated_sharpe": 0.943488,
       "pbo": 0.206349,
       "trades": 1263,
       "trades_per_month": 15.21875,
       "costs": {
-        "fees": 7.485502,
-        "slippage": 14.971004,
-        "funding": 13.474547,
+        "fees": 7.485503,
+        "slippage": 14.971005,
+        "funding": 13.474552,
         "liquidations": 1
       },
       "period": "2020-01-01 to 2026-12-01"
@@ -44,17 +44,17 @@
         "drawdown above the 10% live loss limit",
         "overfitting is likely (PBO above 20%)"
       ],
-      "net_profit_unseen": 0.260011,
-      "net_profit_tuning": 0.493843,
+      "net_profit_unseen": 0.259983,
+      "net_profit_tuning": 0.49389,
       "max_drawdown_unseen": 0.262779,
-      "deflated_sharpe": 0.674343,
+      "deflated_sharpe": 0.674454,
       "pbo": 0.65873,
       "trades": 703,
       "trades_per_month": 8.470927,
       "costs": {
-        "fees": 3.714168,
-        "slippage": 7.428335,
-        "funding": 9.072456,
+        "fees": 3.714169,
+        "slippage": 7.428339,
+        "funding": 9.072459,
         "liquidations": 1
       },
       "period": "2020-01-01 to 2026-12-01"
@@ -86,17 +86,205 @@
         "drawdown above the 10% live loss limit",
         "overfitting is likely (PBO above 20%)"
       ],
-      "net_profit_unseen": 0.257323,
-      "net_profit_tuning": 0.509659,
+      "net_profit_unseen": 0.257294,
+      "net_profit_tuning": 0.509705,
       "max_drawdown_unseen": 0.26257,
-      "deflated_sharpe": 0.685135,
+      "deflated_sharpe": 0.685302,
       "pbo": 0.654762,
       "trades": 446,
       "trades_per_month": 5.374159,
       "costs": {
-        "fees": 2.442261,
-        "slippage": 4.884521,
-        "funding": 5.971786,
+        "fees": 2.442262,
+        "slippage": 4.884525,
+        "funding": 5.971789,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "+ open interest",
+      "variants": 96,
+      "trials_so_far": 180,
+      "specialist_settings": [
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.0,
+          "oi_lookback": 5
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.0,
+          "oi_lookback": 10
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.5,
+          "oi_lookback": 5
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.5,
+          "oi_lookback": 10
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.0,
+          "oi_lookback": 5
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.0,
+          "oi_lookback": 10
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.5,
+          "oi_lookback": 5
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.5,
+          "oi_lookback": 10
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit",
+        "overfitting is likely (PBO above 20%)"
+      ],
+      "net_profit_unseen": 0.298776,
+      "net_profit_tuning": 0.537469,
+      "max_drawdown_unseen": 0.252787,
+      "deflated_sharpe": 0.716273,
+      "pbo": 0.619048,
+      "trades": 446,
+      "trades_per_month": 5.374159,
+      "costs": {
+        "fees": 2.191206,
+        "slippage": 4.382412,
+        "funding": 5.014071,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "+ cross-market",
+      "variants": 192,
+      "trials_so_far": 372,
+      "specialist_settings": [
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.0,
+          "oi_lookback": 5,
+          "vix_threshold": 1.0
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.0,
+          "oi_lookback": 5,
+          "vix_threshold": 1.05
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.0,
+          "oi_lookback": 10,
+          "vix_threshold": 1.0
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.0,
+          "oi_lookback": 10,
+          "vix_threshold": 1.05
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.5,
+          "oi_lookback": 5,
+          "vix_threshold": 1.0
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.5,
+          "oi_lookback": 5,
+          "vix_threshold": 1.05
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.5,
+          "oi_lookback": 10,
+          "vix_threshold": 1.0
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.5,
+          "oi_lookback": 10,
+          "vix_threshold": 1.05
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.0,
+          "oi_lookback": 5,
+          "vix_threshold": 1.0
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.0,
+          "oi_lookback": 5,
+          "vix_threshold": 1.05
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.0,
+          "oi_lookback": 10,
+          "vix_threshold": 1.0
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.0,
+          "oi_lookback": 10,
+          "vix_threshold": 1.05
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.5,
+          "oi_lookback": 5,
+          "vix_threshold": 1.0
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.5,
+          "oi_lookback": 5,
+          "vix_threshold": 1.05
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.5,
+          "oi_lookback": 10,
+          "vix_threshold": 1.0
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.5,
+          "oi_lookback": 10,
+          "vix_threshold": 1.05
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit",
+        "overfitting is likely (PBO above 20%)"
+      ],
+      "net_profit_unseen": 0.303184,
+      "net_profit_tuning": 0.538556,
+      "max_drawdown_unseen": 0.252787,
+      "deflated_sharpe": 0.692662,
+      "pbo": 0.623016,
+      "trades": 445,
+      "trades_per_month": 5.362109,
+      "costs": {
+        "fees": 2.181805,
+        "slippage": 4.36361,
+        "funding": 5.140319,
         "liquidations": 1
       },
       "period": "2020-01-01 to 2026-12-01"
@@ -104,9 +292,10 @@
   ],
   "provenance": {
     "data_manifests_sha256": {
-      "data/binance/manifest.json": "1a6f5abc3b95822e3a272903b95aef0b205628c7a9c02cb3c80a4cf9eca40812",
-      "data/kraken/manifest.json": "3880fd25442cb6e7e8dd75490d0b2a2dbc0a276ddf6bd034cfd7dd61b2afdf8a"
+      "data/binance/manifest.json": "9b684c29589b3f31a24c8160fa31ccc7cfd76d6fa65f85a9495f479295dfce1f",
+      "data/kraken/manifest.json": "534fe4046d30b18e2c90b5c4e110dc9d02796b60d48632b8be4ab3ba5c475acb",
+      "data/macro/manifest.json": "d2048c855be96ada80220601cf6fe785d8f1dda3beae0874b7d5c1a36c13e774"
     },
-    "code_sha256": "9025c32dbe400be11a1f552cd451fa1b3ca9c554baf35ad40b8b69a6d4623e6d"
+    "code_sha256": "23f9293d9e4865b441a098ea43451df09617410b0b95485b9d582020ade10ef6"
   }
 }

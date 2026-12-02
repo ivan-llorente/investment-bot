@@ -49,10 +49,20 @@ Report: `reports/story-2-computed-values.md` (and `.json`). Reproduce with `PYTH
 
 | Step | Net profit unseen | Max drawdown unseen | Deflated Sharpe | PBO | Trades per month |
 | --- | --- | --- | --- | --- | --- |
-| Baseline | 88.6% | 21.7% | 94.3% | 20.6% | 15.2 |
+| Baseline | 88.7% | 21.7% | 94.3% | 20.6% | 15.2 |
 | + regime | 26.0% | 26.3% | 67.4% | 65.9% | 8.5 |
 | + funding | 25.7% | 26.3% | 68.5% | 65.5% | 5.4 |
+| + open interest | 29.9% | 25.3% | 71.6% | 61.9% | 5.4 |
+| + cross-market | 30.3% | 25.3% | 69.3% | 62.3% | 5.4 |
 
 So far the regime filter removes many of the trades that carried the profit, and the funding veto adds little on top. These rows stay as they are; the next families are added on top and measured the same way.
 
 Next: open interest (Kraken's own analytics) and cross-market values (VIX/VIX3M from Cboe, S&P 500 from FRED), which need new downloads.
+
+**Steps 3 and 4 (2026-12-02).** Open interest from Kraken's analytics (daily, only from 2023-03-07; before that the specialist agrees because it has no data): price and open interest compared over 5 or 10 days, and the size halved when a long would enter on a short squeeze or a short on a long liquidation. Cross-market from Cboe (VIX and VIX3M) and FRED (S&P 500): no new longs when the VIX/VIX3M ratio is above 1.0 or 1.05 (stress curve). The 60-day BTC/S&P 500 correlation is computed and recorded in every opinion but does not act yet: no rule for it was fixed in advance.
+
+Open interest and cross-market recover about 4 points of profit and 1 point of drawdown over the funding step, but every step remains far below the baseline. Trials counted for the Deflated Sharpe: 372.
+
+**Data fix found on the way.** The download stores the candle of the download day, which has not closed yet. Including it moved the baseline from 88.6% to 68.1% with a single extra day, because the cross-validation groups shift. The loader now leaves out every candle from the day of `downloaded_until_utc` onwards. Two things follow: the earlier figures stand (they came from a run where that candle happened not to matter), and the median-path profit is sensitive to the group boundaries, so differences of a few points between steps are not meaningful.
+
+**What the progression does not answer yet.** Each family is stacked on top of the regime filter, which by itself removed two thirds of the profit. Whether funding, open interest or cross-market help on top of the baseline alone has not been measured; doing so adds trials and lowers the Deflated Sharpe of everything measured afterwards.
