@@ -7,9 +7,11 @@ slippage assumption; open positions pay or receive funding every day; a gap
 beyond the liquidation level loses the position's whole margin.
 """
 
+import math
 from dataclasses import dataclass, field
 from typing import Callable
 
+from investment_bot.specialists import Opinion, Review, ReviewContext
 from investment_bot.strategy import (
     RiskRules,
     TrendParams,
@@ -64,6 +66,7 @@ class Trade:
     exit_reason: str | None = None
     stop_at_exit: float | None = None
     pnl: float | None = None  # net of every cost
+    opinions: list[Opinion] = field(default_factory=list)  # the specialists' opinions behind the size
 
     def unrealized(self, price: float) -> float:
         return self.side * self.quantity * (price - self.entry_price) - self.fees - self.slippage - self.funding
@@ -89,10 +92,11 @@ def simulate(
     costs: KrakenCosts,
     initial_equity: float,
     signal: Signal = direction,
+    review: Review | None = None,
 ) -> SimulationResult:
     days = sorted({b.day for m in markets.values() for b in m.bars})
     bars = {s: {b.day: b for b in m.bars} for s, m in markets.items()}
-    history = {s: {"high": [], "low": [], "close": []} for s in markets}
+    history = {s: {"high": [], "low": [], "close": [], "funding": []} for s in markets}
     open_trades: dict[str, Trade] = {}
     pending: dict[str, tuple] = {}
     closed: list[Trade] = []
@@ -128,14 +132,16 @@ def simulate(
                 close(trade, day, bar.open, order[1])
                 trade = None
             if order and order[0] == "enter" and not trade and equity > 0:
-                side, atr = order[1], order[2]
+                side, atr, opinions = order[1], order[2], order[3]
+                multiplier = math.prod(o.multiplier for o in opinions)
                 stop = bar.open - side * params.stop_atr * atr
                 gross = sum(t.quantity * t.entry_price for t in open_trades.values())
                 room = max(0.0, equity * rules.max_leverage - gross) / bar.open
                 scale = volatility_scale([e for _, e in equity_curve], rules)
-                qty = min(position_size(equity, bar.open, stop, rules) * scale, room)
+                qty = min(position_size(equity, bar.open, stop, rules) * scale * multiplier, room)
                 if qty > 0:
                     trade = Trade(symbol, side, qty, day, bar.open, atr, stop, qty * bar.open / rules.max_leverage)
+                    trade.opinions = opinions
                     trade.stop_history.append(stop)
                     charge(trade, bar.open)
                     open_trades[symbol] = trade
@@ -161,6 +167,7 @@ def simulate(
             h["high"].append(bar.high)
             h["low"].append(bar.low)
             h["close"].append(bar.close)
+            h["funding"].append(markets[symbol].funding.get(day, 0.0))
             atr = average_true_range(h["high"], h["low"], h["close"], params.atr_period)
             wanted = signal(h["close"], params.horizons)
 
@@ -177,7 +184,11 @@ def simulate(
                 elif stalled:
                     pending[symbol] = ("exit", "time")
             elif wanted != 0 and atr:
-                pending[symbol] = ("enter", wanted, atr)
+                opinions = []
+                if review:
+                    opinions = review(ReviewContext(symbol, wanted, h["high"], h["low"], h["close"], h["funding"]))
+                if all(o.multiplier > 0 for o in opinions):
+                    pending[symbol] = ("enter", wanted, atr, opinions)
 
         last_close = {s: history[s]["close"][-1] for s in markets if history[s]["close"]}
         equity = cash + sum(t.unrealized(last_close[s]) for s, t in open_trades.items())

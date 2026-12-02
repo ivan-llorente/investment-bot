@@ -36,6 +36,6 @@ Figures on unseen data come from combinatorial purged cross-validation (median o
 - Variants tried: 12; representative variant: `{"horizons": [10, 42, 126], "stop_atr": 4.0, "trail_atr": 4.0, "atr_period": 20, "time_exit_days": 20}`
 - Costs: `{"taker_fee": 0.0005, "slippage": 0.001}`; risk rules: `{"risk_per_trade": 0.01, "max_leverage": 2.0, "volatility_target": 0.05, "volatility_window": 60}`
 - Cross-validation: `{"groups": 6, "test_groups": 2, "purge_days": 20, "embargo_days": 5}`; PBO blocks: 10
-- Code: `49de497fe4f0f0548a1123492d0d9a3d8bd6d678ea30cec7788ac5b2f7d7ad1a`
+- Code: `9025c32dbe400be11a1f552cd451fa1b3ca9c554baf35ad40b8b69a6d4623e6d`
 - Data `data/binance/manifest.json`: `1a6f5abc3b95822e3a272903b95aef0b205628c7a9c02cb3c80a4cf9eca40812`
 - Data `data/kraken/manifest.json`: `3880fd25442cb6e7e8dd75490d0b2a2dbc0a276ddf6bd034cfd7dd61b2afdf8a`

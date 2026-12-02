@@ -1,0 +1,58 @@
+# Story 2 — Add the computed values, one family at a time, and measure each step
+
+**Status:** refined (2026-12-02), in progress.
+
+As Ivan, I want the computed values of the design document to review every trade the baseline proposes, added one family at a time, so that I see with the same validation as story 1 how much each family improves the result, if it improves it.
+
+This is the design's agentic strategy built step by step, without the LLM yet: each family of computed values acts as a specialist whose opinion is a deterministic function (as the design says for the specialists' base score). The specialists can only reduce or veto a trade the baseline proposes, never create one, which is the role the design gives the AI (a bounded multiplier from 0 to 1, or a veto). The LLM comes afterwards, on top of these opinions, and is measured forward in shadow mode, because it remembers market history.
+
+## Order of the families
+
+Following the design document, from the data already downloaded to the data still to fetch:
+
+1. **Regime from price:** Kaufman's efficiency ratio (clean trend or noise) and the short/long volatility ratio.
+2. **Derivatives positioning:** funding z-score (euphoria or panic of leveraged traders).
+3. **Open interest:** the open interest and price change quadrant (new longs, new shorts, squeezes).
+4. **Cross-market:** BTC's beta and correlation with equities and the VIX/VIX3M ratio (global risk switch).
+5. **On-chain:** stablecoin net flows to exchanges, when a usable source is available.
+
+## Rules and scenarios
+
+### Rule 1 — Each family is added on top of the previous ones and measured with story 1's validation
+
+- **Scenario: the report shows the progression.** Given the baseline and the first two families, when the validation runs, then the report has one row per step (baseline, + regime, + funding) with net profit, maximum drawdown, Deflated Sharpe, PBO, trades per month and verdict on unseen data.
+- **Scenario: a family that does not help is kept visible.** Given a family whose step makes the drawdown worse, when the report is shown, then that row stays in the report with its figures; nothing is hidden because it did not help.
+
+### Rule 2 — Every variant ever tried counts
+
+- **Scenario: trials accumulate.** Given 12 baseline variants, 24 variants with the regime family and 48 with the funding family, when the Deflated Sharpe of the funding step is computed, then it accounts for all 84 variants tried so far.
+
+### Rule 3 — A specialist can only reduce or veto a trade the baseline proposes
+
+- **Scenario: euphoria vetoes a long.** Given the baseline wants to go long on BTC, when BTC's funding is 2.8 standard deviations above its 90-day average, then the trade is not opened and the reason is recorded.
+- **Scenario: noise vetoes an entry.** Given the baseline wants to go long on SOL, when SOL's efficiency ratio over 20 days is 0.15 (mostly noise), then the trade is not opened.
+- **Scenario: no specialist creates a trade.** Given the baseline wants to stay out, when every specialist is favourable, then no trade is opened.
+
+### Rule 4 — Every value only uses what was known at the time
+
+- **Scenario: today's decision uses data up to today's close.** Given a decision at the close of 10 March, when the funding z-score is computed, then it uses funding up to 10 March and nothing later.
+
+### Rule 5 — Every decision records each specialist's opinion
+
+- **Scenario: the trade says why.** Given a trade opened with a 0.6 size multiplier, when Ivan looks at it, then he sees each specialist's opinion (value, threshold, verdict) that led to the multiplier.
+
+## Progress
+
+Report: `reports/story-2-computed-values.md` (and `.json`). Reproduce with `PYTHONPATH=src python -m investment_bot.report`.
+
+**Steps 1 and 2 (2026-12-02).** Regime from price (efficiency ratio thresholds 0.25 and 0.35, size reduced when volatility expands) and funding z-score (veto at 2.0 or 2.5 standard deviations on the crowded side), both on top of the 12 baseline variants.
+
+| Step | Net profit unseen | Max drawdown unseen | Deflated Sharpe | PBO | Trades per month |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | 88.6% | 21.7% | 94.3% | 20.6% | 15.2 |
+| + regime | 26.0% | 26.3% | 67.4% | 65.9% | 8.5 |
+| + funding | 25.7% | 26.3% | 68.5% | 65.5% | 5.4 |
+
+So far the regime filter removes many of the trades that carried the profit, and the funding veto adds little on top. These rows stay as they are; the next families are added on top and measured the same way.
+
+Next: open interest (Kraken's own analytics) and cross-market values (VIX/VIX3M from Cboe, S&P 500 from FRED), which need new downloads.

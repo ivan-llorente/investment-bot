@@ -13,6 +13,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from investment_bot.simulation import Bar, KrakenCosts, MarketHistory, simulate
+from investment_bot.specialists import review_with
 from investment_bot.strategy import RiskRules, variants
 from investment_bot.validation import (
     MAX_PBO,
@@ -30,7 +31,7 @@ from investment_bot.validation import (
 INITIAL_EQUITY = 100.0
 CPCV = {"groups": 6, "test_groups": 2, "purge_days": 20, "embargo_days": 5}
 PBO_BLOCKS = 10
-CODE_FILES = ["strategy.py", "simulation.py", "validation.py", "report.py"]
+CODE_FILES = ["strategy.py", "specialists.py", "simulation.py", "validation.py", "report.py"]
 
 
 def _read(path: Path) -> list[dict]:
@@ -133,34 +134,73 @@ def _r(x: float) -> float:
     return round(x, 6)
 
 
-def run_validation(markets: dict[str, MarketHistory], root: Path) -> dict:
+def _evaluate(markets: dict[str, MarketHistory], configs: list, prior_trial_sharpes: list[float]) -> dict:
+    """Run every variant of a step, then cross-validate, deflate and judge it.
+
+    `configs` holds (TrendParams, review) pairs. The Deflated Sharpe counts the variants of this step
+    plus every variant tried in earlier steps.
+    """
     rules, costs = RiskRules(), KrakenCosts()
-    tried = variants()
-    runs = [simulate(markets, p, rules, costs, INITIAL_EQUITY) for p in tried]
+    runs = [simulate(markets, p, rules, costs, INITIAL_EQUITY, review=review) for p, review in configs]
     returns = [_returns(run.equity) for run in runs]
-    days = [d for d, _ in runs[0].equity][1:]
-    n = len(days)
+    n = len(returns[0])
 
     splits = cpcv_splits(n, CPCV["groups"], CPCV["test_groups"], CPCV["purge_days"], CPCV["embargo_days"])
-    chosen = [max(range(len(tried)), key=lambda v: sharpe([returns[v][i] for i in train])) for train, _ in splits]
+    chosen = [max(range(len(configs)), key=lambda v: sharpe([returns[v][i] for i in train])) for train, _ in splits]
     tuning = statistics.fmean(_compound([returns[chosen[s]][i] for i in train]) for s, (train, _) in enumerate(splits))
     paths = [[returns[chosen[s]][i] for i, s in path] for path in cpcv_paths(n, CPCV["groups"], splits)]
     totals = sorted((_compound(p), k) for k, p in enumerate(paths))
     median_path = paths[totals[len(totals) // 2][1]]
+    trial_sharpes = prior_trial_sharpes + [sharpe(r) for r in returns]
     unseen_return = totals[len(totals) // 2][0]
     worst_drawdown = max(max_drawdown(_curve(p)) for p in paths)
-    dsr = deflated_sharpe(median_path, [sharpe(r) for r in returns])
+    dsr = deflated_sharpe(median_path, trial_sharpes)
     pbo = probability_of_overfitting(returns, PBO_BLOCKS)
-    verdict = judge(unseen_return, tuning, worst_drawdown, dsr, pbo)
-
     representative = Counter(chosen).most_common(1)[0][0]
-    trades = runs[representative].trades
     first_day, last_day = runs[0].equity[0][0], runs[0].equity[-1][0]
+    trades = runs[representative].trades
+    return {
+        "verdict": judge(unseen_return, tuning, worst_drawdown, dsr, pbo),
+        "net_profit_unseen": unseen_return,
+        "net_profit_tuning": tuning,
+        "max_drawdown_unseen": worst_drawdown,
+        "deflated_sharpe": dsr,
+        "pbo": pbo,
+        "trades": trades,
+        "trades_per_month": len(trades) / _months(first_day, last_day),
+        "first_day": first_day,
+        "last_day": last_day,
+        "representative": representative,
+        "trial_sharpes": trial_sharpes,
+    }
 
-    def cost_breakdown(ts):
-        return {"fees": _r(sum(t.fees for t in ts)), "slippage": _r(sum(t.slippage for t in ts)),
-                "funding": _r(sum(t.funding for t in ts)),
-                "liquidations": sum(1 for t in ts if t.exit_reason == "liquidation")}
+
+def _provenance(root: Path) -> dict:
+    code = hashlib.sha256()
+    for name in CODE_FILES:
+        code.update((Path(__file__).parent / name).read_bytes())
+    manifests = {
+        str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(Path(root).glob("data/*/manifest.json"))
+    }
+    return {"data_manifests_sha256": manifests, "code_sha256": code.hexdigest()}
+
+
+def _cost_breakdown(ts) -> dict:
+    return {"fees": _r(sum(t.fees for t in ts)), "slippage": _r(sum(t.slippage for t in ts)),
+            "funding": _r(sum(t.funding for t in ts)),
+            "liquidations": sum(1 for t in ts if t.exit_reason == "liquidation")}
+
+
+def run_validation(markets: dict[str, MarketHistory], root: Path) -> dict:
+    tried = variants()
+    rules, costs = RiskRules(), KrakenCosts()
+    e = _evaluate(markets, [(p, None) for p in tried], [])
+    verdict, representative, trades = e["verdict"], e["representative"], e["trades"]
+    unseen_return, tuning, worst_drawdown, dsr, pbo = (
+        e["net_profit_unseen"], e["net_profit_tuning"], e["max_drawdown_unseen"], e["deflated_sharpe"], e["pbo"])
+    first_day, last_day = e["first_day"], e["last_day"]
+    cost_breakdown = _cost_breakdown
 
     per_market = {}
     for symbol, m in markets.items():
@@ -174,14 +214,6 @@ def run_validation(markets: dict[str, MarketHistory], root: Path) -> dict:
             "price_sources": _ranges(m.sources),
             "funding_sources": _ranges(m.funding_sources),
         }
-
-    code = hashlib.sha256()
-    for name in CODE_FILES:
-        code.update((Path(__file__).parent / name).read_bytes())
-    manifests = {
-        str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in sorted(Path(root).glob("data/*/manifest.json"))
-    }
 
     return {
         "portfolio": {
@@ -208,7 +240,7 @@ def run_validation(markets: dict[str, MarketHistory], root: Path) -> dict:
             "pbo_blocks": PBO_BLOCKS,
             "thresholds": {"max_drawdown": LIVE_LOSS_LIMIT, "min_deflated_sharpe": MIN_DEFLATED_SHARPE, "max_pbo": MAX_PBO},
         },
-        "provenance": {"data_manifests_sha256": manifests, "code_sha256": code.hexdigest()},
+        "provenance": _provenance(root),
     }
 
 
@@ -264,14 +296,75 @@ def to_markdown(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+STEPS = [
+    ("baseline", [{}]),
+    ("+ regime", [{"er_threshold": er} for er in (0.25, 0.35)]),
+    ("+ funding", [{"er_threshold": er, "z_threshold": z} for er in (0.25, 0.35) for z in (2.0, 2.5)]),
+]
+
+
+def run_progression(markets: dict[str, MarketHistory], root: Path) -> dict:
+    """Story 2: add the computed values one family at a time and measure each step with story 1's validation."""
+    steps, trial_sharpes = [], []
+    for name, settings in STEPS:
+        configs = [(p, review_with(**s)) for s in settings for p in variants()]
+        e = _evaluate(markets, configs, trial_sharpes)
+        trial_sharpes = e["trial_sharpes"]
+        steps.append({
+            "step": name,
+            "variants": len(configs),
+            "trials_so_far": len(trial_sharpes),
+            "specialist_settings": settings,
+            "verdict": e["verdict"].outcome,
+            "reasons": e["verdict"].reasons,
+            "net_profit_unseen": _r(e["net_profit_unseen"]),
+            "net_profit_tuning": _r(e["net_profit_tuning"]),
+            "max_drawdown_unseen": _r(e["max_drawdown_unseen"]),
+            "deflated_sharpe": _r(e["deflated_sharpe"]),
+            "pbo": _r(e["pbo"]),
+            "trades": len(e["trades"]),
+            "trades_per_month": _r(e["trades_per_month"]),
+            "costs": _cost_breakdown(e["trades"]),
+            "period": f"{e['first_day']} to {e['last_day']}",
+        })
+    return {"steps": steps, "provenance": _provenance(root)}
+
+
+def progression_markdown(report: dict) -> str:
+    pct = lambda x: f"{x * 100:.1f}%"
+    lines = [
+        "# Story 2 — Computed values added one family at a time",
+        "",
+        "Each step adds a family of computed values as a specialist that can only reduce or veto the baseline's trades. "
+        "Every step is validated as in story 1 (combinatorial purged cross-validation on unseen data); the Deflated Sharpe "
+        "counts every variant tried up to that step.",
+        "",
+        "| Step | Variants | Trials so far | Net profit unseen | Max drawdown unseen (limit 10%) | Deflated Sharpe (min 95%) | PBO (max 20%) | Trades per month | Verdict |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for s in report["steps"]:
+        lines.append(
+            f"| {s['step']} | {s['variants']} | {s['trials_so_far']} | {pct(s['net_profit_unseen'])} | "
+            f"{pct(s['max_drawdown_unseen'])} | {pct(s['deflated_sharpe'])} | {pct(s['pbo'])} | "
+            f"{s['trades_per_month']:.1f} | {s['verdict']}" + (f": {'; '.join(s['reasons'])}" if s["reasons"] else "") + " |"
+        )
+    lines += ["", f"Code: `{report['provenance']['code_sha256']}`"]
+    lines += [f"Data `{k}`: `{v}`" for k, v in report["provenance"]["data_manifests_sha256"].items()]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     root = Path(".")
-    report = run_validation(load_markets(root, funding_from_reconstruction={"PF_PAXGUSD"}), root)
+    markets = load_markets(root, funding_from_reconstruction={"PF_PAXGUSD"})
     out = root / "reports"
     out.mkdir(exist_ok=True)
+    report = run_validation(markets, root)
     (out / "story-1-validation.json").write_text(json.dumps(report, indent=2) + "\n")
     (out / "story-1-validation.md").write_text(to_markdown(report))
-    print(to_markdown(report))
+    progression = run_progression(markets, root)
+    (out / "story-2-computed-values.json").write_text(json.dumps(progression, indent=2) + "\n")
+    (out / "story-2-computed-values.md").write_text(progression_markdown(progression))
+    print(progression_markdown(progression))
 
 
 if __name__ == "__main__":

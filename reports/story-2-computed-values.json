@@ -1,0 +1,112 @@
+{
+  "steps": [
+    {
+      "step": "baseline",
+      "variants": 12,
+      "trials_so_far": 12,
+      "specialist_settings": [
+        {}
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit",
+        "overfitting is likely (PBO above 20%)"
+      ],
+      "net_profit_unseen": 0.886482,
+      "net_profit_tuning": 0.728531,
+      "max_drawdown_unseen": 0.217357,
+      "deflated_sharpe": 0.943418,
+      "pbo": 0.206349,
+      "trades": 1263,
+      "trades_per_month": 15.21875,
+      "costs": {
+        "fees": 7.485502,
+        "slippage": 14.971004,
+        "funding": 13.474547,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "+ regime",
+      "variants": 24,
+      "trials_so_far": 36,
+      "specialist_settings": [
+        {
+          "er_threshold": 0.25
+        },
+        {
+          "er_threshold": 0.35
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit",
+        "overfitting is likely (PBO above 20%)"
+      ],
+      "net_profit_unseen": 0.260011,
+      "net_profit_tuning": 0.493843,
+      "max_drawdown_unseen": 0.262779,
+      "deflated_sharpe": 0.674343,
+      "pbo": 0.65873,
+      "trades": 703,
+      "trades_per_month": 8.470927,
+      "costs": {
+        "fees": 3.714168,
+        "slippage": 7.428335,
+        "funding": 9.072456,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    },
+    {
+      "step": "+ funding",
+      "variants": 48,
+      "trials_so_far": 84,
+      "specialist_settings": [
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.0
+        },
+        {
+          "er_threshold": 0.25,
+          "z_threshold": 2.5
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.0
+        },
+        {
+          "er_threshold": 0.35,
+          "z_threshold": 2.5
+        }
+      ],
+      "verdict": "does not pass",
+      "reasons": [
+        "drawdown above the 10% live loss limit",
+        "overfitting is likely (PBO above 20%)"
+      ],
+      "net_profit_unseen": 0.257323,
+      "net_profit_tuning": 0.509659,
+      "max_drawdown_unseen": 0.26257,
+      "deflated_sharpe": 0.685135,
+      "pbo": 0.654762,
+      "trades": 446,
+      "trades_per_month": 5.374159,
+      "costs": {
+        "fees": 2.442261,
+        "slippage": 4.884521,
+        "funding": 5.971786,
+        "liquidations": 1
+      },
+      "period": "2020-01-01 to 2026-12-01"
+    }
+  ],
+  "provenance": {
+    "data_manifests_sha256": {
+      "data/binance/manifest.json": "1a6f5abc3b95822e3a272903b95aef0b205628c7a9c02cb3c80a4cf9eca40812",
+      "data/kraken/manifest.json": "3880fd25442cb6e7e8dd75490d0b2a2dbc0a276ddf6bd034cfd7dd61b2afdf8a"
+    },
+    "code_sha256": "9025c32dbe400be11a1f552cd451fa1b3ca9c554baf35ad40b8b69a6d4623e6d"
+  }
+}
