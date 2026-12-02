@@ -59,9 +59,9 @@ Next to them runs the same strategy without any computed value (the pullback tri
 - **One service for simulation and real trading, on the VPS** (Ivan, 2026-12-02). GitHub Actions was proposed first and rejected: it would validate the strategy but not the service that will trade, it cannot give the fixed IP that story 6 needs, and it deviated from the design document. The design document says everything starts locally; Ivan prefers not to depend on his computer, so the VPS planned for live trading comes forward to this story.
 - **Frozen parameters.** Changing them during the simulation would make it one more trial on data already seen.
 
-## Questions for Ivan
+## Ivan's answers (2026-12-02)
 
-1. **How long should the simulation run before you decide on real money?** A period of time (for example three months), a number of trades (for example 30), or both, whichever comes later?
-2. **How do you want to be told when data is stale or the bot is silent?** Email, a message on your phone, or something else you already look at? (Story 4 builds the full alerts; this story needs only these two warnings.)
-3. **Where do you want to see the simulation's results?** A page you open from the phone, or a file in the repo you read with me?
-4. **What capital should the simulation assume?** EUR 100, as in the live story (most positions would be below Kraken's minimum, which the simulation would measure), or a larger amount so that every trade could really be placed?
+- **Warnings** (stale data, silent service, divergence): a message on his phone.
+- **Results:** a page he opens from his phone, updated by the service, with the comparison against the backtest.
+- **Simulated capital:** EUR 1,000. Orders below Kraken's minimum are still flagged (rule 2).
+- **Duration:** open. Ivan wants something faster than three months. Under discussion: a shorter simulation judged on whether it behaves like the backtest, and a strategy on a lower timeframe validated in parallel.
