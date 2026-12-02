@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** la mejor combinación es la entrada por retroceso (stop por ATR) con open interest, con o sin el régimen alcista/bajista de BTC: caída del 8–9%, PBO entre 2% y 9%, veredicto «no concluyente» por el Deflated Sharpe (852 intentos). Las confirmaciones (volumen, RSI, giro en 1 hora) empeoran el resultado. Ivan decide si pasar a la historia 3 (simulación con datos en vivo) con esa combinación. Todas las variantes probadas están en `reports/story-2-trials.csv`.
+- **Siguiente paso:** Ivan revisa el refinamiento de la historia 3 (`docs/stories/03-run-on-live-data.md`) y responde sus cuatro preguntas: cuánto dura la simulación, cómo se le avisa, dónde ve los resultados y qué capital se simula. El riesgo que se quiere asumir (volatilidad objetivo, límite de pérdida) se revisará más adelante, a petición de Ivan.
 
 ## Proceso acordado
 
@@ -66,3 +66,4 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Volatilidad objetivo corregida (aprobado por Ivan): el tamaño se calcula con la volatilidad prevista de la cartera. La volatilidad real baja al 5,6–7,2%. La base sola ya casi no gana; con la entrada por retroceso y open interest, la caída baja al 8,1% y el PBO al 8,7%. Veredicto: no concluyente |
 | 2026-12-02 | Régimen alcista/bajista de BTC y confirmaciones del retroceso. El régimen mantiene la caída en 8,9% y baja el PBO al 2%; las confirmaciones empeoran el resultado. Todas las variantes (852) se guardan en `reports/story-2-trials.csv` |
 | 2026-12-02 | Hoja con todos los pasos y las 852 variantes probadas, para consultarlas fuera del repo: https://claude.ai/artifact/Etk7cGPrKJvYfw8iK18RWA (la fuente sigue siendo `reports/story-2-computed-values.json` y `reports/story-2-trials.csv`) |
+| 2026-12-02 | Historia 3 refinada (simulación en vivo, en modo sombra en GitHub Actions, con dos configuraciones y el contrafactual sin especialistas). Pendiente de la revisión de Ivan |
