@@ -1,17 +1,21 @@
-"""The web app's API (story 8): what the bot is doing and why, read from the service's state. Read only.
+"""The web app's API (story 8): what the bot is doing and why, read from the service's state.
 
-It holds no exchange key and has no route that changes anything: every route is a GET. It is meant to be
-reachable only through Tailscale, from Ivan's devices.
+It holds no exchange key. Every route reads, except stopping and resuming a configuration (story 5), which only
+happens after Ivan's passkey confirms that exact action. It is reachable only through Tailscale, from his devices.
 """
 
 import asyncio
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from investment_bot.control import resolve_configuration
+from investment_bot.control import resume as control_resume
+from investment_bot.control import stop as control_stop
+from investment_bot.passkeys import PasskeyError, Passkeys
 from investment_bot.validation import LIVE_LOSS_LIMIT
 
 
@@ -20,9 +24,11 @@ def state_version(state_dir: Path) -> str:
     return f"{stat.st_mtime_ns}-{stat.st_size}"
 
 
-def create_app(state_dir: Path, static_dir: Path | None = None) -> FastAPI:
+def create_app(state_dir: Path, static_dir: Path | None = None, rp_id: str | None = None,
+               origin: str | None = None) -> FastAPI:
     state_dir = Path(state_dir)
     app = FastAPI(title="Trading bot", docs_url=None, redoc_url=None, openapi_url=None)
+    keys = Passkeys(state_dir, rp_id or "localhost", origin or "https://localhost")
 
     def state() -> dict:
         path = state_dir / "state.json"
@@ -137,6 +143,52 @@ def create_app(state_dir: Path, static_dir: Path | None = None) -> FastAPI:
         return Response("\n".join(rows) + "\n", media_type="text/csv; charset=utf-8",
                         headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
+    # Story 5: the only routes that change anything, and only after Ivan's passkey confirms the exact action.
+    @app.get("/api/passkey")
+    def passkey_status() -> dict:
+        return {"registered": keys.registered()}
+
+    @app.post("/api/passkey/register/options")
+    def register_options(body: dict = Body(...)) -> dict:
+        try:
+            return keys.registration_options(str(body.get("code", "")))
+        except PasskeyError as error:
+            raise HTTPException(403, str(error)) from error
+
+    @app.post("/api/passkey/register/verify")
+    def register_verify(body: dict = Body(...)) -> dict:
+        try:
+            keys.verify_registration(body.get("request_id", ""), str(body.get("code", "")), body.get("credential", {}))
+        except PasskeyError as error:
+            raise HTTPException(400, str(error)) from error
+        return {"message": "Passkey registrada."}
+
+    @app.post("/api/control/options")
+    def control_options(body: dict = Body(...)) -> dict:
+        action, policy = body.get("action"), body.get("policy", "close")
+        names = list(state()["configurations"])
+        targets = names if body.get("configuration") == "todo" else [resolve_configuration(str(body.get("configuration", "")), names)]
+        if action not in ("stop", "resume") or policy not in ("close", "freeze") or None in targets:
+            raise HTTPException(400, "Acción, configuración o política no válida.")
+        try:
+            return keys.action_options({"action": action, "configurations": targets, "policy": policy})
+        except PasskeyError as error:
+            raise HTTPException(403, str(error)) from error
+
+    @app.post("/api/control/verify")
+    def control_verify(body: dict = Body(...)) -> dict:
+        try:
+            purpose = keys.verify_action(body.get("request_id", ""), body.get("credential", {}))
+        except PasskeyError as error:
+            raise HTTPException(403, str(error)) from error
+        import time
+        if purpose["action"] == "stop":
+            message = control_stop(state_dir, purpose["configurations"], purpose["policy"], "manual (web, passkey)",
+                                   int(time.time()))
+        else:
+            message = control_resume(state_dir, purpose["configurations"])
+        return {"message": message}
+
     @app.get("/api/events")
     async def events() -> StreamingResponse:
         async def stream():
@@ -162,7 +214,8 @@ def main() -> None:
 
     import uvicorn
 
-    app = create_app(Path(os.environ.get("BOT_STATE_DIR", "state")), Path(os.environ.get("WEB_STATIC_DIR", "web/dist")))
+    app = create_app(Path(os.environ.get("BOT_STATE_DIR", "state")), Path(os.environ.get("WEB_STATIC_DIR", "web/dist")),
+                     rp_id=os.environ.get("WEB_RP_ID"), origin=os.environ.get("WEB_ORIGIN"))
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("WEB_PORT", "8080")))
 
 

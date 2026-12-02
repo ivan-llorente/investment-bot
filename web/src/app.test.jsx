@@ -74,3 +74,10 @@ describe('the results', () => {
     expect(screen.getByText(/Descargar todas las operaciones/).getAttribute('href')).toBe('/api/trades.csv?configuration=A')
   })
 })
+
+describe('the passkey helpers', () => {
+  it('turn base64url into bytes and back', async () => {
+    const { toBuffer, toB64url } = await import('./passkey.js')
+    expect(toB64url(toBuffer('cGhvbmU'))).toBe('cGhvbmU')
+  })
+})

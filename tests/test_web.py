@@ -66,10 +66,14 @@ def test_a_market_chart_carries_the_candles_the_value_zone_the_regime_and_the_tr
     assert all(t["symbol"] == "PF_XBTUSD" for t in chart["trades"])
 
 
-def test_the_app_cannot_change_anything(client):
+def test_the_app_only_changes_anything_through_a_passkey_confirmation(client):
     routes = [r for r in client.app.routes if getattr(r, "methods", None)]
-    assert all(r.methods <= {"GET", "HEAD"} for r in routes)
+    writes = {r.path for r in routes if not r.methods <= {"GET", "HEAD"}}
+    assert writes == {"/api/passkey/register/options", "/api/passkey/register/verify", "/api/control/options",
+                      "/api/control/verify"}
     assert client.post("/api/summary").status_code == 405
+    assert client.post("/api/passkey/register/options", json={"code": "00000000"}).status_code == 403
+    assert client.post("/api/control/verify", json={"request_id": "x", "credential": {}}).status_code == 403
 
 
 def test_the_app_tells_the_page_when_the_state_changes(tmp_path):

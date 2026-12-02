@@ -1,6 +1,6 @@
 # Story 5 — Stop the bot at any moment
 
-**Status:** refined and partly built (2026-12-02). Built: the automatic stop on the loss limit, the stop and resume by hand from the server, the two policies, and the stop shown in the app and told by Telegram. Ivan's answers (2026-12-02): both ways to stop from the phone, the button with a passkey and the Telegram command; the automatic stop closes the positions.
+**Status:** built for simulation (2026-12-02): the automatic stop on the loss limit (it closes), stop and resume from Telegram and from the web app with a passkey, the two policies, and the stop shown in the app. What only applies with real money (rule 5) comes with story 6. Ivan's answers (2026-12-02): both ways to stop from the phone, the button with a passkey and the Telegram command; the automatic stop closes the positions.
 
 As Ivan, I want to stop the bot with one action, cancelling its orders and closing or freezing its positions, and I want it to stop by itself on a maximum drawdown, a mismatch with the exchange's positions or a disconnection, so that I can act immediately when something goes wrong.
 
@@ -36,7 +36,11 @@ The design document: a manual and an automatic stop, triggered by the maximum dr
 ## How it was built
 
 - **Automatic stop:** each run compares every configuration's drawdown with the loss limit (20%). Simulation fills orders only at candle opens, so the stop takes effect at the next day's open. With real money, orders will be cancelled and positions closed at once.
-- **By hand:** `python -m investment_bot.stop "<configuration>" --policy close|freeze`, and `--resume` to resume. On the server it runs through `docker compose exec bot …`. This is the minimum, until question 1 is answered.
+- **From the phone:**
+  - **Telegram:** `/parar A`, `/parar todo`, `/parar A congelar`, `/reactivar A`. The service reads them every 30 seconds and obeys only Ivan's chat.
+  - **Web app:** the stop and resume buttons, confirmed with the passkey. The passkey is registered once with a 15-minute code created on the server, and each confirmation is for that exact action, used once and valid for two minutes.
+- **From the server:** `python -m investment_bot.stop "<configuration>" --policy close|freeze` (`--resume` to resume) still works.
+- **In simulation, a stop takes effect at the next day's open,** because simulated orders fill at candle opens. With real money, orders are cancelled and positions closed at once.
 - **Stops are kept** in `stops.json` in the service's state folder. The app shows them, and the replay applies them, so a restart does not undo a stop.
 
 ## Questions for Ivan

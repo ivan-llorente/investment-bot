@@ -3,6 +3,7 @@ import Summary from './Summary.jsx'
 import Decisions from './Decisions.jsx'
 import Market from './Market.jsx'
 import Results, { periodRange } from './Results.jsx'
+import Control from './Control.jsx'
 import { market } from './format.js'
 
 const MARKETS = ['PF_XBTUSD', 'PF_SOLUSD', 'PF_LINKUSD', 'PF_NEARUSD', 'PF_XRPUSD', 'PF_XLMUSD', 'PF_AAVEUSD', 'PF_PAXGUSD']
@@ -73,6 +74,7 @@ export default function App() {
       <main>
         {error && <div className="alert" role="alert">{error}</div>}
         {summary && tab === 'summary' && <Summary data={summary} onOpenDecisions={seeDecisions} />}
+        {summary && tab === 'summary' && <Control configuration={summary.configuration} stopped={summary.stopped} onDone={load} />}
         {summary && tab === 'decisions' && (
           <div className="screen">
             <div className="filters">

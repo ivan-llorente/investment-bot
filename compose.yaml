@@ -1,5 +1,6 @@
 # On the server: `docker compose up -d --build`. Secrets go in .env next to this file (never in the repo):
-#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEARTBEAT_URL
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEARTBEAT_URL,
+#   WEB_RP_ID (the server's Tailscale name, e.g. bot.tail1234.ts.net) and WEB_ORIGIN (https://<that name>)
 services:
   bot:
     build: .
@@ -12,7 +13,8 @@ services:
     build: .
     command: ["python", "-m", "investment_bot.web"]
     restart: unless-stopped
+    env_file: .env
     volumes:
-      - ./state:/state:ro
+      - ./state:/state  # writes only stops and passkeys, and only after a passkey confirms the action
     ports:
       - "127.0.0.1:8080:8080"

@@ -30,8 +30,16 @@ cat > .env <<EOF
 TELEGRAM_BOT_TOKEN=...
 TELEGRAM_CHAT_ID=...
 HEARTBEAT_URL=https://hc-ping.com/...
+WEB_RP_ID=<the server's Tailscale name, e.g. bot.tail1234.ts.net>
+WEB_ORIGIN=https://<the same name>
 EOF
 docker compose up -d --build
 ```
 
 The first start runs the backtest once to know what periods like the live one looked like (a few minutes). After that it runs two minutes after every hourly close. `config/simulation.json` holds the start day, the capital and the configurations; the start day should be the day after the service starts.
+
+## 6. Your passkey (to stop the bot from the web app)
+
+- On the server: `docker compose exec web python -m investment_bot.passkeys`. It prints a code valid for 15 minutes.
+- On the phone, open the web app, type the code under "Parar el bot" and register the passkey. From then on, every stop or resume in the app asks for it.
+- From Telegram, `/parar A`, `/parar todo`, `/parar A congelar` and `/reactivar A` work from your chat only.
