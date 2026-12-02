@@ -1,17 +1,19 @@
 # Story 3 — Run the strategy in simulation on live data
 
-**Status:** refined, waiting for Ivan's review (2026-12-02).
+**Status:** built (2026-12-02); waiting for the server to start. Not yet done: the Kraken minimum order flag (rule 2), which needs Kraken's contract specifications fetched from the server. How to deploy: `docs/deploy.md`.
 
 As Ivan, I want the strategy to trade on live market data without real money, and to compare its results with the backtest, so that I know whether the backtest was realistic. If market data stops arriving or goes stale, no new position is opened and I am told.
 
 **How it runs (decided by Ivan, 2026-12-02).** The simulation is done by the same service that will later trade with real money, with one switch: in simulation mode orders are filled inside the service and never reach Kraken; in real mode they go to the exchange. The service runs on the small always-on server (VPS) that the design document plans for live trading, not on Ivan's computer. It uses the strategy engine of stories 1 and 2, extended to live data, so the backtest and the simulation run the same code. Sending real orders (NautilusTrader or a direct connection to Kraken) comes with story 6. This story builds the thinnest version of that service: live data, decisions when each candle closes, saved state and simulated fills. No web page or AI agents yet.
 
-**What is simulated.** Two configurations run side by side on the same live data, with the same rules as the backtest in story 2:
+**What is simulated.** Ivan asked for the pullback trigger on 1-hour candles, to trade more often. The backtest at the new risk shows that on 1-hour candles the strategy is clearly worse and does not pass, and that it trades only about 40% more often (story 2). So the simulation runs the 1-hour configuration next to the 4-hour ones, on the same live data, and Ivan decides with live results too. The configurations (`config/simulation.json`), with the parameters the cross-validation chose most often, frozen for the whole simulation:
 
-- **Configuration A:** the pullback trigger on 4-hour candles with the ATR stop, plus open interest.
-- **Configuration B:** configuration A plus the BTC bull/bear regime.
+- **A:** pullback on 4-hour candles with the ATR stop, plus open interest.
+- **B:** A plus the BTC bull/bear regime.
+- **C:** pullback on 1-hour candles with the ATR stop, plus open interest.
+- **A and C without specialists:** the counterfactual the story map asks for; every decision can be compared with what would have happened without the computed values.
 
-Next to them runs the same strategy without any computed value (the pullback trigger only). This is the counterfactual the story map asks for: every decision records what would have happened without the specialists. The strategy parameters are the variant the cross-validation chose most often in story 2; they are frozen for the whole simulation.
+Risk follows Ivan's decision of the same day: a 20% live loss limit and a 10% annual volatility target. The simulated capital is EUR 1,000.
 
 ## Rules and scenarios
 
@@ -64,4 +66,13 @@ Next to them runs the same strategy without any computed value (the pullback tri
 - **Warnings** (stale data, silent service, divergence): a message on his phone.
 - **Results:** a page he opens from his phone, updated by the service, with the comparison against the backtest.
 - **Simulated capital:** EUR 1,000. Orders below Kraken's minimum are still flagged (rule 2).
-- **Duration:** open. Ivan wants something faster than three months. Under discussion: a shorter simulation judged on whether it behaves like the backtest, and a strategy on a lower timeframe validated in parallel.
+- **Duration:** Ivan wants something faster than three months, so the trigger moves to 1-hour candles to trade more often. Claude's proposal, for Ivan to confirm when he reviews the first results: the decision on real money can be taken after at least four weeks and 20 trades per configuration without a divergence from the backtest or a failure of the service; the simulation keeps running after that to gather evidence of edge on new data.
+- **Risk:** the live loss limit goes from 10% to 20%, and the volatility target from 5% to 10% (Ivan, 2026-12-02).
+
+## What Ivan has to set up
+
+- **The server (VPS):** an account with a provider and a small server in the region of Kraken's engine, as the design document says. Claude prepares everything else.
+- **Tailscale** on the server and on his phone, so the results page opens only from his devices.
+- **A Telegram bot** for the phone messages: created with Telegram's BotFather in a minute; its token and his chat id go into the server's secrets.
+- **A dead man's switch** (for example healthchecks.io, free): the service checks in every hour, and if it stops checking in, the switch sends the "the bot is silent" message. A stopped service cannot warn about itself.
+

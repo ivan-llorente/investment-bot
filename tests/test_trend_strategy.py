@@ -48,7 +48,7 @@ def test_twelve_variants_are_tried():
 
 
 SWINGS = [0.02 if i % 2 else -0.02 for i in range(60)]  # daily volatility of 2%
-DAILY_TARGET = 0.05 / 365 ** 0.5
+DAILY_TARGET = 0.10 / 365 ** 0.5
 
 
 def test_a_new_position_is_capped_so_the_forecast_volatility_of_the_portfolio_stays_on_target():
@@ -79,4 +79,4 @@ def test_a_position_that_offsets_the_portfolio_gets_more_room():
 
 
 def test_the_volatility_target_follows_from_the_live_loss_limit():
-    assert RiskRules().volatility_target == 0.05
+    assert RiskRules().volatility_target == 0.10  # Ivan, 2026-12-02: 20% loss limit

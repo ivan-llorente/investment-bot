@@ -51,9 +51,11 @@ def test_the_full_progression_adds_open_interest_and_cross_market_families():
                                            "pullback + open interest + BTC bull/bear regime",
                                            "pullback + volume + open interest", "pullback + rsi + open interest",
                                            "pullback + one-hour turn + open interest",
-                                           "pullback + 2 of 3 confirmations + open interest"]
+                                           "pullback + 2 of 3 confirmations + open interest",
+                                           "baseline + pullback trigger on 1-hour candles",
+                                           "baseline + pullback trigger on 1-hour candles + open interest"]
     assert [len(settings) * 12 for _, settings in STEPS] == [12, 24, 48, 96, 192, 24, 24, 24, 24, 48, 48, 96, 12, 24, 12,
-                                                             48, 24, 24, 24, 24]
+                                                             48, 24, 24, 24, 24, 12, 24]
 
 
 def test_hourly_candles_become_four_hour_trigger_bars_by_day_leaving_out_the_unclosed_day(tmp_path):
@@ -76,4 +78,5 @@ def test_hourly_candles_become_four_hour_trigger_bars_by_day_leaving_out_the_unc
     by_day = intraday["pullback"]["PF_AAAUSD"]
     assert list(by_day) == ["2023-06-18"]
     assert [b.candle.time[11:13] for b in by_day["2023-06-18"]] == ["00", "04", "08", "12", "16", "20"]
-    assert {"pullback", "breakout", "pullback + 2 of 3 confirmations"} <= set(intraday)
+    assert {"pullback", "breakout", "pullback + 2 of 3 confirmations", "pullback on 1-hour candles"} <= set(intraday)
+    assert len(intraday["pullback on 1-hour candles"]["PF_AAAUSD"]["2023-06-18"]) == 24

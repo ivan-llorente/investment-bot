@@ -262,4 +262,13 @@ def test_entries_are_sized_so_the_forecast_volatility_of_the_portfolio_stays_on_
 
     trade = result.trades[0]
     daily_vol = 0.0198  # returns of +2% and -1.96%
-    assert trade.quantity * trade.entry_price / 100.0 * daily_vol == pytest.approx(0.05 / 365 ** 0.5, rel=0.05)
+    assert trade.quantity * trade.entry_price / 100.0 * daily_vol == pytest.approx(0.10 / 365 ** 0.5, rel=0.05)
+
+
+def test_a_simulation_that_starts_on_a_date_uses_the_earlier_history_only_to_warm_up():
+    bars = flat_bars(30)
+
+    result = simulate({"TEST": market(bars)}, PARAMS, RiskRules(), NO_COSTS, 100.0, signal=Always(1), trade_from=day(20))
+
+    assert result.trades and all(t.entry_day >= day(20) for t in result.trades)
+    assert result.equity[0][0] == day(0)

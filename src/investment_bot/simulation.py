@@ -70,7 +70,8 @@ class Trade:
     stop_at_exit: float | None = None
     pnl: float | None = None  # net of every cost
     opinions: list[Opinion] = field(default_factory=list)  # the specialists' opinions behind the size
-    entry_time: str | None = None  # the 4-hour candle it was entered on, when an entry trigger was used
+    entry_time: str | None = None  # the candle it was entered on, when an entry trigger was used
+    size_limited_by: str | None = None  # which risk rule set the size: risk per trade, leverage, volatility, BTC exposure
 
     def unrealized(self, price: float) -> float:
         return self.side * self.quantity * (price - self.entry_price) - self.fees - self.slippage - self.funding
@@ -99,6 +100,7 @@ def simulate(
     review: Review | None = None,
     intraday: dict[str, dict[str, list[IntradayBar]]] | None = None,
     structural_stop: bool = False,
+    trade_from: str = "",
 ) -> SimulationResult:
     """Replay the markets day by day.
 
@@ -106,6 +108,7 @@ def simulate(
     (symbol -> day -> 4-hour bars with trigger flags), the daily signal only arms a setup, and the trade enters
     at the open of the 4-hour candle after the first trigger. `structural_stop` puts the initial stop behind
     the recent swing low (or high) instead of at k times the ATR, never closer than half an ATR.
+    `trade_from` lets a live simulation use earlier history only to warm up: no position opens before that day.
     """
     days = sorted({b.day for m in markets.values() for b in m.bars})
     bars = {s: {b.day: b for b in m.bars} for s, m in markets.items()}
@@ -183,20 +186,25 @@ def simulate(
     armed: dict[str, tuple] = {}  # symbol -> (side, atr, opinions): daily setup waiting for its trigger
 
     def open_position(symbol, side, atr, opinions, price, day, time, swing):
+        if day < trade_from:  # the history before the start only warms up the indicators
+            return None
         multiplier = math.prod(o.multiplier for o in opinions)
         stop = price - side * params.stop_atr * atr
         if structural_stop and swing is not None:
             stop = min(swing, price - 0.5 * atr) if side > 0 else max(swing, price + 0.5 * atr)
         gross = sum(t.quantity * t.entry_price for t in open_trades.values())
         room = max(0.0, equity * rules.max_leverage - gross) / price
-        qty = min(position_size(equity, price, stop, rules) * multiplier, room, vol_room(symbol, side, price, day))
+        limits = {"risk per trade": position_size(equity, price, stop, rules) * multiplier,
+                  "leverage cap": room, "volatility target": vol_room(symbol, side, price, day)}
         if rules.btc_exposure_limit is not None:
-            qty = min(qty, btc_room(symbol, side, price, day))
+            limits["BTC exposure limit"] = btc_room(symbol, side, price, day)
+        limited_by, qty = min(limits.items(), key=lambda kv: kv[1])
         if qty <= 0:
             return None
         trade = Trade(symbol, side, qty, day, price, atr, stop, qty * price / rules.max_leverage)
         trade.opinions = opinions
         trade.entry_time = time
+        trade.size_limited_by = limited_by
         trade.stop_history.append(stop)
         charge(trade, price)
         open_trades[symbol] = trade
@@ -232,7 +240,9 @@ def simulate(
                 close(trade, day, bar.open, order[1])
                 trade = None
             if order and order[0] == "enter" and not trade and equity > 0:
-                trade = open_position(symbol, order[1], order[2], order[3], bar.open, day, None, order[4])
+                # a trigger on the day's last candle fills at the next day's open, which is a candle open too
+                time = f"{day}T00:00:00Z" if order[4] is not None else None
+                trade = open_position(symbol, order[1], order[2], order[3], bar.open, day, time, order[4])
 
             entered_intraday = False
             if intraday is not None and symbol in intraday and symbol in armed and not trade and equity > 0:

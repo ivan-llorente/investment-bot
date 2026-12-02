@@ -383,6 +383,10 @@ STEPS = [
       for r in ("no shorts in bull", "follow the regime")]),
     *[(f"{name} + open interest", [{"trigger": name, "oi_lookback": n} for n in (5, 10)])
       for name in ("pullback + volume", "pullback + rsi", "pullback + one-hour turn", "pullback + 2 of 3 confirmations")],
+    # Ivan, 2026-12-02: the trigger on 1-hour candles, to trade more often (the daily setup is unchanged).
+    ("baseline + pullback trigger on 1-hour candles", [{"trigger": "pullback on 1-hour candles"}]),
+    ("baseline + pullback trigger on 1-hour candles + open interest",
+     [{"trigger": "pullback on 1-hour candles", "oi_lookback": n} for n in (5, 10)]),
 ]
 
 
@@ -410,7 +414,7 @@ def load_intraday(root: Path, markets: dict[str, MarketHistory]) -> dict | None:
     """Trigger name -> symbol -> day -> 4-hour bars with the trigger's flags, from closed hourly candles only."""
     import gzip
 
-    from investment_bot.triggers import TRIGGERS, Candle, confirm, require, resample
+    from investment_bot.triggers import TRIGGERS, Candle, confirm, pullback, require, resample
 
     root = Path(root)
     manifest = root / "data/intraday/manifest.json"
@@ -426,10 +430,11 @@ def load_intraday(root: Path, markets: dict[str, MarketHistory]) -> dict | None:
             hourly = [Candle(r["time_utc"], float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"]),
                              float(r["volume"] or 0)) for r in csv.DictReader(f) if r["time_utc"][:10] < closed_before]
         candles[symbol] = (hourly, resample(hourly, 4))
-    built = {name: {} for name in list(TRIGGERS) + list(CONFIRMED)}
+    built = {name: {} for name in list(TRIGGERS) + list(CONFIRMED) + ["pullback on 1-hour candles"]}
     for symbol, (hourly, four) in candles.items():
         for name, build in TRIGGERS.items():
             built[name][symbol] = build(four)
+        built["pullback on 1-hour candles"][symbol] = pullback(hourly)
         pullbacks = confirm(built["pullback"][symbol], four, hourly)
         for name, (names, at_least) in CONFIRMED.items():
             built[name][symbol] = require(pullbacks, names, at_least)
@@ -505,7 +510,7 @@ def progression_markdown(report: dict) -> str:
         "Every step is validated as in story 1 (combinatorial purged cross-validation on unseen data); the Deflated Sharpe "
         "counts every variant tried up to that step.",
         "",
-        "| Step | Variants | Trials so far | Net profit unseen | Max drawdown unseen (limit 10%) | Deflated Sharpe (min 95%) | PBO (max 20%) | Trades per month | Verdict |",
+        "| Step | Variants | Trials so far | Net profit unseen | Max drawdown unseen (limit 20%) | Deflated Sharpe (min 95%) | PBO (max 20%) | Trades per month | Verdict |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for s in report["steps"]:

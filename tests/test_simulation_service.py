@@ -1,0 +1,146 @@
+"""The simulation service (story 3): one run every hour on live data, without real money."""
+
+import json
+import math
+
+from investment_bot.live_data import LiveMarket
+from investment_bot.simulation import Bar, MarketHistory
+from investment_bot.simulation_service import run_once
+from investment_bot.triggers import Candle
+
+HOUR, DAY = 3600, 86400
+START = "2025-03-01"
+
+
+def market(symbol, days=500, stale=False, drift=0.004):
+    """A steadily rising market with daily bars and hourly candles that dip to their average every few hours."""
+    bars, hourly, price = [], [], 100.0
+    for i in range(days):
+        d = f"{_day(i)}"
+        o = price
+        price = price * math.exp(drift)
+        bars.append(Bar(d, o, price * 1.01, o * 0.99, price))
+        for h in range(24):
+            p = o + (price - o) * h / 24
+            low = p * (0.97 if h % 6 == 2 else 0.999)
+            hourly.append(Candle(f"{d}T{h:02d}:00:00Z", p, p * 1.001, low, p * 1.0005, 10))
+    history = MarketHistory(symbol, bars, {}, {b.day: "kraken" for b in bars})
+    last = None if stale else f"{bars[-1].day}T23:59:59Z"
+    return LiveMarket(history, hourly, bid=price * 0.9999, ask=price * 1.0001, last_hourly_close_utc=last)
+
+
+def _day(i):
+    from datetime import date, timedelta
+    return (date(2024, 1, 1) + timedelta(days=i)).isoformat()
+
+
+def _now(days=500):
+    from datetime import datetime, UTC, date, timedelta
+    d = date(2024, 1, 1) + timedelta(days=days)
+    return int(datetime(d.year, d.month, d.day, 0, 30, tzinfo=UTC).timestamp())
+
+
+CONFIG = {
+    "mode": "simulation",
+    "start_day": START,
+    "capital_eur": 1000,
+    "configurations": [
+        {"name": "A", "horizons": [10, 42, 126], "stop_atr": 4.0, "trail_atr": 4.0, "specialists": {}},
+    ],
+}
+
+
+class Phone:
+    def __init__(self):
+        self.messages = []
+
+    def send(self, text):
+        self.messages.append(text)
+
+
+def run(tmp_path, markets, phone, now=None):
+    return run_once(CONFIG, lambda: markets, now or _now(), tmp_path, phone.send)
+
+
+def test_a_run_simulates_only_from_the_start_day_and_says_it_is_a_simulation(tmp_path):
+    phone = Phone()
+
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD")}, phone)
+
+    state = json.loads((tmp_path / "state.json").read_text())
+    assert state["mode"] == "simulation"
+    trades = state["configurations"]["A"]["trades"]
+    assert trades and all(t["entry_day"] >= START for t in trades)
+    assert all("opinions" in t and "size_reason" in t for t in trades)
+    assert "SIMULATION" in (tmp_path / "index.html").read_text()
+
+
+def test_a_stale_market_is_reported_once_and_its_return_too(tmp_path):
+    phone = Phone()
+
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD"), "PF_SOLUSD": market("PF_SOLUSD", stale=True)}, phone)
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD"), "PF_SOLUSD": market("PF_SOLUSD", stale=True)}, phone)
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD"), "PF_SOLUSD": market("PF_SOLUSD")}, phone)
+
+    assert [m for m in phone.messages if "PF_SOLUSD" in m] == [
+        "Datos parados en PF_SOLUSD (última vela cerrada: ninguna). No se abren posiciones en ese mercado.",
+        "PF_SOLUSD vuelve a tener datos. Se puede volver a abrir posiciones.",
+    ]
+
+
+def test_a_recorded_trade_that_changes_on_replay_is_reported(tmp_path):
+    phone = Phone()
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD")}, phone)
+    state = json.loads((tmp_path / "state.json").read_text())
+    state["configurations"]["A"]["trades"][0]["entry_price"] = 1.0  # as if the data behind it had changed
+    (tmp_path / "state.json").write_text(json.dumps(state))
+
+    run(tmp_path, {"PF_XBTUSD": market("PF_XBTUSD")}, phone)
+
+    assert any("no coincide" in m for m in phone.messages)
+
+
+def test_the_live_result_is_compared_with_what_the_backtest_gave_for_periods_of_the_same_length():
+    from investment_bot.simulation_service import compare_with_backtest
+
+    backtest_equity = [100 * (1.001 ** i) if i % 50 < 45 else 100 * (1.001 ** i) * 0.97 for i in range(400)]
+    entries_per_day = [1 if i % 3 == 0 else 0 for i in range(400)]
+
+    calm = compare_with_backtest(days=28, live_drawdown=0.02, live_trades=9, backtest_equity=backtest_equity,
+                                 backtest_entries_per_day=entries_per_day)
+    deep = compare_with_backtest(days=28, live_drawdown=0.08, live_trades=9, backtest_equity=backtest_equity,
+                                 backtest_entries_per_day=entries_per_day)
+
+    assert calm["diverges"] == [] and calm["worst_drawdown"] < 0.08
+    assert deep["diverges"] == ["drawdown"]
+    assert calm["trades_range"] == [9, 10]
+
+
+def test_a_divergence_from_the_backtest_is_reported_once(tmp_path):
+    phone = Phone()
+    flat = {"A": {"equity": [1000.0] * 400, "entries_per_day": [0] * 400}}
+    (tmp_path / "expectations.json").write_text(json.dumps(flat))
+    crash = market("PF_XBTUSD")
+    for i, b in enumerate(crash.history.bars):
+        if b.day > "2025-04-20":
+            crash.history.bars[i] = Bar(b.day, b.open, b.open * 1.001, b.open * 0.80, b.open * 0.85)
+
+    run(tmp_path, {"PF_XBTUSD": crash}, phone)
+    run(tmp_path, {"PF_XBTUSD": crash}, phone)
+
+    assert len([m for m in phone.messages if "diverge" in m]) == 1
+
+
+def test_configurations_can_look_for_the_pullback_on_one_hour_or_four_hour_candles(tmp_path):
+    phone = Phone()
+    config = {**CONFIG, "configurations": [
+        {**CONFIG["configurations"][0], "name": "1h", "trigger_hours": 1},
+        {**CONFIG["configurations"][0], "name": "4h", "trigger_hours": 4},
+    ]}
+
+    run_once(config, lambda: {"PF_XBTUSD": market("PF_XBTUSD")}, _now(), tmp_path, phone.send)
+
+    state = json.loads((tmp_path / "state.json").read_text())
+    hours = {name: {t["entry_time"][11:13] for t in c["trades"]} for name, c in state["configurations"].items()}
+    assert hours["4h"] <= {"00", "04", "08", "12", "16", "20"}
+    assert hours["1h"] - {"00", "04", "08", "12", "16", "20"}

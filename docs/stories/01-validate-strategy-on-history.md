@@ -52,7 +52,7 @@ Ivan accepted the recommendations on 2026-12-01.
 
 1. **Timeframe:** daily first; intraday comes as a later story.
 2. **Meaningful result:** replaced on 2026-12-01 by the design document's requirement: Deflated Sharpe ratio with at least 95% confidence and probability of overfitting at most 20% (thresholds proposed by Claude; the document requires the measures but sets no thresholds).
-3. **Drawdown limit:** a strategy fails if its maximum drawdown on the unseen period exceeds 10%, the same loss that stops the live test for review. Corrected on 2026-12-01: the first proposal (25%) came from diversified trend-following portfolios and contradicted the project's own guardrail and risk rules.
+3. **Drawdown limit:** a strategy fails if its maximum drawdown on the unseen period exceeds the live loss limit. Raised by Ivan on 2026-12-02 from 10% to 20%, to take more risk for more return; the volatility target went from 5% to 10% with it. Originally 10%, the same loss that stops the live test for review. Corrected on 2026-12-01: the first proposal (25%) came from diversified trend-following portfolios and contradicted the project's own guardrail and risk rules.
 4. **History:** all available history, as long as it includes at least one bull and one bear market.
 5. **Universe:** BTC, SOL, LINK, NEAR, XRP, XLM, AAVE and PAXG (gold), chosen by criteria fixed in advance and traded as one portfolio. Per-market results are shown for information only; removing a market later counts as an extra trial in the Deflated Sharpe and PBO.
 

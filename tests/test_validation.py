@@ -103,9 +103,13 @@ def test_likely_overfitting_does_not_pass():
 
 
 def test_a_profitable_strategy_beyond_the_live_loss_limit_does_not_pass():
-    verdict = judge_with(unseen_return=0.15, max_drawdown=0.12)
+    verdict = judge_with(unseen_return=0.30, max_drawdown=0.22)
     assert verdict.outcome == "does not pass"
-    assert "drawdown above the 10% live loss limit" in verdict.reasons
+    assert "drawdown above the 20% live loss limit" in verdict.reasons
+
+
+def test_a_drawdown_within_the_20_percent_limit_is_accepted():
+    assert judge_with(unseen_return=0.25, max_drawdown=0.18).outcome == "passes"
 
 
 def test_a_strategy_within_every_limit_passes():

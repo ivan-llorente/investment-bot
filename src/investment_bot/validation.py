@@ -17,7 +17,7 @@ from itertools import combinations
 from statistics import NormalDist
 
 EULER_GAMMA = 0.5772156649
-LIVE_LOSS_LIMIT = 0.10  # the live test stops for review at a 10% loss
+LIVE_LOSS_LIMIT = 0.20  # the live test stops for review at a 20% loss (Ivan, 2026-12-02; was 10%)
 MIN_DEFLATED_SHARPE = 0.95
 MAX_PBO = 0.20
 
@@ -145,7 +145,7 @@ def judge(unseen_return: float, tuning_return: float, max_drawdown: float, defla
         if tuning_return > 0:
             reasons.append("fits the past only")
     if max_drawdown > LIVE_LOSS_LIMIT:
-        reasons.append("drawdown above the 10% live loss limit")
+        reasons.append(f"drawdown above the {LIVE_LOSS_LIMIT:.0%} live loss limit")
     if pbo > MAX_PBO:
         reasons.append("overfitting is likely (PBO above 20%)")
     if reasons:

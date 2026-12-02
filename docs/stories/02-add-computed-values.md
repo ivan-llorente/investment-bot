@@ -134,3 +134,17 @@ With the target actually met, the baseline alone earns almost nothing. The pullb
 - **Every confirmation makes the result worse.** They remove most of the trades, and with them the few long trends that carry the profit. The RSI leaves about one trade a month.
 
 **Every variant tried is kept.** `reports/story-2-trials.csv` (and the `trials` list in `reports/story-2-computed-values.json`) has one row per variant, 852 in total. Each row gives its step, specialist and trigger settings, horizons, stops, full-history return, drawdown and daily Sharpe, and how often the cross-validation chose it, so any of them can be found and run again.
+
+**More risk and the trigger on 1-hour candles (2026-12-02, Ivan's decisions).** The live loss limit goes from 10% to 20%, and the volatility target from 5% to 10%. Every row was measured again, and two steps were added with the pullback trigger on 1-hour candles (the daily setup is unchanged). The full table is in the report; the rows that matter:
+
+| Step | Net profit unseen | Max drawdown unseen | Deflated Sharpe | PBO | Trades per month |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | 21.8% | 20.2% | 63.7% | 46.4% | 12.3 |
+| Pullback (4 hours) | 124.7% | 12.9% | 87.2% | 3.6% | 9.9 |
+| Pullback (4 hours) + open interest | 120.9% | 14.0% | 85.9% | 1.2% | 10.0 |
+| Pullback (4 hours) + open interest + BTC bull/bear regime | 118.5% | 16.7% | 81.7% | 0.0% | 8.2 |
+| Pullback on 1-hour candles | 19.2% | 24.5% | 17.0% | 44.4% | 13.7 |
+| Pullback on 1-hour candles + open interest | 26.9% | 22.5% | 26.2% | 40.9% | 13.9 |
+
+- **On 4-hour candles,** the pullback configurations stay within the 20% limit and their PBO is between 0% and 3.6%. Only the Deflated Sharpe keeps them "inconclusive", after 888 trials. Over the whole history, the variant chosen most often earns about 134% in seven years, roughly 13% a year, with a 12.4% drawdown.
+- **On 1-hour candles** the result is clearly worse, and it does not pass: the drawdown exceeds 20% and the PBO is about 41–44%. It also barely trades more (about 14 trades a month against 10), because the daily setup allows one position per market and the hourly trigger only moves the entry earlier.

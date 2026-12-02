@@ -1,0 +1,17 @@
+# On the server: `docker compose up -d --build`. Secrets go in .env next to this file (never in the repo):
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, HEARTBEAT_URL
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./state:/state
+  page:
+    # The results page, only for Ivan's devices: expose it with `tailscale serve 8080` on the server.
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./state:/usr/share/nginx/html:ro
+    ports:
+      - "127.0.0.1:8080:80"

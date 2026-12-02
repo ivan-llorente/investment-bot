@@ -24,9 +24,10 @@ class TrendParams:
 class RiskRules:
     risk_per_trade: float = 0.01  # at most 1% of capital lost if the stop is hit
     max_leverage: float = 2.0  # EU retail cap on crypto derivatives
-    # Annual volatility target of the whole portfolio, fixed in advance (not tuned) from the 10% live
-    # loss limit: a trend portfolio's drawdowns commonly reach about twice its annual volatility.
-    volatility_target: float = 0.05
+    # Annual volatility target of the whole portfolio, fixed in advance (not tuned) from the live loss
+    # limit: a trend portfolio's drawdowns commonly reach about twice its annual volatility. Ivan raised
+    # the limit from 10% to 20% on 2026-12-02, so the target went from 5% to 10%.
+    volatility_target: float = 0.10
     volatility_window: int = 60  # trading days used to measure the portfolio's recent volatility
     # Limit on the portfolio's exposure to BTC (design document, portfolio risk): the sum of every position's
     # notional times its beta to BTC, as a multiple of equity. None means no limit (story 1's baseline).

@@ -6,7 +6,7 @@ Este archivo sirve para continuar el story mapping en otra sesión sin perder el
 
 - **Fase:** story mapping completado (fases 1 a 8). Exchange acordado: Kraken, futuros de BTC y ETH.
 - **Modo:** preparación. Ivan es el único decisor; Claude facilita y puede proponer contenido, pero las decisiones son de Ivan.
-- **Siguiente paso:** Ivan revisa el refinamiento de la historia 3 (`docs/stories/03-run-on-live-data.md`) y responde sus cuatro preguntas: cuánto dura la simulación, cómo se le avisa, dónde ve los resultados y qué capital se simula. El riesgo que se quiere asumir (volatilidad objetivo, límite de pérdida) se revisará más adelante, a petición de Ivan.
+- **Siguiente paso:** Ivan prepara el servidor, Tailscale, el bot de Telegram y el aviso de inactividad (`docs/deploy.md`); después se arranca la simulación de la historia 3 con las configuraciones de `config/simulation.json`. Pendiente en la historia 3: marcar las órdenes por debajo del mínimo de Kraken, que necesita las especificaciones de los contratos descargadas desde el servidor.
 
 ## Proceso acordado
 
@@ -68,3 +68,5 @@ El documento de diseño hace de PRD: las tareas y reglas salen de él. Antes de 
 | 2026-12-02 | Hoja con todos los pasos y las 852 variantes probadas, para consultarlas fuera del repo: https://claude.ai/artifact/Etk7cGPrKJvYfw8iK18RWA (la fuente sigue siendo `reports/story-2-computed-values.json` y `reports/story-2-trials.csv`) |
 | 2026-12-02 | Historia 3 refinada (simulación en vivo, en modo sombra en GitHub Actions, con dos configuraciones y el contrafactual sin especialistas). Pendiente de la revisión de Ivan |
 | 2026-12-02 | Historia 3: Ivan decide que la simulación la haga el mismo servicio que operará con dinero real (interruptor simulación/real), con el motor propio y en la VPS. GitHub Actions descartado |
+| 2026-12-02 | Ivan sube el riesgo: límite de pérdida del 20% y volatilidad objetivo del 10%. Con eso, el retroceso en 4 horas con open interest da un 120,9% y una caída del 14% en datos no vistos, con PBO del 1,2% (no concluyente por el Deflated Sharpe). El disparador en velas de 1 hora sale claramente peor y no pasa |
+| 2026-12-02 | Servicio de simulación construido con TDD (datos en vivo de Kraken, repetición desde el día de inicio, datos parados, comparación con el backtest, página de resultados, avisos por Telegram). Se simulan A, B (4 horas) y C (1 hora), más el contrafactual sin especialistas. Falta que Ivan prepare el servidor |
