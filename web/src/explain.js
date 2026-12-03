@@ -6,9 +6,27 @@ const QUADRANTS = {
 const REGIME = { bull: 'alcista', bear: 'bajista', unknown: 'desconocido' }
 const VERDICT = { agree: 'de acuerdo', reduce: 'reduce el tamaño', veto: 'veto' }
 
+const REGIMES = { trend: 'en tendencia', range: 'en rango', stress: 'en estrés', euphoria: 'en euforia' }
+const share = (x) => `${Math.round(x * 100)}%`
+
+// What the agent saw and cost, in one line under its opinion.
+export function agentDetail(o) {
+  const v = o.values || {}
+  if (o.specialist !== 'agent' || !v.models) return null
+  const parts = []
+  if (v.regime && v.regime.regime) parts.push(`Mercado ${REGIMES[v.regime.regime] || v.regime.regime}`)
+  parts.push(v.models.strategist, `prompt ${v.prompt_version}`, `${Number(v.cost_eur || 0).toFixed(3).replace('.', ',')} €`)
+  return parts.join(' · ')
+}
+
 export function opinion(o, side) {
   const v = o.values || {}
   switch (o.specialist) {
+    case 'agent':
+      if (o.verdict === 'no answer') return `Agente IA sin respuesta (${v.error}): no entra`
+      if (o.verdict === 'anomaly') return `Agente IA: dato imposible (${v.anomaly}): no entra`
+      if (o.verdict === 'not reviewed') return 'Agente IA: no revisado (antes del inicio)'
+      return `Agente IA: ${o.verdict === 'veto' ? 'veto' : `al ${share(o.multiplier)}`}, confianza ${share(v.confidence || 0)}: ${v.reasons}`
     case 'market_regime':
       if (o.verdict === 'veto') {
         return `Régimen de BTC ${REGIME[v.btc_regime]}: no se abren ${side === 'short' ? 'cortos' : 'largos'}`

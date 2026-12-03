@@ -130,3 +130,32 @@ def test_the_tax_workbook_has_the_summary_for_the_declaration_and_every_trade(cl
     summary = {r[0]: r[1] for r in book["Resumen"].iter_rows(values_only=True) if r[0]}
     assert summary["Resultado neto (€)"] == pytest.approx(sum(t[7] for t in trades), abs=0.01)
     assert summary["Modo"] == "simulación"
+
+
+# Story 9: the agent's decisions and its comparison with A
+
+@pytest.fixture
+def agent_client(tmp_path):
+    from tests.test_simulation_service import AGENT_CONFIG, halving_agent
+    run_once(AGENT_CONFIG, lambda: {"PF_XBTUSD": market("PF_XBTUSD")}, _now(), tmp_path, Phone().send, ask=halving_agent)
+    return TestClient(create_app(tmp_path))
+
+
+def test_an_entry_of_a_with_agent_shows_what_the_agent_said_and_what_a_did(agent_client):
+    entry = next(d for d in agent_client.get("/api/decisions", params={"configuration": "A with agent"}).json()
+                 if d["kind"] == "entry")
+    said = entry["opinions"][-1]
+    assert said["specialist"] == "agent" and said["values"]["reasons"] == "late trend"
+    assert {"snapshot", "models", "prompt_version", "cost_eur", "confidence"} <= set(said["values"])
+    assert entry["counterfactual"]["name"] == "A" and entry["counterfactual"]["took_it"]
+
+
+def test_the_results_of_a_with_agent_compare_each_decision_with_a_net_of_the_ai_cost(agent_client):
+    r = agent_client.get("/api/results", params={"configuration": "A with agent"}).json()
+    assert r["agent"]["against"] == "A" and r["agent"]["decisions"]
+    assert r["agent"]["net_eur"] == pytest.approx(r["agent"]["difference_eur"] - r["agent"]["ai_cost_eur"])
+    assert r["agent"]["cost_month_eur"] > 0 and r["agent"]["monthly_budget_eur"] == 10
+
+
+def test_the_results_of_a_configuration_without_agent_have_no_agent_section(agent_client):
+    assert agent_client.get("/api/results", params={"configuration": "A"}).json()["agent"] is None

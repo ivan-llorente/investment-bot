@@ -75,8 +75,9 @@ def create_app(state_dir: Path, static_dir: Path | None = None, rp_id: str | Non
             out.append({**t, "kind": "entry", "time": when, "configuration": name, "horizons": c.get("horizons"),
                         "trigger_hours": c.get("trigger_hours"),
                         "counterfactual": None if not c.get("counterfactual") else
-                        ({"took_it": True, "notional_eur": other["notional_eur"], "pnl_eur": other["pnl_eur"]}
-                         if other else {"took_it": False})})
+                        {"name": c["counterfactual"], "without_agent": bool(c.get("agent")),
+                         **({"took_it": True, "notional_eur": other["notional_eur"], "pnl_eur": other["pnl_eur"]}
+                            if other else {"took_it": False})}})
             if not t["in_progress"]:
                 out.append({**t, "kind": "stop" if t["exit_reason"] == "stop" else "exit",
                             "time": f"{t['exit_day']}T00:00:00Z", "configuration": name})
@@ -120,6 +121,8 @@ def create_app(state_dir: Path, static_dir: Path | None = None, rp_id: str | Non
             "trades": len(closed), "won_share": sum(t["pnl_eur"] > 0 for t in closed) / len(closed) if closed else 0.0,
             "fees_eur": sum(t["fees_eur"] for t in closed), "slippage_eur": sum(t["slippage_eur"] for t in closed),
             "funding_eur": sum(t["funding_eur"] for t in closed),
+            # Story 9: every decision since the start, with and without the agent, net of the AI's cost.
+            "agent": {**c["agent_comparison"], **c.get("agent", {})} if c.get("agent_comparison") else None,
         }
 
     @app.get("/api/trades.csv")

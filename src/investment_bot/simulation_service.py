@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Callable
 
+from investment_bot.agents import Ask, AgentConfig, AgentReviewer, folder_name
 from investment_bot.alerts import MADRID, daily_summary, trade_events
 from investment_bot.live_data import LiveMarket, stale_markets
 from investment_bot.simulation import KrakenCosts, MarketHistory, Trade, simulate
@@ -106,7 +107,7 @@ def below_minimum(quantity: float, spec: dict | None) -> bool | None:
 
 
 def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int, state_dir: Path, send: Send,
-             ping: Callable[[], None] | None = None, instruments: dict | None = None) -> dict:
+             ping: Callable[[], None] | None = None, instruments: dict | None = None, ask: Ask | None = None) -> dict:
     state_dir = Path(state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
     path = state_dir / "state.json"
@@ -119,11 +120,17 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
     macro = MacroData({}, {}, btc_market_regime([b.day for b in btc.bars], [b.close for b in btc.bars]) if btc else {})
 
     stops = _read_stops(state_dir)
-    configurations = {}
+    configurations, agent_events = {}, []
     for c in config["configurations"]:
         params = TrendParams(horizons=tuple(c["horizons"]), stop_atr=c["stop_atr"], trail_atr=c["trail_atr"])
+        review = review_with(**c["specialists"], macro=macro)
+        agent = None
+        if c.get("agent"):  # story 9: the agent reviews what the rules prepare, as one more opinion
+            agent = AgentReviewer(c["name"], AgentConfig.from_dict(c["agent"]), state_dir / "agents" / folder_name(c["name"]),
+                                  ask, now, config["start_day"], tuple(c["horizons"]), macro, review)
+            review = agent
         result = simulate(histories, params, RiskRules(), KrakenCosts(), config["capital_eur"],
-                          review=review_with(**c["specialists"], macro=macro),
+                          review=review,
                           intraday=intraday[c.get("trigger_hours", 1)], trade_from=config["start_day"],
                           halt_from=stops.get(c["name"], {}).get("from_day", ""),
                           halt_policy=stops.get(c["name"], {}).get("policy", "close"))
@@ -141,6 +148,18 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
             "counterfactual": c.get("counterfactual"),
             "stopped": stops.get(c["name"]),
         }
+        if agent:
+            agent.save()
+            agent_events += agent.events
+            configurations[c["name"]]["agent"] = agent.summary()
+
+    if agent_events:  # one message per run, short enough for a lock screen
+        more = len(agent_events) - 5
+        send("\n".join(agent_events[:5] + ([f"… y {more} más."] if more > 0 else [])))
+    for name, c in configurations.items():
+        twin = configurations.get(c.get("counterfactual") or "")
+        if c.get("agent") and twin:
+            c["agent_comparison"] = agent_comparison(c, twin)
 
     # Story 5: a configuration that reaches the loss limit stops itself, closes its positions at the next
     # day's open and opens nothing more until Ivan resumes it.
@@ -251,6 +270,35 @@ def _write_market_charts(folder: Path, live: dict[str, LiveMarket], macro: Macro
         (folder / f"{symbol}.json").write_text(json.dumps(chart))
 
 
+def agent_comparison(with_agent: dict, without: dict) -> dict:
+    """Story 9, decision by decision: each trade of the configuration without the agent, and what the agent made of it.
+
+    A trade the agent vetoed or could not answer made nothing with the agent. The difference is net of the
+    trading costs already; the AI's own cost is taken off the total.
+    """
+    taken = {(t["symbol"], t["entry_time"] or t["entry_day"]): t for t in with_agent["trades"]}
+    vetoes = sorted(with_agent.get("vetoes", []), key=lambda v: v["day"])
+    rows = []
+    for t in without["trades"]:
+        mine = taken.get((t["symbol"], t["entry_time"] or t["entry_day"]))
+        if mine:
+            said = next((o for o in mine["opinions"] if o["specialist"] == "agent"), None)
+        else:
+            veto = [v for v in vetoes if v["symbol"] == t["symbol"] and v["side"] == t["side"] and v["day"] < t["entry_day"]]
+            said = next((o for o in veto[-1]["opinions"] if o["specialist"] == "agent"), None) if veto else None
+        values = (said or {}).get("values", {})
+        pnl_with = mine["pnl_eur"] if mine else 0.0
+        rows.append({"symbol": t["symbol"], "side": t["side"], "entry_day": t["entry_day"], "entry_time": t["entry_time"],
+                     "in_progress": t["in_progress"], "verdict": (said or {}).get("verdict", "unknown"),
+                     "multiplier": (said or {}).get("multiplier"), "confidence": values.get("confidence"),
+                     "reasons": values.get("reasons") or values.get("error") or values.get("anomaly"),
+                     "pnl_without_eur": t["pnl_eur"], "pnl_with_eur": pnl_with, "difference_eur": pnl_with - t["pnl_eur"]})
+    difference = sum(r["difference_eur"] for r in rows)
+    cost = with_agent.get("agent", {}).get("cost_total_eur", 0.0)
+    return {"against": with_agent.get("counterfactual"), "decisions": rows, "difference_eur": difference, "ai_cost_eur": cost,
+            "net_eur": difference - cost}
+
+
 def compare_with_backtest(days: int, live_drawdown: float, live_trades: int, backtest_equity: list[float],
                           backtest_entries_per_day: list[int]) -> dict:
     """What the backtest gave over every period of `days` days, and whether the live result falls outside it.
@@ -335,6 +383,8 @@ def main() -> None:
 
     names = [c["name"] for c in config["configurations"]]
     instruments = load_instruments()
+    from investment_bot.agents import anthropic_ask  # story 9: without a key, "A with agent" opens nothing and says so
+    ask = anthropic_ask(os.environ["ANTHROPIC_API_KEY"]) if os.environ.get("ANTHROPIC_API_KEY") else None
     start_s = int(datetime.strptime(config["start_day"], "%Y-%m-%d").replace(tzinfo=UTC).timestamp())
     next_run = 0.0
     while True:
@@ -342,7 +392,7 @@ def main() -> None:
             now = int(time.time())
             try:
                 run_once(config, lambda: fetch_all(config["markets"], _get_json_over_http, now, start_s), now,
-                         state_dir, send, ping, instruments)
+                         state_dir, send, ping, instruments, ask)
             except Exception as error:  # report and keep going; the heartbeat stops if this repeats
                 send(f"Error en la ejecución del bot: {error!r}")
             next_run = time.time() - time.time() % 3600 + 3600 + 120  # two minutes after the next hourly close

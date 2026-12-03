@@ -1,6 +1,6 @@
 # Story 9 — Let an AI agent review each trade, in shadow mode
 
-**Status:** refined (2026-12-03), in review by Ivan. Not built.
+**Status:** built (2026-12-03) with TDD; Ivan accepted Claude's proposals to the open questions. Waiting for the server and the Anthropic API key.
 
 As Ivan, I want an AI agent to review every trade configuration A prepares, with all the computed values, and propose how much of it to take (from 0 to 1) or to veto it, running next to A without changing A's decisions, so that I measure on live data, decision by decision, whether the AI improves the result after its own costs.
 
@@ -55,3 +55,12 @@ This is the first slice of the design document's agentic strategy. The design do
 - The offline evaluation with anonymised snapshots and the test of whether the AI guesses the date of a snapshot: needed only to backtest the agent on history. This slice measures only on live data, which the AI cannot remember.
 - Mandates for the position level, the position monitor, the weekly reviewer, approvals and chat: later slices, each added only if the comparison shows it helps.
 - Postgres and Langfuse: the calls are kept append-only next to the service's state, like everything else so far; they move when the volume asks for it.
+
+## How it is built (2026-12-03)
+
+- `src/investment_bot/agents.py`: the snapshot of computed values, the two roles (regime analyst on `claude-sonnet-5-5`, strategist on `claude-opus-5-5`), their prompts (version `2026-12-03.1`), the call to the Anthropic API with a forced tool so the answer is structured, the call ledger and the stored decisions.
+- The agent is one more opinion in the review of "A with agent", so the existing engine applies it: the size is multiplied by it, and 0 is a veto. A setup is reviewed once while it waits for its trigger; the close before the start day is reviewed too, because its setup can enter on the start day.
+- State per configuration in `state/agents/<name>/`: `calls.jsonl` (every call: what it saw, model, prompt version, raw answer, tokens, cost; append-only) and `decisions.json` (answers by setup, unanswered days, spend by month).
+- The comparison is per trade of A: the result with the agent (0 when it vetoed or did not answer) minus the result without it, net of trading costs, and the AI's cost taken off the total. It is in the morning summary and in the web app's results.
+- Measured on real history, a snapshot is about 900 input tokens per role, so a review costs roughly EUR 0.015: the EUR 10 budget covers several hundred reviews a month.
+- The live service has no VIX or S&P 500 feed yet, so those values reach the agent as unknown (null), not invented.

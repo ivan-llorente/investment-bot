@@ -60,6 +60,27 @@
       "counterfactual": "C without specialists"
     },
     {
+      "name": "A with agent",
+      "trigger_hours": 4,
+      "horizons": [
+        10,
+        42,
+        126
+      ],
+      "stop_atr": 2.0,
+      "trail_atr": 4.0,
+      "specialists": {
+        "oi_lookback": 5
+      },
+      "counterfactual": "A: pullback 4h + open interest",
+      "agent": {
+        "analyst_model": "claude-sonnet-5-5",
+        "strategist_model": "claude-opus-5-5",
+        "monthly_budget_eur": 10,
+        "prompt_version": "2026-12-03.1"
+      }
+    },
+    {
       "name": "A without specialists",
       "trigger_hours": 4,
       "horizons": [

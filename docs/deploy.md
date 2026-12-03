@@ -21,6 +21,11 @@ The service of story 3 runs the strategy in simulation mode on Kraken's live pub
 
 - Create a free check at healthchecks.io with a period of 1 hour and a grace of 1 hour, connect its Telegram integration, and keep its ping URL.
 
+## 4b. The AI agent's key (story 9)
+
+- At console.anthropic.com, create an API key for the bot and set a monthly spend limit on the account (EUR 10 is the bot's own budget; a limit a little above it is a second barrier).
+- Without the key the service still runs: "A with agent" opens nothing and the morning messages say the agent did not answer.
+
 ## 5. Start
 
 ```
@@ -30,6 +35,7 @@ cat > .env <<EOF
 TELEGRAM_BOT_TOKEN=...
 TELEGRAM_CHAT_ID=...
 HEARTBEAT_URL=https://hc-ping.com/...
+ANTHROPIC_API_KEY=sk-ant-...
 WEB_RP_ID=<the server's Tailscale name, e.g. bot.tail1234.ts.net>
 WEB_ORIGIN=https://<the same name>
 EOF

@@ -66,3 +66,34 @@ def test_the_summary_lists_yesterdays_vetoes():
     text = daily_summary(with_veto, 1796536800 + 3 * 3600, ALERTS, last_sent=None)
 
     assert "Vetos ayer: B no abrió corto en XRP (régimen de BTC alcista)." in text
+
+
+# Story 9: the agent next to A in the morning summary
+
+AGENT = "A with agent"
+
+
+def agent_says(verdict, multiplier, reasons="late trend"):
+    return {"specialist": "agent", "verdict": verdict, "multiplier": multiplier,
+            "values": {"reasons": reasons, "confidence": 0.6, "error": "provider down"}}
+
+
+def test_the_summary_puts_the_agent_next_to_a_with_the_difference_and_its_cost():
+    cut = {**SOL_ENTRY, "entry_day": "2026-12-05", "opinions": SOL_ENTRY["opinions"] + [agent_says("reduce", 0.5)]}
+    s = {"capital_eur": 1000, "configurations": {AGENT: {
+        "equity_eur": 1003.0, "return": 0.003, "max_drawdown": 0.01, "trades": [cut],
+        "vetoes": [{"day": "2026-12-05", "symbol": "PF_XRPUSD", "side": "short",
+                    "opinions": [agent_says("veto", 0.0, "exhausted move")]},
+                   {"day": "2026-12-05", "symbol": "PF_LINKUSD", "side": "long",
+                    "opinions": [agent_says("no answer", 0.0)]}],
+        "equity_curve": [["2026-12-05", 1001.0], ["2026-12-06", 1003.0]],
+        "agent": {"cost_month_eur": 0.4, "cost_total_eur": 0.4},
+        "agent_comparison": {"against": A, "decisions": [{}, {}, {}], "difference_eur": 2.5, "ai_cost_eur": 0.4,
+                             "net_eur": 2.1}}}}
+
+    text = daily_summary(s, 1796536800 + 3 * 3600, ALERTS, last_sent=None)
+
+    assert "A with agent frente a A: +2,50 € en 3 decisiones, coste de la IA 0,40 €, neto +2,10 €" in text
+    assert "A with agent no abrió corto en XRP (agente: veto, exhausted move)" in text
+    assert "A with agent no abrió largo en LINK (agente sin respuesta)" in text
+    assert "Recortes del agente ayer: SOL al 50% (late trend)." in text

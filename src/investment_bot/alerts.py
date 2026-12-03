@@ -47,6 +47,14 @@ def _opinion(o: dict) -> str:
     if o["specialist"] == "open_interest":
         cut = ", tamaño a la mitad" if o["verdict"] == "reduce" else ""
         return f"open interest: {QUADRANTS.get(v.get('quadrant'), v.get('quadrant'))}{cut}"
+    if o["specialist"] == "agent":
+        if o["verdict"] == "no answer":
+            return "agente sin respuesta"
+        if o["verdict"] == "anomaly":
+            return f"agente: dato imposible ({v.get('anomaly', '')})"
+        reasons = (v.get("reasons") or "")[:120]
+        what = "veto" if o["verdict"] == "veto" else f"al {o['multiplier'] * 100:.0f}%"
+        return f"agente: {what}, {reasons}" if reasons else f"agente: {what}"
     if o["specialist"] == "market_regime":
         return f"régimen de BTC {REGIMES.get(v.get('btc_regime'), 'desconocido')}"
     return f"{o['specialist']}: {o['verdict']}"
@@ -89,7 +97,7 @@ def daily_summary(state: dict, now: int, alerts: dict, last_sent: str | None) ->
         return None
     yesterday = (local.date() - timedelta(days=1)).isoformat()
     lines = [f"Resumen del {local.day} {MONTHS[local.month - 1]}"]
-    traded, vetoes = False, []
+    traded, vetoes, cuts, comparisons = False, [], [], []
     for name, c in state["configurations"].items():
         curve = c.get("equity_curve", [])
         moved = curve[-1][1] - curve[-2][1] if len(curve) > 1 else 0.0
@@ -99,11 +107,24 @@ def daily_summary(state: dict, now: int, alerts: dict, last_sent: str | None) ->
         traded = traded or any(t["entry_day"] == yesterday or t.get("exit_day") == yesterday for t in c["trades"])
         for v in c.get("vetoes", []):
             if v["day"] == yesterday:
-                reason = ", ".join(_opinion(o) for o in v["opinions"] if o["verdict"] == "veto")
+                reason = ", ".join(_opinion(o) for o in v["opinions"] if o["multiplier"] == 0)
                 vetoes.append(f"{_short_name(name)} no abrió {'largo' if v['side'] == 'long' else 'corto'} en "
                               f"{_market(v['symbol'])} ({reason})")
+        for t in c["trades"]:
+            agent = next((o for o in t["opinions"] if o["specialist"] == "agent" and o["verdict"] == "reduce"), None)
+            if agent and t["entry_day"] == yesterday:
+                cuts.append(f"{_market(t['symbol'])} al {agent['multiplier'] * 100:.0f}% "
+                            f"({(agent['values'].get('reasons') or '')[:120]})")
+        cmp = c.get("agent_comparison")
+        if cmp:  # story 9: is the agent adding value, net of what it costs?
+            comparisons.append(f"{_short_name(name)} frente a {_short_name(cmp['against'] or '')}: "
+                               f"{_signed(cmp['difference_eur'])} en {len(cmp['decisions'])} decisiones, "
+                               f"coste de la IA {_num(cmp['ai_cost_eur'])} €, neto {_signed(cmp['net_eur'])}")
+    lines += comparisons
     if not traded:
         lines.append("Sin operaciones ayer.")
     if vetoes:
         lines.append("Vetos ayer: " + "; ".join(vetoes) + ".")
+    if cuts:
+        lines.append("Recortes del agente ayer: " + "; ".join(cuts) + ".")
     return "\n".join(lines)

@@ -240,3 +240,71 @@ def test_a_trade_smaller_than_krakens_minimum_order_is_flagged(tmp_path):
     too_small = json.loads((tmp_path / "other" / "state.json").read_text())["configurations"]["A"]["trades"]
     assert fits and not any(t["below_kraken_minimum"] for t in fits)
     assert too_small and all(t["below_kraken_minimum"] for t in too_small)
+
+
+# Story 9: "A with agent" runs next to A, in shadow mode
+
+AGENT_CONFIG = {**CONFIG, "configurations": CONFIG["configurations"] + [
+    {"name": "A with agent", "horizons": [10, 42, 126], "stop_atr": 4.0, "trail_atr": 4.0, "specialists": {},
+     "counterfactual": "A", "agent": {"analyst_model": "claude-sonnet-5-5", "strategist_model": "claude-opus-5-5",
+                                      "monthly_budget_eur": 10}}]}
+
+
+def halving_agent(model, system, user, tool):
+    if tool["name"] == "regime_opinion":
+        return {"regime": "trend", "bias": "long", "confidence": 0.6, "reasons": "r", "invalidation": "i"}, \
+            {"input_tokens": 1000, "output_tokens": 100}
+    return {"decision": "take", "multiplier": 0.5, "confidence": 0.6, "reasons": "late trend", "invalidation": "i"}, \
+        {"input_tokens": 1000, "output_tokens": 100}
+
+
+def run_agent(tmp_path, phone, ask):
+    return run_once(AGENT_CONFIG, lambda: {"PF_XBTUSD": market("PF_XBTUSD")}, _now(), tmp_path, phone.send, ask=ask)
+
+
+def test_a_with_agent_takes_the_same_trades_as_a_at_the_size_the_agent_gives(tmp_path):
+    state = run_agent(tmp_path, Phone(), halving_agent)
+    a, agent = state["configurations"]["A"], state["configurations"]["A with agent"]
+    assert a["trades"] and len(agent["trades"]) == len(a["trades"])
+    first_a, first_agent = a["trades"][0], agent["trades"][0]
+    assert first_agent["entry_time"] == first_a["entry_time"]
+    assert first_agent["quantity"] == pytest.approx(first_a["quantity"] / 2, rel=0.05)
+    said = first_agent["opinions"][-1]
+    assert said["specialist"] == "agent" and said["values"]["reasons"] == "late trend"
+    assert all(o["specialist"] != "agent" for t in a["trades"] for o in t["opinions"])  # A never changes
+    assert agent["agent"]["cost_total_eur"] > 0 and (tmp_path / "agents" / "a-with-agent" / "calls.jsonl").exists()
+
+
+def test_a_replay_does_not_ask_the_agent_again(tmp_path):
+    calls = []
+
+    def counting(*args):
+        calls.append(args)
+        return halving_agent(*args)
+
+    run_agent(tmp_path, Phone(), counting)
+    asked = len(calls)
+    run_agent(tmp_path, Phone(), counting)
+    assert asked > 0 and len(calls) == asked
+
+
+def test_without_the_agent_a_with_agent_opens_nothing_and_ivan_is_told(tmp_path):
+    phone = Phone()
+    state = run_agent(tmp_path, phone, None)
+    assert state["configurations"]["A"]["trades"] and not state["configurations"]["A with agent"]["trades"]
+    assert any("sin respuesta" in m for m in phone.messages)
+
+
+def test_each_decision_compares_the_result_with_and_without_the_agent_net_of_its_cost(tmp_path):
+    state = run_agent(tmp_path, Phone(), halving_agent)
+    comparison = state["configurations"]["A with agent"]["agent_comparison"]
+    a_trades = state["configurations"]["A"]["trades"]
+    assert len(comparison["decisions"]) == len(a_trades)
+    d = comparison["decisions"][0]
+    assert comparison["against"] == "A"
+    assert d["verdict"] == "reduce" and d["multiplier"] == 0.5 and d["confidence"] == 0.6
+    assert d["pnl_without_eur"] == pytest.approx(a_trades[0]["pnl_eur"])
+    assert d["difference_eur"] == pytest.approx(d["pnl_with_eur"] - d["pnl_without_eur"])
+    total = sum(x["difference_eur"] for x in comparison["decisions"])
+    assert comparison["difference_eur"] == pytest.approx(total)
+    assert comparison["net_eur"] == pytest.approx(total - comparison["ai_cost_eur"])

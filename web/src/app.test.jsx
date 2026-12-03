@@ -49,6 +49,42 @@ describe('the decisions', () => {
   })
 })
 
+describe('the agent', () => {
+  const agent = { specialist: 'agent', verdict: 'reduce', multiplier: 0.5, values: { reasons: 'late trend', confidence: 0.6,
+    invalidation: 'funding normalises', prompt_version: '2026-12-03.1', cost_eur: 0.031,
+    models: { 'regime analyst': 'claude-sonnet-5-5', strategist: 'claude-opus-5-5' }, regime: { regime: 'trend' } } }
+
+  it('explains an entry with what the agent said, and what A did without it', () => {
+    render(<Decisions items={[{ kind: 'entry', time: '2026-12-05T12:00:00Z', symbol: 'PF_SOLUSD', side: 'long',
+      configuration: 'A with agent', notional_eur: 230, entry_price: 142.3, stop: 136.8, horizons: [10, 42, 126],
+      trigger_hours: 4, size_reason: 'risk per trade', opinions: [agent],
+      counterfactual: { name: 'A', without_agent: true, took_it: true, notional_eur: 460 } }]} />)
+    expect(screen.getByText(/Agente IA: al 50%, confianza 60%: late trend/)).toBeTruthy()
+    expect(screen.getByText(/Mercado en tendencia · claude-opus-5-5 · prompt 2026-12-03.1 · 0,031 €/)).toBeTruthy()
+    expect(screen.getByText('Sin agente (A)')).toBeTruthy()
+  })
+
+  it('shows a trade not taken because the agent did not answer', () => {
+    render(<Decisions items={[{ kind: 'veto', time: '2026-12-05T00:00:00Z', symbol: 'PF_XRPUSD', side: 'short',
+      configuration: 'A with agent', opinions: [{ specialist: 'agent', verdict: 'no answer', multiplier: 0,
+        values: { error: 'TimeoutError' } }] }]} />)
+    expect(screen.getByText(/Agente IA sin respuesta \(TimeoutError\): no entra/)).toBeTruthy()
+  })
+
+  it('compares every decision with A, net of the AI cost', () => {
+    render(<Results data={{ mode: 'simulation', start: '2026-12-01', end: '2026-12-15', result_eur: 3, result_pct: 0.003,
+      max_drawdown: 0.01, trades: 1, won_share: 1, fees_eur: 1, slippage_eur: 1, funding_eur: 0,
+      agent: { against: 'A', difference_eur: -4, ai_cost_eur: 0.5, net_eur: -4.5, cost_month_eur: 0.5, monthly_budget_eur: 10,
+        decisions: [{ symbol: 'PF_SOLUSD', side: 'long', entry_day: '2026-12-05', verdict: 'veto', multiplier: 0,
+          confidence: 0.7, pnl_without_eur: 4, pnl_with_eur: 0, difference_eur: -4 }] } }}
+      period="month" onPeriod={() => {}} range={['2026-12-01', '2026-12-15']} onRange={() => {}} configuration="A with agent" />)
+    expect(screen.getByText('Agente frente a A')).toBeTruthy()
+    expect(screen.getByText('−4,50 €')).toBeTruthy()
+    expect(screen.getByText(/0,50 € de 10 € este mes/)).toBeTruthy()
+    expect(screen.getByText(/SOL · largo · veto · confianza 70%/)).toBeTruthy()
+  })
+})
+
 describe('the market chart', () => {
   it('marks every entry and exit of the configuration', () => {
     const candles = Array.from({ length: 30 }, (_, i) => [`2026-12-0${1 + Math.floor(i / 6)}T${String((i % 6) * 4).padStart(2, '0')}:00:00Z`, 100 + i, 102 + i, 99 + i, 101 + i])
