@@ -308,3 +308,44 @@ def test_each_decision_compares_the_result_with_and_without_the_agent_net_of_its
     total = sum(x["difference_eur"] for x in comparison["decisions"])
     assert comparison["difference_eur"] == pytest.approx(total)
     assert comparison["net_eur"] == pytest.approx(total - comparison["ai_cost_eur"])
+
+
+# The cross-market values in live: VIX and S&P 500, the same sources as the backtest
+
+def _macro_texts(last):
+    from tests.test_live_macro import cboe, days
+    spx = "observation_date,SP500\n" + "".join(f"{d},{5000 + i % 9}\n" for i, d in enumerate(days(120, last)))
+    period = days(120, last)
+    return {"vix": cboe([(d, 18.0) for d in period]), "vix3m": cboe([(d, 20.0) for d in period]), "sp500": spx}
+
+
+def test_the_live_service_feeds_the_vix_and_the_sp500_to_the_agent(tmp_path):
+    from datetime import UTC, datetime
+    from investment_bot.macro_history import SERIES
+    today = datetime.fromtimestamp(_now(), UTC).date().isoformat()
+    texts = _macro_texts(today)
+    by_url = {url: texts[name] for name, url in SERIES.items()}
+    state = run_once(AGENT_CONFIG, lambda: {"PF_XBTUSD": market("PF_XBTUSD")}, _now(), tmp_path, Phone().send,
+                     ask=halving_agent, get_macro_text=by_url.get)
+    assert state["macro"]["vix_last_day"] == today and "VIX" not in state["macro"]["stale"]
+    calls = [json.loads(line) for line in (tmp_path / "agents" / "a-with-agent" / "calls.jsonl").read_text().splitlines()]
+    seen = [c["input"] for c in calls if c["role"] == "regime analyst" and c["input"]["day"] >= texts_first_day(texts)]
+    assert seen and all(s["vix_vs_vix3m"] == 0.9 and s["cross_market_as_of"] <= s["day"] for s in seen)
+
+
+def texts_first_day(texts):
+    first = texts["vix"].splitlines()[1].split(",")[0]
+    return f"{first[6:10]}-{first[0:2]}-{first[3:5]}"
+
+
+def test_a_stale_cross_market_series_is_reported_once(tmp_path):
+    phone = Phone()
+
+    def down(url):
+        raise TimeoutError("down")
+
+    for _ in range(2):
+        state = run_once(CONFIG, lambda: {"PF_XBTUSD": market("PF_XBTUSD")}, _now(), tmp_path, phone.send,
+                         get_macro_text=down)
+    assert state["macro"]["stale"] == ["VIX", "S&P 500"]
+    assert sum("VIX" in m for m in phone.messages) == 1

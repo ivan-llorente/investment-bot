@@ -17,6 +17,7 @@ from investment_bot.agents import Ask, AgentConfig, AgentReviewer, folder_name
 from investment_bot.alerts import MADRID, daily_summary, trade_events
 from investment_bot.live_data import LiveMarket, stale_markets
 from investment_bot.simulation import KrakenCosts, MarketHistory, Trade, simulate
+from investment_bot.live_macro import fetch_macro, macro_from_texts, stale_macro
 from investment_bot.specialists import MacroData, btc_market_regime, review_with
 from investment_bot.strategy import RiskRules, TrendParams
 from investment_bot.triggers import pullback, resample
@@ -107,7 +108,8 @@ def below_minimum(quantity: float, spec: dict | None) -> bool | None:
 
 
 def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int, state_dir: Path, send: Send,
-             ping: Callable[[], None] | None = None, instruments: dict | None = None, ask: Ask | None = None) -> dict:
+             ping: Callable[[], None] | None = None, instruments: dict | None = None, ask: Ask | None = None,
+             get_macro_text: Callable[[str], str | None] | None = None) -> dict:
     state_dir = Path(state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
     path = state_dir / "state.json"
@@ -117,7 +119,9 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
     histories: dict[str, MarketHistory] = {s: m.history for s, m in live.items()}
     intraday = {hours: _intraday(live, hours) for hours in {c.get("trigger_hours", 1) for c in config["configurations"]}}
     btc = histories.get("PF_XBTUSD")
-    macro = MacroData({}, {}, btc_market_regime([b.day for b in btc.bars], [b.close for b in btc.bars]) if btc else {})
+    # VIX/VIX3M (Cboe) and S&P 500 (FRED), as in the backtest; without a downloader, only the BTC regime is known.
+    macro_texts = fetch_macro(state_dir / "macro", get_macro_text, now) if get_macro_text else {}
+    macro = macro_from_texts(macro_texts, btc.bars if btc else [])
 
     stops = _read_stops(state_dir)
     configurations, agent_events = {}, []
@@ -198,6 +202,11 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
              "No se abren posiciones en ese mercado.")
     for symbol in sorted(notified - set(stale)):
         send(f"{symbol} vuelve a tener datos. Se puede volver a abrir posiciones.")
+    today = datetime.fromtimestamp(now, UTC).date().isoformat()
+    macro_stale = stale_macro(macro, today) if get_macro_text else []
+    for series in [m for m in macro_stale if m not in previous.get("macro", {}).get("stale", [])]:
+        send(f"Datos del {series} parados o sin descargar: los especialistas y el agente lo ven como desconocido "
+             "o con su último valor.")
 
     # Rule 5: compare with what the backtest gave for periods of the same length; warn once per divergence.
     expectations_path = state_dir / "expectations.json"
@@ -225,6 +234,8 @@ def run_once(config: dict, fetch: Callable[[], dict[str, LiveMarket]], now: int,
         "last_run_utc": datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "start_day": config["start_day"], "capital_eur": config["capital_eur"],
         "stale_notified": sorted(stale), "divergence_notified": sorted(warned),
+        "macro": {"vix_last_day": max(macro.vix_ratio, default=None),
+                  "sp500_last_day": max(macro.btc_equity_correlation, default=None), "stale": macro_stale},
         "configurations": configurations, "quotes": quotes,
         "prices": {sym: m.hourly[-1].close for sym, m in live.items() if m.hourly},
     }
@@ -383,6 +394,7 @@ def main() -> None:
 
     names = [c["name"] for c in config["configurations"]]
     instruments = load_instruments()
+    from investment_bot.macro_history import _get_text_over_http
     from investment_bot.agents import anthropic_ask  # story 9: without a key, "A with agent" opens nothing and says so
     ask = anthropic_ask(os.environ["ANTHROPIC_API_KEY"]) if os.environ.get("ANTHROPIC_API_KEY") else None
     start_s = int(datetime.strptime(config["start_day"], "%Y-%m-%d").replace(tzinfo=UTC).timestamp())
@@ -392,7 +404,7 @@ def main() -> None:
             now = int(time.time())
             try:
                 run_once(config, lambda: fetch_all(config["markets"], _get_json_over_http, now, start_s), now,
-                         state_dir, send, ping, instruments, ask)
+                         state_dir, send, ping, instruments, ask, _get_text_over_http)
             except Exception as error:  # report and keep going; the heartbeat stops if this repeats
                 send(f"Error en la ejecución del bot: {error!r}")
             next_run = time.time() - time.time() % 3600 + 3600 + 120  # two minutes after the next hourly close

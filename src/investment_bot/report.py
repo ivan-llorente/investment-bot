@@ -111,31 +111,36 @@ def iso_day(seconds: int) -> str:
 
 def load_macro(root: Path, markets: dict[str, MarketHistory]) -> MacroData | None:
     """VIX/VIX3M ratio from Cboe and the 60-day correlation of BTC with the S&P 500 (FRED), by US trading day."""
-    from datetime import datetime
-
     root = Path(root)
     if not (root / "data/macro/vix.csv").exists():
         return None
+    btc_bars = markets["PF_XBTUSD"].bars if "PF_XBTUSD" in markets else []
+    return macro_from_rows(*(_read(root / f"data/macro/{n}.csv") for n in ("vix", "vix3m", "sp500")), btc_bars)
 
-    def cboe(name):
-        return {datetime.strptime(r["DATE"], "%m/%d/%Y").strftime("%Y-%m-%d"): float(r["CLOSE"])
-                for r in _read(root / f"data/macro/{name}.csv")}
 
-    vix, vix3m = cboe("vix"), cboe("vix3m")
+def macro_from_rows(vix_rows: list[dict], vix3m_rows: list[dict], sp500_rows: list[dict], btc_bars: list) -> MacroData:
+    """The cross-market values from the published series, as the backtest and the live service both read them."""
+    from datetime import datetime
+
+    from investment_bot.specialists import btc_market_regime
+
+    def cboe(rows):
+        return {datetime.strptime(r["DATE"], "%m/%d/%Y").strftime("%Y-%m-%d"): float(r["CLOSE"]) for r in rows}
+
+    vix, vix3m = cboe(vix_rows), cboe(vix3m_rows)
     ratio = {d: vix[d] / vix3m[d] for d in vix if d in vix3m and vix3m[d]}
-    spx = {r["observation_date"]: float(r["SP500"]) for r in _read(root / "data/macro/sp500.csv")
-           if r.get("SP500") not in (None, "", ".")}
-    btc = {b.day: b.close for b in markets["PF_XBTUSD"].bars} if "PF_XBTUSD" in markets else {}
+    spx = {r["observation_date"]: float(r["SP500"]) for r in sp500_rows if r.get("SP500") not in (None, "", ".")}
+    btc = {b.day: b.close for b in btc_bars}
     common = sorted(d for d in spx if d in btc)
     correlation = {}
     for i in range(61, len(common)):
         window = common[i - 61:i + 1]
         a = [btc[window[k]] / btc[window[k - 1]] - 1 for k in range(1, len(window))]
         b = [spx[window[k]] / spx[window[k - 1]] - 1 for k in range(1, len(window))]
-        correlation[common[i]] = round(statistics.correlation(a, b), 6)
-    from investment_bot.specialists import btc_market_regime
-
-    btc_bars = markets["PF_XBTUSD"].bars if "PF_XBTUSD" in markets else []
+        try:
+            correlation[common[i]] = round(statistics.correlation(a, b), 6)
+        except statistics.StatisticsError:  # a window without movement has no correlation: the day stays unknown
+            pass
     regime = btc_market_regime([b.day for b in btc_bars], [b.close for b in btc_bars])
     return MacroData(ratio, correlation, regime)
 

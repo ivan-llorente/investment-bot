@@ -132,6 +132,8 @@ def snapshot(ctx: ReviewContext, horizons: tuple[int, ...], rules_opinions: list
         "open_interest_quadrant_5d": open_interest_opinion(ctx, 5).values["quadrant"],
         "btc_market_regime": {1: "bull", -1: "bear"}.get(regime, "unknown"),
         "vix_vs_vix3m": _r(macro.last_known(macro.vix_ratio, ctx.day)) if macro.vix_ratio else None,
+        # The US series stop on weekends and holidays: the day of the last value says how fresh it is.
+        "cross_market_as_of": max((d for d in macro.vix_ratio if d <= ctx.day), default=None),
         "btc_sp500_correlation_60d": _r(macro.last_known(macro.btc_equity_correlation, ctx.day))
         if macro.btc_equity_correlation else None,
         "rules_opinions": [{"specialist": o.specialist, "verdict": o.verdict, "multiplier": o.multiplier,
